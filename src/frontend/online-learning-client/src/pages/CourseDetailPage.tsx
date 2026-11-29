@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import DOMPurify from 'dompurify'
-import { Check, ChevronDown, FileText, PlayCircle, Star, X, Building2, Radio } from 'lucide-react'
+import { Check, CheckCircle2, ChevronDown, FileText, PlayCircle, Star, X, Building2, Radio } from 'lucide-react'
 import { toast } from 'sonner'
 import { MessageInstructorButton } from '../components/messaging/MessageInstructorButton'
 import { ShareCourseButton } from '../components/rewards/ShareCourseButton'
 import { FlashSaleCountdown, WishlistButton } from '../components/growth'
 import { CourseBundles, RelatedCourses } from '../components/growth/Sections'
-import { ResponsiveImg, Avatar, DecorBlobs, ErrorState, Pagination, RatingStars, Skeleton, Spinner, TextArea, VerifiedBadge } from '../components/ui'
+import { ResponsiveImg, Avatar, ErrorState, Pagination, RatingStars, Skeleton, Spinner, TextArea, VerifiedBadge } from '../components/ui'
 import { site } from '../config/site'
 import { useAsync } from '../hooks/useAsync'
 import { useSeo } from '../hooks/useSeo'
@@ -86,8 +86,11 @@ export default function CourseDetailPage() {
         </div>
       </div>
 
-      <section className="relative isolate overflow-hidden border-b border-line/70 bg-surface-2" aria-labelledby="course-title">
-        <DecorBlobs variant="left" />
+      <section className="relative isolate overflow-hidden border-b border-line/70" aria-labelledby="course-title">
+        <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,var(--color-brand-50)_0%,#fff_85%)]" />
+          <div className="absolute inset-0 opacity-50 [background-image:radial-gradient(var(--color-brand-200)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:linear-gradient(180deg,#000_0%,transparent_70%)]" />
+        </div>
         <div className="container-page grid gap-10 py-12 md:py-16 lg:grid-cols-[1fr_380px] lg:gap-16">
           <div className="flex flex-col gap-5">
             <nav aria-label="Đường dẫn" className="text-sm text-ink-muted">
@@ -257,12 +260,12 @@ function PurchaseCard({ course, onPreview }: { course: CourseDetail; onPreview: 
         )}
       </button>
       <div className="flex flex-col gap-4 p-6">
-        <div className="flex flex-wrap items-baseline gap-3">
-          <span className="text-3xl font-bold">{formatPrice(course.effectivePrice)}</span>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span className="text-[2rem] leading-none font-bold tracking-tight text-ink">{formatPrice(course.effectivePrice)}</span>
           {off !== null && (
             <>
               <span className="text-ink-muted line-through">{formatPrice(course.price)}</span>
-              <span className="font-bold text-accent-700">Giảm {off}%</span>
+              <span className="rounded-full bg-sun-300 px-2.5 py-1 text-sm font-bold text-ink">Giảm {off}%</span>
             </>
           )}
         </div>
@@ -311,11 +314,16 @@ function PurchaseCard({ course, onPreview }: { course: CourseDetail; onPreview: 
           </>
         )}
 
-        <ul className="flex flex-col gap-2 text-sm text-ink-soft">
-          {course.totalLessons > 0 && <li>{course.totalLessons} bài học · {formatDuration(course.totalDurationSeconds)} video</li>}
-          {course.quizCount > 0 && <li>{course.quizCount} bài kiểm tra</li>}
-          {byClass ? <li>{deliveryModeLabel[course.deliveryMode!]}: điểm danh tự động, xem lại bản ghi buổi học</li> : <li>Học trên mọi thiết bị, không giới hạn thời gian</li>}
-          <li>Chứng chỉ có mã xác minh khi hoàn thành</li>
+        <ul className="flex flex-col divide-y divide-line/70 border-t border-line/70 text-sm">
+          {[
+            course.totalLessons > 0 ? `${course.totalLessons} bài học · ${formatDuration(course.totalDurationSeconds)} video` : null,
+            course.quizCount > 0 ? `${course.quizCount} bài kiểm tra` : null,
+            byClass ? `${deliveryModeLabel[course.deliveryMode!]}: điểm danh tự động, xem lại bản ghi` : 'Học trên mọi thiết bị, không giới hạn thời gian',
+            byClass ? 'Lớp không mở được thì hoàn tiền hoặc chuyển lớp' : null,
+            'Chứng chỉ có mã xác minh khi hoàn thành',
+          ].filter(Boolean).map((t) => (
+            <li key={t} className="flex items-center gap-2.5 py-2.5"><CheckCircle2 className="size-4 shrink-0 text-brand-600" aria-hidden="true" />{t}</li>
+          ))}
         </ul>
       </div>
     </aside>

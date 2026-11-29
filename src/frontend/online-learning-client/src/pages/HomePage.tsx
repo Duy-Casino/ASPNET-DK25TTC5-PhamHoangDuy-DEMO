@@ -2,7 +2,7 @@ import { useState, type FormEvent, type KeyboardEvent, type ReactNode } from 're
 import { Link, useNavigate } from 'react-router-dom'
 import {
   ArrowRight, Award, BadgeCheck, BarChart3, BookOpen, Briefcase, CheckCircle2, ChevronRight, Code2, CreditCard, FileSpreadsheet, Languages, Lock,
-  Megaphone, MessagesSquare, Palette, Play, PlayCircle, QrCode, Quote, RefreshCw, Search, ShieldCheck, Users, type LucideIcon,
+  Megaphone, MessagesSquare, Palette, Play, PlayCircle, QrCode, Quote, Radio, RefreshCw, Search, ShieldCheck, Users, type LucideIcon,
 } from 'lucide-react'
 import { CourseGrid } from '../components/course/CourseCard'
 import { ResponsiveImg, Avatar, DecorBlobs, ErrorState, RatingStars, SectionHeading, Skeleton } from '../components/ui'
@@ -11,8 +11,9 @@ import { useAsync } from '../hooks/useAsync'
 import { useSeo } from '../hooks/useSeo'
 import { useReveal } from '../hooks/useReveal'
 import { catalogService } from '../services/api'
+import { deliveryModeShort } from '../services/classApi'
 import type { CourseSummary, HomeData } from '../types/api'
-import { formatNumber, formatPrice } from '../utils/format'
+import { formatDayMonth, formatNumber, formatPrice } from '../utils/format'
 
 const categoryIcons: Record<string, LucideIcon> = {
   'lap-trinh': Code2,
@@ -126,28 +127,83 @@ function HeroFacts({ data }: { data: HomeData | null }) {
   )
 }
 
+/** Nền hero hướng A: lưới chấm mờ và các tấm kính xanh nhạt (trang trí). */
+function HeroBackdrop() {
+  return (
+    <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,var(--color-brand-50)_0%,#fff_70%)]" />
+      <div className="absolute inset-0 opacity-60 [background-image:radial-gradient(var(--color-brand-200)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:linear-gradient(180deg,#000_0%,transparent_75%)]" />
+      <span className="absolute -top-24 right-[-8%] size-[520px] rounded-full bg-brand-200/40 blur-3xl" />
+      <span className="absolute top-40 left-[-10%] size-[380px] rounded-full bg-sky-100/70 blur-3xl" />
+    </div>
+  )
+}
+
+function HeroSearch() {
+  const navigate = useNavigate()
+  const [q, setQ] = useState('')
+  const submit = (e: FormEvent) => {
+    e.preventDefault()
+    navigate(q.trim() ? `/khoa-hoc?keyword=${encodeURIComponent(q.trim())}` : '/khoa-hoc')
+  }
+  return (
+    <form role="search" onSubmit={submit} className="flex w-full max-w-xl items-center gap-2 rounded-full bg-white p-1.5 pl-5 shadow-(--shadow-lift) ring-1 ring-line">
+      <Search className="size-5 shrink-0 text-ink-muted" aria-hidden="true" />
+      <label htmlFor="hero-q" className="sr-only">Tìm khóa học</label>
+      <input id="hero-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Excel, IELTS, Python..."
+        className="min-w-0 flex-1 bg-transparent py-2 text-base outline-none placeholder:text-ink-muted" />
+      <button type="submit" className="btn-primary min-h-11 shrink-0 rounded-full px-5">Tìm khóa học</button>
+    </form>
+  )
+}
+
+/** Dải lĩnh vực dạng viên thuốc có biểu tượng, ngay dưới hero. */
+function CategoryStrip({ data }: { data: HomeData | null }) {
+  if (!data) return <div className="container-page"><Skeleton className="h-12 w-full rounded-full" /></div>
+  const cats = data.categories.filter((c) => c.courseCount > 0).sort((a, b) => b.courseCount - a.courseCount).slice(0, 8)
+  return (
+    <nav aria-label="Lĩnh vực nổi bật" className="container-page">
+      <ul className="no-scrollbar flex gap-3 overflow-x-auto pb-1 lg:flex-wrap lg:justify-center">
+        {cats.map((c) => {
+          const Icon = iconFor(c.slug)
+          return (
+            <li key={c.id} className="shrink-0">
+              <Link to={`/khoa-hoc?category=${c.slug}`}
+                className="flex min-h-12 items-center gap-2.5 rounded-full border border-line bg-white px-5 font-medium shadow-(--shadow-soft) transition-[color,border-color,box-shadow] hover:border-brand-300 hover:text-brand-700 hover:shadow-(--shadow-lift)">
+                <Icon className="size-[18px] text-brand-600" aria-hidden="true" />{c.name}
+                <span className="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-semibold text-brand-700 tabular-nums">{c.courseCount}</span>
+              </Link>
+            </li>
+          )
+        })}
+      </ul>
+    </nav>
+  )
+}
+
 function Hero({ data }: { data: HomeData | null }) {
   return (
-    <section className="relative isolate overflow-hidden bg-surface-2" aria-labelledby="hero-title">
-      <DecorBlobs variant="right" />
-      <div className="container-page grid items-center gap-10 pt-12 pb-24 md:pt-16 lg:grid-cols-[1.05fr_1fr] lg:gap-12 lg:pb-32">
+    <section className="relative isolate overflow-hidden pb-12 md:pb-16" aria-labelledby="hero-title">
+      <HeroBackdrop />
+      <div className="container-page grid items-center gap-10 pt-12 pb-12 md:pt-16 lg:grid-cols-[1.05fr_1fr] lg:gap-12 lg:pb-16">
         <div className="rise-in flex flex-col items-start gap-6">
           <span className="chip bg-white py-1.5 text-sm shadow-(--shadow-soft)">
-            <ShieldCheck className="size-4" aria-hidden="true" /> Nền tảng học trực tuyến có chứng chỉ xác minh
+            <ShieldCheck className="size-4" aria-hidden="true" /> Chứng chỉ có mã xác minh cho mọi khóa học
           </span>
-          <h1 id="hero-title" className="text-display font-semibold">
-            Học kỹ năng thực tế, nhận <span className="mark-mint">chứng chỉ có mã xác minh</span>
+          <h1 id="hero-title" className="text-display font-semibold text-balance">
+            Học kỹ năng mới, <span className="text-brand-600">nhận chứng chỉ xác minh</span>
           </h1>
           <p className="max-w-xl text-lg text-ink-soft">
-            Khóa học do giảng viên Việt đang làm nghề hướng dẫn. Học thử miễn phí, học trên mọi thiết bị và nhận chứng chỉ PDF
-            mà nhà tuyển dụng tự kiểm tra được.
+            Khóa học tự học và lớp trực tuyến qua Zoom, Google Meet, Teams từ giảng viên và trung tâm đào tạo uy tín.
+            Học thử miễn phí, nhận chứng chỉ PDF nhà tuyển dụng tự kiểm tra được.
           </p>
+          <HeroSearch />
           <div className="flex flex-wrap gap-3">
             <Link to="/khoa-hoc" className="btn-primary min-h-12 px-6 text-base">
               Khám phá khóa học <ArrowRight className="size-5" aria-hidden="true" />
             </Link>
-            <Link to="/xac-minh" className="btn-outline min-h-12 px-6 text-base">
-              <ShieldCheck className="size-5" aria-hidden="true" /> Xác minh chứng chỉ
+            <Link to="/khoa-hoc?mode=LiveOnline" className="btn-outline min-h-12 bg-white px-6 text-base">
+              <Radio className="size-5" aria-hidden="true" /> Lớp trực tuyến
             </Link>
           </div>
           <HeroFacts data={data} />
@@ -156,11 +212,67 @@ function Hero({ data }: { data: HomeData | null }) {
           {data ? <HeroVisual data={data} /> : <Skeleton className="mx-auto h-[420px] w-full max-w-[520px]" />}
         </div>
       </div>
-      {/* Sóng mint cuối hero */}
-      <svg className="absolute inset-x-0 bottom-0 h-16 w-full text-white md:h-20" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0 48C240 8 480 8 720 36s480 40 720 0v44H0z" className="fill-mint-100" />
-        <path d="M0 64c240-28 480-28 720-4s480 28 720-4v24H0z" fill="currentColor" />
-      </svg>
+      <CategoryStrip data={data} />
+    </section>
+  )
+}
+
+/** "Khóa học nổi bật": khóa bán chạy và được chọn lọc, đặt ngay dưới hero. */
+function FeaturedCourses({ data }: { data: HomeData }) {
+  const ref = useReveal<HTMLElement>()
+  const seen = new Set<string>()
+  const list = [...data.bestSelling, ...data.featured].filter((c) => !seen.has(c.id) && seen.add(c.id)).slice(0, 8)
+  if (list.length === 0) return null
+  return (
+    <section ref={ref} className="container-page py-16 md:py-20" aria-labelledby="hot-title">
+      <SectionHeading id="hot-title" eyebrow="Nổi bật" title="Khóa học nổi bật" lead="Được học viên chọn nhiều nhất và đánh giá cao."
+        action={<Link to="/khoa-hoc?sort=popular" className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-brand-700 hover:underline">Xem tất cả <ArrowRight className="size-4" aria-hidden="true" /></Link>} />
+      <CourseGrid courses={list.length >= 4 ? list.slice(0, Math.floor(list.length / 4) * 4) : list} eagerCount={0} />
+    </section>
+  )
+}
+
+/** "Lớp sắp khai giảng": khóa theo lớp có lớp còn nhận đăng ký, sắp theo ngày khai giảng. */
+function UpcomingClasses() {
+  const ref = useReveal<HTMLElement>()
+  const { data } = useAsync(() => catalogService.search({ pageSize: 60, sort: 'newest' }), [])
+  const list = (data?.items ?? [])
+    .filter((c) => c.deliveryMode && c.deliveryMode !== 'SelfPaced' && c.nextClassStartsAt)
+    .sort((a, b) => a.nextClassStartsAt!.localeCompare(b.nextClassStartsAt!))
+    .slice(0, 4)
+  if (list.length === 0) return null
+  return (
+    <section ref={ref} className="bg-surface-2 py-16 md:py-20" aria-labelledby="upcoming-title">
+      <div className="container-page">
+        <SectionHeading id="upcoming-title" eyebrow="Đăng ký giữ chỗ" title="Lớp sắp khai giảng" lead="Lớp học trực tuyến giới hạn sĩ số, có giảng viên đứng lớp và điểm danh từng buổi."
+          action={<Link to="/khoa-hoc?mode=LiveOnline" className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-brand-700 hover:underline">Xem tất cả lớp <ArrowRight className="size-4" aria-hidden="true" /></Link>} />
+        <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+          {list.map((c) => {
+            const d = new Date(c.nextClassStartsAt!)
+            return (
+              <li key={c.id} className="flex" data-reveal>
+                <Link to={`/khoa-hoc/${c.slug}`} className="group card card-hover flex w-full flex-col gap-4 p-5">
+                  <div className="flex items-start gap-4">
+                    <span className="flex w-16 shrink-0 flex-col items-center rounded-xl bg-brand-50 py-2 text-brand-700">
+                      <span className="text-xs font-semibold">Khai giảng</span>
+                      <span className="font-display text-xl font-bold tabular-nums">{formatDayMonth(d)}</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-50 px-2.5 py-1 text-xs font-semibold text-accent-700">
+                      <Radio className="size-3.5" aria-hidden="true" />{deliveryModeShort[c.deliveryMode!]}
+                    </span>
+                  </div>
+                  <h3 className="line-clamp-2 font-semibold leading-snug group-hover:text-brand-700">{c.title}</h3>
+                  <p className="-mt-2 truncate text-sm text-ink-soft">{c.organization?.name ?? c.instructor.fullName}</p>
+                  <div className="mt-auto flex items-center justify-between border-t border-line/70 pt-3">
+                    <span className="text-lg font-bold text-brand-700">{formatPrice(c.effectivePrice)}</span>
+                    <span className="inline-flex items-center gap-1 text-sm font-semibold text-ink-soft group-hover:text-brand-700">Chọn lớp <ChevronRight className="size-4" aria-hidden="true" /></span>
+                  </div>
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
     </section>
   )
 }
@@ -665,10 +777,10 @@ export default function HomePage() {
       {error && <div className="container-page py-24"><ErrorState message={error} onRetry={reload} /></div>}
       {data && (
         <>
+          <FeaturedCourses data={data} />
+          <UpcomingClasses />
           <Benefits data={data} />
           <CategoryTabs data={data} />
-          <CourseBlock id="featured-title" eyebrow="Nổi bật" title="Khóa học được chọn lọc" lead="Được đội ngũ EduViet chọn vì nội dung thực tế và đánh giá tốt."
-            courses={data.featured} link="/khoa-hoc?sort=popular" />
           <Journey />
           <Testimonials data={data} />
           <Instructors data={data} />

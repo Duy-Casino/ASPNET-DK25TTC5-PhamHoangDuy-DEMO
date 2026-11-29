@@ -3,9 +3,9 @@ import { expect, test } from '@playwright/test'
 test.describe('Trang công khai', () => {
   test('trang chủ: hero, các section, tab lĩnh vực, menu khóa học', async ({ page }) => {
     await page.goto('/')
-    await expect(page.getByRole('heading', { level: 1, name: /Học kỹ năng thực tế/ })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: /Học kỹ năng mới/ })).toBeVisible()
 
-    for (const name of ['Học trực tuyến nghiêm túc, có kết quả rõ ràng', 'Khóa học cho mọi lĩnh vực', 'Khóa học được chọn lọc',
+    for (const name of ['Học trực tuyến nghiêm túc, có kết quả rõ ràng', 'Khóa học cho mọi lĩnh vực', 'Khóa học nổi bật', 'Lớp sắp khai giảng',
       'Từ lúc chọn khóa đến khi có chứng chỉ', 'Học viên nói gì về EduViet', 'Đội ngũ đứng lớp', 'Chứng chỉ ai cũng kiểm tra được']) {
       await expect(page.getByRole('heading', { name })).toBeAttached()
     }

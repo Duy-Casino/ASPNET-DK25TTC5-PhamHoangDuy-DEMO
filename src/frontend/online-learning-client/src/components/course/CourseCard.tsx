@@ -3,7 +3,7 @@ import { BookOpen, Clock, Users, Building2, Radio } from 'lucide-react'
 import { deliveryModeShort } from '../../services/classApi'
 import type { CourseSummary } from '../../types/api'
 import { courseLevelLabel } from '../../types/common'
-import { discountPercent, formatDuration, formatNumber, formatPrice } from '../../utils/format'
+import { discountPercent, formatDayMonth, formatDuration, formatNumber, formatPrice } from '../../utils/format'
 import { RatingStars, ResponsiveImg, Skeleton } from '../ui'
 import { FlashSaleCountdown, WishlistButton } from '../growth'
 
@@ -27,10 +27,13 @@ export function CourseCard({ course, eager = false }: { course: CourseSummary; e
         />
         <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
           {course.enrollmentCount >= 5 && (
-            <span className="rounded-full bg-sun-300 px-2.5 py-1 text-xs font-bold text-ink">Bán chạy</span>
+            <span className="rounded-md bg-brand-600 px-2 py-1 text-xs font-bold text-white shadow-sm">Bán chạy</span>
           )}
           {off !== null && (
-            <span className="rounded-full bg-white px-2.5 py-1 text-xs font-bold text-accent-700">-{off}%</span>
+            <span className="rounded-md bg-danger px-2 py-1 text-xs font-bold text-white shadow-sm">Giảm {off}%</span>
+          )}
+          {course.deliveryMode && course.deliveryMode !== 'SelfPaced' && (
+            <span className="rounded-md bg-white/95 px-2 py-1 text-xs font-bold text-accent-700 shadow-sm">{deliveryModeShort[course.deliveryMode]}</span>
           )}
           {course.discountEndsAt && <FlashSaleCountdown endsAt={course.discountEndsAt} compact />}
         </div>
@@ -42,7 +45,7 @@ export function CourseCard({ course, eager = false }: { course: CourseSummary; e
         {course.deliveryMode && course.deliveryMode !== 'SelfPaced' && (
           <p className="-mt-1 flex items-center gap-1.5 text-sm font-medium text-accent-700">
             <Radio className="size-3.5 shrink-0" aria-hidden="true" />
-            <span className="truncate">{deliveryModeShort[course.deliveryMode]}{course.nextClassStartsAt && ` · khai giảng ${new Date(course.nextClassStartsAt).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' })}`}</span>
+            <span className="truncate">{course.nextClassStartsAt ? `Khai giảng ${formatDayMonth(course.nextClassStartsAt)}` : 'Chưa có lịch khai giảng'}</span>
           </p>
         )}
         {course.organization && (
@@ -61,7 +64,7 @@ export function CourseCard({ course, eager = false }: { course: CourseSummary; e
           <span className="inline-flex items-center gap-1"><Users className="size-4" aria-hidden="true" />{formatNumber(course.enrollmentCount)}</span>
         </p>
         <div className="mt-auto flex items-baseline gap-2 border-t border-line/70 pt-3">
-          <span className="text-xl font-bold text-ink">{formatPrice(course.effectivePrice)}</span>
+          <span className="text-xl font-bold text-brand-700">{formatPrice(course.effectivePrice)}</span>
           {off !== null && <span className="text-sm text-ink-muted line-through">{formatPrice(course.price)}</span>}
         </div>
       </div>

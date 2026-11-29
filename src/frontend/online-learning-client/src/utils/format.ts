@@ -57,3 +57,9 @@ export function discountPercent(price: number, discountPrice: number | null): nu
 export function foldVietnamese(s: string) {
   return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase()
 }
+
+/** "08/12": ngày/tháng hai chữ số, không phụ thuộc định dạng ngôn ngữ của trình duyệt. */
+export function formatDayMonth(value: string | Date) {
+  const d = new Date(value)
+  return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`
+}
