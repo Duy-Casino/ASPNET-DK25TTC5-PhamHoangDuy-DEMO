@@ -1,7 +1,7 @@
 import { useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
-  ArrowRight, Award, BadgeCheck, BarChart3, BookOpen, Briefcase, CheckCircle2, ChevronRight, Code2, CreditCard, FileSpreadsheet, Languages, Lock,
+  ArrowRight, Award, BadgeCheck, BarChart3, BookOpen, Briefcase, Building2, CheckCircle2, ChevronRight, Code2, CreditCard, FileSpreadsheet, Languages, Lock,
   Megaphone, MessagesSquare, Palette, Play, PlayCircle, QrCode, Quote, Radio, RefreshCw, Search, ShieldCheck, Users, type LucideIcon,
 } from 'lucide-react'
 import { CourseGrid } from '../components/course/CourseCard'
@@ -12,6 +12,7 @@ import { useSeo } from '../hooks/useSeo'
 import { useReveal } from '../hooks/useReveal'
 import { catalogService } from '../services/api'
 import { platformLabel } from '../services/classApi'
+import { organizationService } from '../services/organizationApi'
 import type { CourseSummary, HomeData } from '../types/api'
 import { formatDayMonth, formatNumber, formatPrice } from '../utils/format'
 
@@ -181,11 +182,47 @@ function CategoryStrip({ data }: { data: HomeData | null }) {
   )
 }
 
+/** Dải "Đơn vị đào tạo liên kết": logo, tên, số khóa học và học viên của các trung tâm, trường, doanh nghiệp đối tác. */
+function PartnerStrip() {
+  const { data } = useAsync(() => organizationService.list({}), [])
+  const orgs = (data?.items ?? []).filter((o) => o.courseCount > 0).sort((a, b) => b.studentCount - a.studentCount).slice(0, 4)
+  if (orgs.length === 0) return null
+  const totalCourses = (data?.items ?? []).reduce((n, o) => n + o.courseCount, 0)
+  return (
+    <section className="container-page mt-10" aria-labelledby="partner-title">
+      <div className="card flex flex-col gap-5 p-5 sm:p-6 lg:flex-row lg:items-center lg:gap-8">
+        <div className="flex shrink-0 flex-col gap-1 lg:w-48">
+          <p className="eyebrow">Đối tác đào tạo</p>
+          <h2 id="partner-title" className="text-lg font-semibold leading-snug">{data!.totalCount} đơn vị liên kết, {totalCourses} khóa học</h2>
+          <Link to="/don-vi" className="inline-flex min-h-9 w-fit items-center gap-1 text-sm font-semibold text-brand-700 hover:underline">
+            Xem tất cả đơn vị <ArrowRight className="size-4" aria-hidden="true" />
+          </Link>
+        </div>
+        <ul className="grid min-w-0 flex-1 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {orgs.map((o) => (
+            <li key={o.id} className="min-w-0">
+              <Link to={`/don-vi/${o.slug}`} className="group flex items-center gap-3 rounded-xl border border-line/70 p-3 transition-[border-color,box-shadow] hover:border-brand-300 hover:shadow-(--shadow-soft)">
+                {o.logoUrl
+                  ? <img src={o.logoUrl} alt="" className="size-11 shrink-0 rounded-lg object-contain" />
+                  : <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700"><Building2 className="size-5" aria-hidden="true" /></span>}
+                <span className="min-w-0">
+                  <span className="line-clamp-2 text-sm leading-snug font-semibold group-hover:text-brand-700">{o.name}</span>
+                  <span className="block truncate text-xs text-ink-soft">{o.courseCount} khóa · {formatNumber(o.studentCount)} học viên</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
 function Hero({ data }: { data: HomeData | null }) {
   return (
     <section className="relative isolate overflow-hidden pb-12 md:pb-16" aria-labelledby="hero-title">
       <HeroBackdrop />
-      <div className="container-page grid items-center gap-10 pt-12 pb-12 md:pt-16 lg:grid-cols-[1.05fr_1fr] lg:gap-12 lg:pb-16">
+      <div className="container-page grid items-center gap-10 pt-12 pb-10 md:pt-16 lg:grid-cols-[1.05fr_1fr] lg:gap-12 lg:pb-12">
         <div className="rise-in flex flex-col items-start gap-6">
           <span className="chip bg-white py-1.5 text-sm shadow-(--shadow-soft)">
             <ShieldCheck className="size-4" aria-hidden="true" /> Chứng chỉ có mã xác minh cho mọi khóa học
@@ -213,6 +250,7 @@ function Hero({ data }: { data: HomeData | null }) {
         </div>
       </div>
       <CategoryStrip data={data} />
+      <PartnerStrip />
     </section>
   )
 }
@@ -224,7 +262,7 @@ function FeaturedCourses({ data }: { data: HomeData }) {
   const list = [...data.bestSelling, ...data.featured].filter((c) => !seen.has(c.id) && seen.add(c.id)).slice(0, 8)
   if (list.length === 0) return null
   return (
-    <section ref={ref} className="container-page py-16 md:py-20" aria-labelledby="hot-title">
+    <section ref={ref} className="container-page pt-6 pb-16 md:pt-8 md:pb-20" aria-labelledby="hot-title">
       <SectionHeading id="hot-title" eyebrow="Nổi bật" title="Khóa học nổi bật" lead="Được học viên chọn nhiều nhất và đánh giá cao."
         action={<Link to="/khoa-hoc?sort=popular" className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-brand-700 hover:underline">Xem tất cả <ArrowRight className="size-4" aria-hidden="true" /></Link>} />
       <CourseGrid courses={list.length >= 4 ? list.slice(0, Math.floor(list.length / 4) * 4) : list} eagerCount={0} />

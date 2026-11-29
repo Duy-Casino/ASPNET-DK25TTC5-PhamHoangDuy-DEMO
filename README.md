@@ -300,6 +300,7 @@ Mỗi khi hoàn thành một tính năng, thêm một dòng vào bảng này và
 | 29/11/2026 | Trang Lịch học đầy đủ cho học viên đã đăng ký lớp: link phòng học, mã phòng, mật khẩu, đếm ngược buổi tới, thêm vào Google Calendar/tải .ics, thông báo của lớp, nhắn tin giảng viên và liên hệ đơn vị, thông tin khóa học, đơn hàng và chính sách; nhắc "sắp đến giờ học" trước 60 phút; giảng viên gửi thông báo cho lớp. Migration `ClassSessionReminders` | 96/96 backend, 38/38 E2E |
 | 29/11/2026 | Thiết kế lại giao diện theo hướng A (mockup tạo bằng Higgsfield Ideogram 4.0): trang chủ có ô tìm kiếm, dải lĩnh vực, mục "Khóa học nổi bật" và "Lớp sắp khai giảng"; thẻ khóa học có huy hiệu Bán chạy, Giảm %, hình thức học; trang chi tiết có nền mới và khung mua nổi bật hơn | 96/96 backend, 38/38 E2E |
 | 29/11/2026 | Trang chủ: mục "Lớp sắp khai giảng" lấy từ API trang chủ (mỗi khóa một lớp còn chỗ, hiện "Còn x/y chỗ"); bộ lọc "Mọi khóa học theo lớp" (`mode=lop`, API `byClass=true`) gồm lớp trực tuyến, kết hợp, học tại địa điểm | 96/96 backend, 38/38 E2E |
+| 29/11/2026 | Trang chủ: dải "Đối tác đào tạo" dưới dải lĩnh vực (logo, tên, số khóa học và học viên của 4 đơn vị liên kết), thu hẹp khoảng trống giữa hero và "Khóa học nổi bật" | 96/96 backend, 38/38 E2E |
 
 ## 10. Hạn chế và việc còn lại
 
