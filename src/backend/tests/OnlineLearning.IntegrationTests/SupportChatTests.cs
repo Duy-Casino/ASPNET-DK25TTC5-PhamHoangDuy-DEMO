@@ -41,6 +41,14 @@ public sealed class SupportChatTests(TestApp app)
         Assert.Equal("0901 222 333", row.GetProperty("visitorContact").GetString());
         Assert.True((await (await admin.GetAsync("/api/admin/support-chats/unread-count")).OkJsonAsync()).GetProperty("count").GetInt32() >= 1);
 
+        // Admin nhận thông báo có khách mới chat; số việc cần xử lý tính cả chat chưa đọc
+        Assert.True(app.Db(db => db.Notifications.Any(n => n.Title == "Khách mới chat tư vấn" && n.Message.StartsWith("Khách Thử Chat:") && n.Link == "/quan-tri/chat-tu-van")));
+        var pending = await (await admin.GetAsync("/api/admin/pending-counts")).OkJsonAsync();
+        Assert.True(pending.GetProperty("supportChats").GetInt32() >= 1);
+        Assert.True(pending.GetProperty("total").GetInt32() >= pending.GetProperty("supportChats").GetInt32());
+        var student = await app.LoginAsync("hocvien@eduviet.local");
+        Assert.Equal(HttpStatusCode.Forbidden, (await student.GetAsync("/api/admin/pending-counts")).StatusCode);
+
         var detail = await (await admin.GetAsync($"/api/admin/support-chats/{chatId}")).OkJsonAsync();
         Assert.Equal(0, detail.GetProperty("chat").GetProperty("unreadByAgent").GetInt32());
         Assert.Equal(3, detail.GetProperty("messages").GetArrayLength());

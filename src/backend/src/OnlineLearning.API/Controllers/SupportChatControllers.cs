@@ -33,6 +33,15 @@ public sealed class SupportChatController(ISupportChatService chats, ICurrentUse
     public async Task<IActionResult> Close(CancellationToken ct) => FromResult(await chats.VisitorCloseAsync(Key, ct));
 }
 
+/// <summary>Số việc Admin cần xử lý (huy hiệu trong menu quản trị, cập nhật realtime qua tín hiệu "pendingChanged").</summary>
+[Route("api/admin/pending-counts")]
+[Authorize(Roles = Roles.Admin)]
+public sealed class AdminPendingController(OnlineLearning.Application.Features.Admin.IAdminPendingService pending) : ApiControllerBase
+{
+    [HttpGet]
+    public async Task<ActionResult<OnlineLearning.Application.Features.Admin.AdminPendingCountsDto>> Get(CancellationToken ct) => Ok(await pending.GetAsync(ct));
+}
+
 /// <summary>Chat tư vấn phía tư vấn viên (Admin).</summary>
 [Route("api/admin/support-chats")]
 [Authorize(Roles = Roles.Admin)]

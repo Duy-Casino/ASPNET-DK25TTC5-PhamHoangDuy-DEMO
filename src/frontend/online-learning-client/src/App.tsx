@@ -74,6 +74,7 @@ const AdminEnrollmentDetailPage = lazy(() => learningAdmin().then((m) => ({ defa
 const AdminSupportRequestsPage = lazy(() => learningAdmin().then((m) => ({ default: m.AdminSupportRequestsPage })))
 const AdminBundlesPage = lazy(() => import('./pages/admin/AdminBundlesPage'))
 const AdminAdsPage = lazy(() => import('./pages/admin/AdminAdsPage'))
+const NotificationsPage = lazy(() => import('./pages/account/NotificationsPage'))
 const AdminSupportChatPage = lazy(() => import('./pages/admin/AdminSupportChatPage'))
 const adminTools = () => import('./pages/admin/AdminToolsPages')
 const AdminReviewsPage = lazy(() => adminTools().then((m) => ({ default: m.AdminReviewsPage })))
@@ -163,6 +164,7 @@ export default function App() {
           <Route path="chung-chi" element={<CertificatesPage />} />
           <Route path="diem-thuong" element={<RewardsPage />} />
           <Route path="yeu-thich" element={<WishlistPage />} />
+          <Route path="thong-bao" element={<NotificationsPage />} />
           <Route path="tin-nhan" element={<MessagesPage area="student" />} />
           <Route path="tin-nhan/:id" element={<MessagesPage area="student" />} />
         </Route>

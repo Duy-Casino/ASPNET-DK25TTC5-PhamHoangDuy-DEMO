@@ -2,14 +2,18 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   Award, BarChart3, Gift, CreditCard, BookOpen, ClipboardList, FolderTree, IdCard, LayoutDashboard, LogOut, Menu, MessageSquare, MessagesSquare, Receipt, ShieldCheck, Tag, User, Users, X, type LucideIcon, Building2, CalendarClock, Wallet, Banknote, RotateCcw, Heart, Layers, MessageCircleQuestion, GraduationCap, LifeBuoy, Star, UserCheck, Megaphone, LineChart, History, Settings, Activity,
-Presentation, Headset, } from 'lucide-react'
+Presentation, Headset, Bell, } from 'lucide-react'
 import { toast } from 'sonner'
 import { Avatar, Logo } from '../components/ui'
 import { useAuth } from '../hooks/useAuth'
+import { NotificationBell } from '../components/notifications/NotificationBell'
+import { useNotifications, type AdminPendingCounts } from '../contexts/NotificationContext'
 import { messagingService } from '../services/api'
 import { organizationService } from '../services/organizationApi'
 
-interface NavItem { to: string; label: string; icon: LucideIcon; end?: boolean; badge?: 'messages'; group?: string }
+type PendingKey = Exclude<keyof AdminPendingCounts, 'total'>
+/** badge: số hiện bên phải mục menu (tin nhắn chưa đọc, thông báo chưa đọc, việc Admin cần xử lý). */
+interface NavItem { to: string; label: string; icon: LucideIcon; end?: boolean; badge?: 'messages' | 'notifications' | PendingKey; group?: string }
 
 type Area = 'student' | 'instructor' | 'admin' | 'organization'
 
@@ -31,6 +35,7 @@ const areas: Record<Area, { title: string; items: NavItem[] }> = {
       { to: '/hoc-vien/chung-chi', label: 'Chứng chỉ', icon: Award },
       { to: '/hoc-vien/diem-thuong', label: 'Điểm thưởng', icon: Gift },
       { to: '/hoc-vien/yeu-thich', label: 'Yêu thích', icon: Heart },
+      { to: '/hoc-vien/thong-bao', label: 'Thông báo', icon: Bell, badge: 'notifications' },
       { to: '/hoc-vien/tin-nhan', label: 'Tin nhắn', icon: MessagesSquare, badge: 'messages' },
       { to: '/tai-khoan/don-hang', label: 'Lịch sử thanh toán', icon: Receipt },
       { to: '/tai-khoan', label: 'Hồ sơ cá nhân', icon: User, end: true },
@@ -54,21 +59,21 @@ const areas: Record<Area, { title: string; items: NavItem[] }> = {
     items: [
       { to: '/quan-tri', label: 'Tổng quan', icon: LayoutDashboard, end: true },
       { to: '/quan-tri/bao-cao', label: 'Báo cáo', icon: LineChart },
-      { to: '/quan-tri/khoa-hoc', label: 'Duyệt khóa học', icon: ShieldCheck, group: 'Nội dung & người dùng' },
+      { to: '/quan-tri/khoa-hoc', label: 'Duyệt khóa học', icon: ShieldCheck, group: 'Nội dung & người dùng', badge: 'coursesPendingReview' },
       { to: '/quan-tri/danh-muc', label: 'Danh mục', icon: FolderTree },
       { to: '/quan-tri/danh-gia', label: 'Đánh giá', icon: Star },
       { to: '/quan-tri/nguoi-dung', label: 'Người dùng', icon: Users },
-      { to: '/quan-tri/dang-ky-giang-vien', label: 'Đăng ký giảng viên', icon: UserCheck },
-      { to: '/quan-tri/don-vi', label: 'Đơn vị liên kết', icon: Building2 },
-      { to: '/quan-tri/chat-tu-van', label: 'Chat tư vấn', icon: Headset },
+      { to: '/quan-tri/dang-ky-giang-vien', label: 'Đăng ký giảng viên', icon: UserCheck, badge: 'instructorApplications' },
+      { to: '/quan-tri/don-vi', label: 'Đơn vị liên kết', icon: Building2, badge: 'organizations' },
+      { to: '/quan-tri/chat-tu-van', label: 'Chat tư vấn', icon: Headset, badge: 'supportChats' },
       { to: '/quan-tri/hoc-tap', label: 'Tiến độ học tập', icon: GraduationCap, group: 'Học tập' },
       { to: '/quan-tri/lop-hoc', label: 'Lớp học', icon: CalendarClock },
-      { to: '/quan-tri/ho-tro-hoc-tap', label: 'Hỗ trợ học tập', icon: LifeBuoy },
+      { to: '/quan-tri/ho-tro-hoc-tap', label: 'Hỗ trợ học tập', icon: LifeBuoy, badge: 'supportRequests' },
       { to: '/quan-tri/chung-chi', label: 'Chứng chỉ', icon: Award },
       { to: '/quan-tri/don-hang', label: 'Đơn hàng', icon: Receipt, group: 'Bán hàng' },
       { to: '/quan-tri/giao-dich', label: 'Giao dịch', icon: CreditCard },
-      { to: '/quan-tri/hoan-tien', label: 'Yêu cầu hoàn tiền', icon: RotateCcw },
-      { to: '/quan-tri/chi-tra', label: 'Chi trả giảng viên', icon: Banknote },
+      { to: '/quan-tri/hoan-tien', label: 'Yêu cầu hoàn tiền', icon: RotateCcw, badge: 'refundRequests' },
+      { to: '/quan-tri/chi-tra', label: 'Chi trả giảng viên', icon: Banknote, badge: 'payoutRequests' },
       { to: '/quan-tri/ma-giam-gia', label: 'Mã giảm giá', icon: Tag },
       { to: '/quan-tri/combo', label: 'Combo', icon: Layers },
       { to: '/quan-tri/quang-cao', label: 'Quảng cáo', icon: Presentation },
@@ -85,6 +90,7 @@ const areas: Record<Area, { title: string; items: NavItem[] }> = {
 /** Khung dashboard: thanh bên theo vai trò (học viên / giảng viên / admin), nền surface-2. */
 export default function DashboardLayout({ area }: { area: Area }) {
   const { user, hasRole, logout } = useAuth()
+  const { unread: unreadNotifications, pending, refreshPending } = useNotifications()
   const [open, setOpen] = useState(false)
   const { pathname } = useLocation()
   const navigate = useNavigate()
@@ -93,6 +99,9 @@ export default function DashboardLayout({ area }: { area: Area }) {
     setOpen(false)
     window.scrollTo(0, 0)
   }, [pathname])
+
+  // Admin: cập nhật số việc cần xử lý khi đổi trang (sau khi duyệt, hoàn tiền...)
+  useEffect(() => { if (area === 'admin') refreshPending() }, [area, pathname, refreshPending])
 
   // Số cuộc trao đổi chưa đọc cho mục "Tin nhắn" (cập nhật khi đổi trang và mỗi phút)
   const [unread, setUnread] = useState(0)
@@ -138,11 +147,16 @@ export default function DashboardLayout({ area }: { area: Area }) {
           <NavLink key={to} to={to} end={end}
             className={({ isActive }) => `flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition-colors ${isActive ? 'bg-brand-50 font-semibold text-brand-700' : 'text-ink-soft hover:bg-surface-2 hover:text-ink'}`}>
             <Icon className="size-5" aria-hidden="true" />{label}
-            {badge === 'messages' && unread > 0 && (
-              <span className="ml-auto min-w-6 rounded-full bg-brand-600 px-1.5 text-center text-xs leading-6 font-bold text-white tabular-nums">
-                {unread > 99 ? '99+' : unread}<span className="sr-only"> cuộc trao đổi chưa đọc</span>
-              </span>
-            )}
+            {badge && (() => {
+              const n = badge === 'messages' ? unread : badge === 'notifications' ? unreadNotifications : pending?.[badge] ?? 0
+              if (n <= 0) return null
+              const label = badge === 'messages' ? 'cuộc trao đổi chưa đọc' : badge === 'notifications' ? 'thông báo chưa đọc' : 'việc cần xử lý'
+              return (
+                <span className={`ml-auto min-w-6 rounded-full px-1.5 text-center text-xs leading-6 font-bold text-white tabular-nums ${badge === 'messages' || badge === 'notifications' ? 'bg-brand-600' : 'bg-danger'}`}>
+                  {n > 99 ? '99+' : n}<span className="sr-only"> {label}</span>
+                </span>
+              )
+            })()}
           </NavLink>,
         ])}
       </nav>
@@ -174,6 +188,7 @@ export default function DashboardLayout({ area }: { area: Area }) {
         </button>
         <Logo />
         <span className="ml-auto text-sm font-semibold text-ink-soft">{areas[area].title}</span>
+        <NotificationBell />
       </header>
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
@@ -184,7 +199,14 @@ export default function DashboardLayout({ area }: { area: Area }) {
           </div>
         </div>
       )}
-      <main id="main" className="min-w-0 px-4 py-8 sm:px-8 lg:px-10 lg:py-10">
+      <main id="main" className="min-w-0 px-4 py-8 sm:px-8 lg:px-10 lg:pt-4 lg:pb-10">
+        {/* Thanh trên (máy tính): việc cần xử lý của Admin và chuông thông báo realtime */}
+        <div className="mx-auto mb-4 hidden max-w-6xl items-center justify-end gap-3 lg:flex">
+          {area === 'admin' && pending && pending.total > 0 && (
+            <span className="rounded-full bg-danger-50 px-3 py-1.5 text-sm font-semibold text-danger" role="status">{pending.total} việc cần xử lý</span>
+          )}
+          <NotificationBell />
+        </div>
         <div className="mx-auto max-w-6xl"><Outlet /></div>
       </main>
     </div>

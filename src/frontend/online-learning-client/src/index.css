@@ -254,6 +254,20 @@
   animation: rise-in 700ms var(--ease-out-strong) both;
 }
 
+/* Chuông rung khi có thông báo mới */
+@keyframes bell-ring {
+  0%, 100% { transform: rotate(0); }
+  15% { transform: rotate(14deg); }
+  30% { transform: rotate(-12deg); }
+  45% { transform: rotate(9deg); }
+  60% { transform: rotate(-6deg); }
+  75% { transform: rotate(3deg); }
+}
+.bell-ring {
+  transform-origin: 50% 10%;
+  animation: bell-ring 1s var(--ease-out-strong) both;
+}
+
 /* Trôi nhẹ lên xuống cho các nhãn nổi trong hero */
 @keyframes float-y {
   from { transform: translateY(0); }

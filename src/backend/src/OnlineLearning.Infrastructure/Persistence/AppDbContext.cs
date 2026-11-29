@@ -8,7 +8,8 @@ using OnlineLearning.Domain.Enums;
 
 namespace OnlineLearning.Infrastructure.Persistence;
 
-public class AppDbContext(DbContextOptions<AppDbContext> options)
+/// <param name="publisher">Đẩy thông báo mới realtime sau khi lưu; null khi chạy công cụ (migration, seed) không có kênh realtime.</param>
+public class AppDbContext(DbContextOptions<AppDbContext> options, INotificationPublisher? publisher = null)
     : IdentityDbContext<AppUser, AppRole, Guid>(options), IAppDbContext
 {
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
@@ -135,9 +136,11 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
         configurationBuilder.Properties<GiftStatus>().HaveConversion<string>().HaveMaxLength(20);
     }
 
-    public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+    public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         var now = DateTime.UtcNow;
+        // Thông báo mới trong lần lưu này → đẩy realtime sau khi lưu thành công
+        var added = publisher is null ? [] : ChangeTracker.Entries<Notification>().Where(e => e.State == EntityState.Added).Select(e => e.Entity).ToList();
 
         foreach (var entry in ChangeTracker.Entries<AuditableEntity>())
         {
@@ -155,7 +158,18 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
                 entry.Entity.UpdatedAt = now;
         }
 
-        return base.SaveChangesAsync(cancellationToken);
+        var result = await base.SaveChangesAsync(cancellationToken);
+        if (added.Count > 0)
+        {
+            var items = added.Select(n => new PublishedNotification(n.Id, n.UserId, n.Title, n.Message, n.Type.ToString(), n.Link, n.CreatedAt)).ToList();
+            // Gửi nền, không chờ: thao tác chính trả kết quả ngay; lỗi kết nối realtime không làm hỏng thao tác (người dùng vẫn thấy khi tải lại)
+            _ = Task.Run(async () =>
+            {
+                try { await publisher!.PublishAsync(items, CancellationToken.None); }
+                catch { /* bỏ qua */ }
+            }, CancellationToken.None);
+        }
+        return result;
     }
 }
 

@@ -79,7 +79,8 @@ public interface ISupportChatService
     Task<int> UnreadCountAsync(CancellationToken ct = default);
 }
 
-public sealed class SupportChatService(IAppDbContext db, IDateTimeProvider clock, IOptionsSnapshot<SupportOptions> options, ISupportChatNotifier notifier)
+public sealed class SupportChatService(IAppDbContext db, IDateTimeProvider clock, IOptionsSnapshot<SupportOptions> options, ISupportChatNotifier notifier,
+    Notifications.INotificationService notifications)
     : ISupportChatService
 {
     private static readonly Error ChatNotFound = Error.NotFound("Không tìm thấy cuộc trò chuyện.");
@@ -149,7 +150,12 @@ public sealed class SupportChatService(IAppDbContext db, IDateTimeProvider clock
             db.SupportChats.Add(chat);
         }
         var msg = Add(chat, SupportSender.Visitor, request.Message);
-        if (isNew) Add(chat, SupportSender.System, o.WelcomeMessage + (string.IsNullOrWhiteSpace(o.WorkingHours) ? "" : $" Giờ làm việc: {o.WorkingHours}."));
+        if (isNew)
+        {
+            Add(chat, SupportSender.System, o.WelcomeMessage + (string.IsNullOrWhiteSpace(o.WorkingHours) ? "" : $" Giờ làm việc: {o.WorkingHours}."));
+            await notifications.AddToRoleAsync(Domain.Constants.Roles.Admin, "Khách mới chat tư vấn", $"{name}: {Preview(request.Message.Trim())}",
+                NotificationType.Message, "/quan-tri/chat-tu-van", ct);
+        }
         await db.SaveChangesAsync(ct);
         await PushAsync(chat, msg, null, ct);
         return await VisitorViewAsync(chat, ct);

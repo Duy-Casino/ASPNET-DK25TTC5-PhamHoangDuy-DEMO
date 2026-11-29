@@ -60,6 +60,8 @@ builder.Services
 // Cùng định dạng JSON với API (enum dạng chuỗi) để client dùng chung kiểu dữ liệu
 builder.Services.AddSignalR().AddJsonProtocol(o => o.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddScoped<OnlineLearning.Application.Features.Support.ISupportChatNotifier, OnlineLearning.API.Common.SignalRSupportChatNotifier>();
+// Singleton: chỉ giữ IHubContext (singleton), gửi nền được cả sau khi request kết thúc
+builder.Services.AddSingleton<INotificationPublisher, OnlineLearning.API.Common.SignalRNotificationPublisher>();
 builder.Services.AddAuthorization();
 
 // ---------- MVC, validation, lỗi ----------
@@ -166,6 +168,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 app.MapHub<OnlineLearning.API.Common.SupportHub>(OnlineLearning.API.Common.SupportHub.Path);
+app.MapHub<OnlineLearning.API.Common.NotificationHub>(OnlineLearning.API.Common.NotificationHub.Path);
 
 app.MapGet("/api/health", async (AppDbContext db) =>
 {
