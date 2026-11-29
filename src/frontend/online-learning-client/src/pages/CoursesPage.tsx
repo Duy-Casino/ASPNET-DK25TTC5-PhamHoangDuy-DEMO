@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { deliveryModeShort } from '../services/classApi'
+import type { DeliveryMode } from '../types/api'
 import { SlidersHorizontal, X } from 'lucide-react'
 import { CourseGrid } from '../components/course/CourseCard'
 import { EmptyState, ErrorState, PageHeader, Pagination } from '../components/ui'
@@ -34,6 +36,7 @@ export default function CoursesPage() {
   const keyword = params.get('keyword') ?? ''
   const category = params.get('category') ?? ''
   const organization = params.get('don-vi') ?? ''
+  const mode = (params.get('mode') ?? '') as DeliveryMode | ''
   const level = (params.get('level') ?? '') as CourseLevel | ''
   const sort = (params.get('sort') ?? 'newest') as NonNullable<CourseSearchParams['sort']>
   const minRating = params.get('minRating') ?? ''
@@ -53,6 +56,7 @@ export default function CoursesPage() {
     keyword: keyword || undefined,
     category: category || undefined,
     organization: organization || undefined,
+    mode: mode || undefined,
     level: level || undefined,
     sort,
     minRating: minRating ? Number(minRating) : undefined,
@@ -82,7 +86,7 @@ export default function CoursesPage() {
     update(key === 'free' ? { free: 'true', price: null } : { free: null, price: key || null })
 
   const activeCategory = categories.data?.flatMap((c) => [c, ...c.children]).find((c) => c.slug === category)
-  const hasFilters = !!(category || level || minRating || price || keyword || organization)
+  const hasFilters = !!(category || level || minRating || price || keyword || organization || mode)
 
   const filters = (
     <div className="flex flex-col gap-8">
@@ -94,6 +98,15 @@ export default function CoursesPage() {
             <FilterOption key={c.id} checked={category === c.slug} onChange={() => update({ category: c.slug })} name="category">
               {c.name} <span className="text-ink-muted">({c.courseCount})</span>
             </FilterOption>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend className="mb-3 font-bold">Hình thức học</legend>
+        <div className="flex flex-col gap-1">
+          <FilterOption checked={!mode} onChange={() => update({ mode: null })} name="mode">Mọi hình thức</FilterOption>
+          {(Object.keys(deliveryModeShort) as DeliveryMode[]).map((m) => (
+            <FilterOption key={m} checked={mode === m} onChange={() => update({ mode: m })} name="mode">{deliveryModeShort[m]}</FilterOption>
           ))}
         </div>
       </fieldset>

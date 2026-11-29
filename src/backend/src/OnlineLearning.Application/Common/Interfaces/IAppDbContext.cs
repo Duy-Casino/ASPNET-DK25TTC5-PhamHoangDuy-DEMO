@@ -62,6 +62,9 @@ public interface IAppDbContext
     DbSet<Organization> Organizations { get; }
     DbSet<OrganizationMember> OrganizationMembers { get; }
     DbSet<OrganizationInvitation> OrganizationInvitations { get; }
+    DbSet<CourseClass> CourseClasses { get; }
+    DbSet<ClassSession> ClassSessions { get; }
+    DbSet<SessionAttendance> SessionAttendances { get; }
 
     DatabaseFacade Database { get; }
 

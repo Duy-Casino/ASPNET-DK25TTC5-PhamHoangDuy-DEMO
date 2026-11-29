@@ -176,4 +176,53 @@ internal static class PartnerData
                      ("Tự động hóa", ["Làm quen Apps Script", "Gửi báo cáo tự động"])]),
             ]),
     ];
+
+    public sealed record ClassSeed(string Name, string ScheduleNote, int StartInDays, int Weeks, int Capacity, int MinStudents, bool RunIfBelowMinimum,
+        MeetingPlatform Platform, string? Location, string? MeetingUrl, int[] Weekdays, int Hour, int Minute, int DurationMinutes, int Enrolled);
+
+    public sealed record ClassCourseSeed(string OrganizationSlug, CourseDeliveryMode Mode, SampleData.CourseSeed Course, ClassSeed[] Classes);
+
+    /// <summary>Khóa học theo lớp mẫu: lớp trực tuyến (Zoom, Google Meet, Teams), kết hợp và học tại trung tâm. Link phòng học là link minh họa.</summary>
+    public static readonly ClassCourseSeed[] ClassCourses =
+    [
+        new("trung-tam-anh-ngu-mekong", CourseDeliveryMode.LiveOnline,
+            new("Luyện nói IELTS Speaking – lớp trực tuyến buổi tối", "ngoai-ngu", "lan.ielts@eduviet.local", CourseLevel.Intermediate, 1_490_000, 1_190_000, true,
+                "Lớp nhỏ tối đa 12 học viên, luyện nói trực tiếp với giảng viên qua Zoom, chữa phát âm và từ vựng từng buổi.",
+                ["Trả lời trôi chảy Part 1, 2, 3", "Mở rộng ý bằng ví dụ cá nhân", "Tự tin nói trước giám khảo"],
+                ["Trình độ tương đương IELTS 5.0"], []),
+            [
+                new("K15 – Tối thứ 2, 4, 6", "19:30–21:00 thứ 2, 4, 6 (12 buổi)", 9, 4, 12, 6, true, MeetingPlatform.Zoom, null, "https://zoom.us/j/9876543210", [1, 3, 5], 19, 30, 90, 5),
+                new("K16 – Sáng thứ 7, Chủ nhật", "8:30–10:30 thứ 7 và Chủ nhật (8 buổi)", 23, 4, 12, 6, false, MeetingPlatform.Zoom, null, "https://zoom.us/j/9876543211", [6, 0], 8, 30, 120, 2),
+            ]),
+        new("trung-tam-hoa-ngu-dong-phuong", CourseDeliveryMode.InPerson,
+            new("Tiếng Trung giao tiếp – lớp tại trung tâm", "ngoai-ngu", "huy.hsk@eduviet.local", CourseLevel.Beginner, 1_800_000, 1_500_000, false,
+                "Học trực tiếp tại Trung tâm Hoa ngữ Đông Phương, lớp 15 học viên, luyện nói theo tình huống và giáo trình HSK 1–2.",
+                ["Giao tiếp các tình huống hằng ngày", "Đọc, viết 300 chữ Hán cơ bản", "Sẵn sàng thi HSK 2"],
+                ["Không yêu cầu"], []),
+            [
+                new("Lớp tối thứ 3, 5 – Khai giảng tháng 12", "18:00–19:30 thứ 3 và thứ 5 (16 buổi)", 12, 8, 15, 8, true, MeetingPlatform.InPerson,
+                    "Phòng 203, 12 Lê Thái Tổ, Phường Trường An, TP. Vĩnh Long", null, [2, 4], 18, 0, 90, 4),
+            ]),
+        new("vien-doanh-tri", CourseDeliveryMode.LiveOnline,
+            new("Workshop lập kế hoạch kinh doanh năm 2027", "kinh-doanh", "vien.doanhtri@eduviet.local", CourseLevel.Intermediate, 990_000, 790_000, true,
+                "Ba buổi workshop trực tuyến trên Microsoft Teams: phân tích kết quả năm, đặt mục tiêu và lập ngân sách cho năm 2027.",
+                ["Đánh giá kết quả kinh doanh năm", "Đặt mục tiêu và KPI năm mới", "Lập ngân sách và kế hoạch hành động"],
+                ["Đang quản lý doanh nghiệp hoặc bộ phận"], []),
+            [
+                new("Đợt 1 – Tháng 12/2026", "14:00–17:00 thứ 7 (3 buổi)", 6, 3, 40, 15, false, MeetingPlatform.MicrosoftTeams, null,
+                    "https://teams.microsoft.com/l/meetup-join/demo-doanh-tri", [6], 14, 0, 180, 5),
+            ]),
+        new("trung-tam-tin-hoc-sao-viet", CourseDeliveryMode.Blended,
+            new("Tin học văn phòng cấp tốc (kết hợp tự học và lớp trực tuyến)", "tin-hoc-van-phong", "tram.vanphong@eduviet.local", CourseLevel.Beginner, 790_000, 590_000, false,
+                "Tự học video Word, bảng tính, trình chiếu; mỗi tuần một buổi học trực tuyến qua Google Meet để chữa bài và hỏi đáp.",
+                ["Soạn văn bản, bảng tính, bài trình chiếu thành thạo", "Làm bài thực hành theo đề mẫu", "Được giảng viên chữa bài trực tiếp"],
+                ["Biết sử dụng máy tính cơ bản"],
+                [("Tự học: soạn thảo văn bản", ["Định dạng văn bản", "Bảng và hình ảnh"]),
+                 ("Tự học: bảng tính", ["Hàm cơ bản", "Biểu đồ"]),
+                 ("Tự học: trình chiếu", ["Bố cục slide", "Trình chiếu"])]),
+            [
+                new("Khóa tháng 12 – Tối Chủ nhật", "20:00–21:30 Chủ nhật (4 buổi trực tuyến)", 4, 4, 30, 5, true, MeetingPlatform.GoogleMeet, null,
+                    "https://meet.google.com/abc-demo-xyz", [0], 20, 0, 90, 3),
+            ]),
+    ];
 }

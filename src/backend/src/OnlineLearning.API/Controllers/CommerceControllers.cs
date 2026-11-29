@@ -17,7 +17,7 @@ public sealed class CartController(ICartService cart) : ApiControllerBase
 
     [HttpPost("items")]
     public async Task<IActionResult> Add(AddToCartRequest request, CancellationToken ct) =>
-        FromResult(await cart.AddAsync(User.GetUserId(), request.CourseId, ct));
+        FromResult(await cart.AddAsync(User.GetUserId(), request.CourseId, ct, request.ClassId));
 
     [HttpDelete("items/{courseId:guid}")]
     public async Task<ActionResult<CartDto>> Remove(Guid courseId, CancellationToken ct) =>

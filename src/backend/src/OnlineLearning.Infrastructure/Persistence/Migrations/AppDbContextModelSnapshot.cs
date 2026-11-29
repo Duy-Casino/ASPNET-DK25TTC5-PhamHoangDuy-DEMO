@@ -542,10 +542,15 @@ namespace OnlineLearning.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("CartId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<Guid?>("ClassId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<Guid>("CourseId")
                         .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ClassId");
 
                     b.HasIndex("CourseId");
 
@@ -675,6 +680,70 @@ namespace OnlineLearning.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("Certificates", (string)null);
+                });
+
+            modelBuilder.Entity("OnlineLearning.Domain.Entities.ClassSession", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ClassId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int>("DurationMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsRequired")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("MeetingId")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("MeetingUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Passcode")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("RecordingUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime?>("ReminderSentAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("StartsAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StartsAt");
+
+                    b.HasIndex("ClassId", "StartsAt");
+
+                    b.ToTable("ClassSessions", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ClassSessions_Duration", "[DurationMinutes] BETWEEN 15 AND 600");
+                        });
                 });
 
             modelBuilder.Entity("OnlineLearning.Domain.Entities.Conversation", b =>
@@ -823,6 +892,13 @@ namespace OnlineLearning.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("DeliveryMode")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasDefaultValue("SelfPaced");
+
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
 
@@ -938,6 +1014,8 @@ namespace OnlineLearning.Infrastructure.Persistence.Migrations
                     b.HasIndex("Slug")
                         .IsUnique();
 
+                    b.HasIndex("DeliveryMode", "Status");
+
                     b.HasIndex("OrganizationId", "Status");
 
                     b.HasIndex("Status", "PublishedAt");
@@ -949,6 +1027,88 @@ namespace OnlineLearning.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("CK_Courses_Price", "[Price] >= 0");
 
                             t.HasCheckConstraint("CK_Courses_Rating", "[AverageRating] BETWEEN 0 AND 5");
+                        });
+                });
+
+            modelBuilder.Entity("OnlineLearning.Domain.Entities.CourseClass", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CancelReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime?>("CancelledAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Capacity")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ConfirmedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("CourseId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("EndDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Location")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<int>("MinStudents")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("Platform")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime>("RegistrationDeadline")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("RunIfBelowMinimum")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ScheduleNote")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasDefaultValue("Open");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CourseId", "StartDate");
+
+                    b.HasIndex("Status", "RegistrationDeadline");
+
+                    b.ToTable("CourseClasses", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_CourseClasses_Capacity", "[Capacity] > 0 AND [MinStudents] >= 1 AND [MinStudents] <= [Capacity]");
+
+                            t.HasCheckConstraint("CK_CourseClasses_Dates", "[EndDate] >= [StartDate]");
                         });
                 });
 
@@ -1172,6 +1332,9 @@ namespace OnlineLearning.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<Guid?>("ClassId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<DateTime?>("CompletedAt")
                         .HasColumnType("datetime2");
 
@@ -1208,6 +1371,8 @@ namespace OnlineLearning.Infrastructure.Persistence.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ClassId");
 
                     b.HasIndex("CourseId");
 
@@ -2066,6 +2231,13 @@ namespace OnlineLearning.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<Guid?>("ClassId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ClassName")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
                     b.Property<Guid>("CourseId")
                         .HasColumnType("uniqueidentifier");
 
@@ -2097,6 +2269,8 @@ namespace OnlineLearning.Infrastructure.Persistence.Migrations
                         .HasColumnType("decimal(18,2)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ClassId");
 
                     b.HasIndex("CourseId");
 
@@ -2963,6 +3137,34 @@ namespace OnlineLearning.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("OnlineLearning.Domain.Entities.SessionAttendance", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("EnrollmentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("JoinedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("MarkedByInstructor")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid>("SessionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EnrollmentId");
+
+                    b.HasIndex("SessionId", "EnrollmentId")
+                        .IsUnique();
+
+                    b.ToTable("SessionAttendances", (string)null);
+                });
+
             modelBuilder.Entity("OnlineLearning.Domain.Entities.SystemSetting", b =>
                 {
                     b.Property<string>("Key")
@@ -3150,6 +3352,11 @@ namespace OnlineLearning.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("OnlineLearning.Domain.Entities.CourseClass", "Class")
+                        .WithMany()
+                        .HasForeignKey("ClassId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("OnlineLearning.Domain.Entities.Course", "Course")
                         .WithMany()
                         .HasForeignKey("CourseId")
@@ -3157,6 +3364,8 @@ namespace OnlineLearning.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Cart");
+
+                    b.Navigation("Class");
 
                     b.Navigation("Course");
                 });
@@ -3196,6 +3405,17 @@ namespace OnlineLearning.Infrastructure.Persistence.Migrations
                     b.Navigation("Enrollment");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("OnlineLearning.Domain.Entities.ClassSession", b =>
+                {
+                    b.HasOne("OnlineLearning.Domain.Entities.CourseClass", "Class")
+                        .WithMany("Sessions")
+                        .HasForeignKey("ClassId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Class");
                 });
 
             modelBuilder.Entity("OnlineLearning.Domain.Entities.Conversation", b =>
@@ -3258,6 +3478,17 @@ namespace OnlineLearning.Infrastructure.Persistence.Migrations
                     b.Navigation("Instructor");
 
                     b.Navigation("Organization");
+                });
+
+            modelBuilder.Entity("OnlineLearning.Domain.Entities.CourseClass", b =>
+                {
+                    b.HasOne("OnlineLearning.Domain.Entities.Course", "Course")
+                        .WithMany("Classes")
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Course");
                 });
 
             modelBuilder.Entity("OnlineLearning.Domain.Entities.CourseGift", b =>
@@ -3333,6 +3564,11 @@ namespace OnlineLearning.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("OnlineLearning.Domain.Entities.Enrollment", b =>
                 {
+                    b.HasOne("OnlineLearning.Domain.Entities.CourseClass", "Class")
+                        .WithMany("Enrollments")
+                        .HasForeignKey("ClassId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.HasOne("OnlineLearning.Domain.Entities.Course", "Course")
                         .WithMany("Enrollments")
                         .HasForeignKey("CourseId")
@@ -3354,6 +3590,8 @@ namespace OnlineLearning.Infrastructure.Persistence.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
+
+                    b.Navigation("Class");
 
                     b.Navigation("Course");
 
@@ -3612,6 +3850,11 @@ namespace OnlineLearning.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("OnlineLearning.Domain.Entities.OrderItem", b =>
                 {
+                    b.HasOne("OnlineLearning.Domain.Entities.CourseClass", "Class")
+                        .WithMany()
+                        .HasForeignKey("ClassId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.HasOne("OnlineLearning.Domain.Entities.Course", "Course")
                         .WithMany()
                         .HasForeignKey("CourseId")
@@ -3623,6 +3866,8 @@ namespace OnlineLearning.Infrastructure.Persistence.Migrations
                         .HasForeignKey("OrderId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Class");
 
                     b.Navigation("Course");
 
@@ -3884,6 +4129,25 @@ namespace OnlineLearning.Infrastructure.Persistence.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("OnlineLearning.Domain.Entities.SessionAttendance", b =>
+                {
+                    b.HasOne("OnlineLearning.Domain.Entities.Enrollment", "Enrollment")
+                        .WithMany()
+                        .HasForeignKey("EnrollmentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("OnlineLearning.Domain.Entities.ClassSession", "Session")
+                        .WithMany("Attendances")
+                        .HasForeignKey("SessionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Enrollment");
+
+                    b.Navigation("Session");
+                });
+
             modelBuilder.Entity("OnlineLearning.Domain.Entities.UserPoints", b =>
                 {
                     b.HasOne("OnlineLearning.Domain.Entities.AppUser", "User")
@@ -3952,6 +4216,11 @@ namespace OnlineLearning.Infrastructure.Persistence.Migrations
                     b.Navigation("Courses");
                 });
 
+            modelBuilder.Entity("OnlineLearning.Domain.Entities.ClassSession", b =>
+                {
+                    b.Navigation("Attendances");
+                });
+
             modelBuilder.Entity("OnlineLearning.Domain.Entities.Conversation", b =>
                 {
                     b.Navigation("Messages");
@@ -3959,6 +4228,8 @@ namespace OnlineLearning.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("OnlineLearning.Domain.Entities.Course", b =>
                 {
+                    b.Navigation("Classes");
+
                     b.Navigation("Enrollments");
 
                     b.Navigation("Quizzes");
@@ -3966,6 +4237,13 @@ namespace OnlineLearning.Infrastructure.Persistence.Migrations
                     b.Navigation("Reviews");
 
                     b.Navigation("Sections");
+                });
+
+            modelBuilder.Entity("OnlineLearning.Domain.Entities.CourseClass", b =>
+                {
+                    b.Navigation("Enrollments");
+
+                    b.Navigation("Sessions");
                 });
 
             modelBuilder.Entity("OnlineLearning.Domain.Entities.CourseSection", b =>

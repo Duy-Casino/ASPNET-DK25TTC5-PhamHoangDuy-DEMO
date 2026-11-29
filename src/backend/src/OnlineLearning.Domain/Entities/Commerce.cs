@@ -22,6 +22,10 @@ public class CartItem : BaseEntity
     public Guid CourseId { get; set; }
     public Course Course { get; set; } = null!;
 
+    /// <summary>Lớp học đã chọn (khóa đăng ký theo lớp).</summary>
+    public Guid? ClassId { get; set; }
+    public CourseClass? Class { get; set; }
+
     public DateTime AddedAt { get; set; }
 }
 
@@ -84,6 +88,11 @@ public class OrderItem : BaseEntity
     public decimal Price { get; set; }
     public decimal DiscountAllocated { get; set; }
     public decimal FinalPrice { get; set; }
+
+    /// <summary>Lớp học đã chọn (giữ chỗ khi đơn đang chờ thanh toán) và tên lớp lúc đặt hàng.</summary>
+    public Guid? ClassId { get; set; }
+    public CourseClass? Class { get; set; }
+    public string? ClassName { get; set; }
 }
 
 public class Payment : AuditableEntity

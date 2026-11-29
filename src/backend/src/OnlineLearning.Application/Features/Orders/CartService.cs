@@ -10,12 +10,12 @@ namespace OnlineLearning.Application.Features.Orders;
 public interface ICartService
 {
     Task<CartDto> GetAsync(Guid userId, CancellationToken ct = default);
-    Task<Result<CartDto>> AddAsync(Guid userId, Guid courseId, CancellationToken ct = default);
+    Task<Result<CartDto>> AddAsync(Guid userId, Guid courseId, CancellationToken ct = default, Guid? classId = null);
     Task<CartDto> RemoveAsync(Guid userId, Guid courseId, CancellationToken ct = default);
     Task ClearAsync(Guid userId, CancellationToken ct = default);
 }
 
-public sealed class CartService(IAppDbContext db, IDateTimeProvider clock) : ICartService
+public sealed class CartService(IAppDbContext db, IDateTimeProvider clock, Classes.IClassService classes) : ICartService
 {
     public async Task<CartDto> GetAsync(Guid userId, CancellationToken ct = default)
     {
@@ -34,7 +34,7 @@ public sealed class CartService(IAppDbContext db, IDateTimeProvider clock) : ICa
         var items = await db.CartItems.AsNoTracking()
             .Where(i => i.Cart.UserId == userId)
             .OrderByDescending(i => i.AddedAt)
-            .Select(i => new { i.CourseId, i.AddedAt, i.Course })
+            .Select(i => new { i.CourseId, i.AddedAt, i.ClassId, ClassName = i.Class != null ? i.Class.Name : null, ClassStart = i.Class != null ? (DateTime?)i.Class.StartDate : null })
             .ToListAsync(ct);
 
         var courseIds = items.Select(i => i.CourseId).ToList();
@@ -42,13 +42,13 @@ public sealed class CartService(IAppDbContext db, IDateTimeProvider clock) : ICa
             .Select(CatalogService.ToSummary).ToListAsync(ct);
 
         var dtos = items
-            .Select(i => new CartItemDto(i.CourseId, summaries.First(s => s.Id == i.CourseId), i.AddedAt))
+            .Select(i => new CartItemDto(i.CourseId, summaries.First(s => s.Id == i.CourseId), i.AddedAt, i.ClassId, i.ClassName, i.ClassStart))
             .ToList();
 
         return new CartDto(dtos, dtos.Count, dtos.Sum(d => d.Course.EffectivePrice), dtos.Sum(d => d.Course.Price));
     }
 
-    public async Task<Result<CartDto>> AddAsync(Guid userId, Guid courseId, CancellationToken ct = default)
+    public async Task<Result<CartDto>> AddAsync(Guid userId, Guid courseId, CancellationToken ct = default, Guid? classId = null)
     {
         var course = await db.Courses.AsNoTracking().FirstOrDefaultAsync(c => c.Id == courseId, ct);
         if (course is null || course.IsDeleted || course.Status != CourseStatus.Published)
@@ -58,6 +58,10 @@ public sealed class CartService(IAppDbContext db, IDateTimeProvider clock) : ICa
         if (await db.Enrollments.AnyAsync(e => e.UserId == userId && e.CourseId == courseId, ct))
             return Error.Conflict("Bạn đã sở hữu khóa học này.");
 
+        // Khóa theo lớp: phải chọn lớp còn nhận đăng ký và còn chỗ
+        if (course.DeliveryMode == CourseDeliveryMode.SelfPaced) classId = null;
+        else if (await classes.ValidateSelectionAsync([(course, classId)], ct) is { } classError) return classError;
+
         var cart = await db.Carts.Include(c => c.Items).FirstOrDefaultAsync(c => c.UserId == userId, ct);
         if (cart is null)
         {
@@ -65,10 +69,12 @@ public sealed class CartService(IAppDbContext db, IDateTimeProvider clock) : ICa
             db.Carts.Add(cart);
         }
 
-        if (cart.Items.Any(i => i.CourseId == courseId))
-            return Error.Conflict("Khóa học đã có trong giỏ hàng.");
-
-        cart.Items.Add(new CartItem { CourseId = courseId, AddedAt = clock.UtcNow });
+        if (cart.Items.FirstOrDefault(i => i.CourseId == courseId) is { } existing)
+        {
+            if (classId is null || existing.ClassId == classId) return Error.Conflict("Khóa học đã có trong giỏ hàng.");
+            existing.ClassId = classId;   // đổi lớp đã chọn
+        }
+        else cart.Items.Add(new CartItem { CourseId = courseId, ClassId = classId, AddedAt = clock.UtcNow });
         cart.UpdatedAt = clock.UtcNow;
         await db.SaveChangesAsync(ct);
         return await GetAsync(userId, ct);

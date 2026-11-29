@@ -251,7 +251,7 @@ public sealed class AdminToolsTests(TestApp app)
 
         var status = await (await admin.GetAsync("/api/admin/system")).OkJsonAsync();
         Assert.Contains(status.GetProperty("components").EnumerateArray(), c => c.GetProperty("name").GetString()!.Contains("Cơ sở dữ liệu") && c.GetProperty("status").GetString() == "ok");
-        Assert.Equal(3, status.GetProperty("jobs").GetArrayLength());
+        Assert.Equal(4, status.GetProperty("jobs").GetArrayLength());
 
         var run = await admin.PostAsync("/api/admin/system/jobs/order-expiry/run", null);
         run.EnsureSuccessStatusCode();

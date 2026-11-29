@@ -26,6 +26,8 @@ public class CartItemConfiguration : IEntityTypeConfiguration<CartItem>
             .HasForeignKey(x => x.CartId).OnDelete(DeleteBehavior.Cascade);
         b.HasOne(x => x.Course).WithMany()
             .HasForeignKey(x => x.CourseId).OnDelete(DeleteBehavior.NoAction);
+        b.HasOne(x => x.Class).WithMany()
+            .HasForeignKey(x => x.ClassId).OnDelete(DeleteBehavior.SetNull);
     }
 }
 
@@ -70,6 +72,10 @@ public class OrderItemConfiguration : IEntityTypeConfiguration<OrderItem>
         b.Property(x => x.CourseTitle).HasMaxLength(200).IsRequired();
         b.HasIndex(x => new { x.OrderId, x.CourseId }).IsUnique();
         b.HasIndex(x => x.InstructorId);
+        b.HasIndex(x => x.ClassId);
+        b.Property(x => x.ClassName).HasMaxLength(150);
+        b.HasOne(x => x.Class).WithMany()
+            .HasForeignKey(x => x.ClassId).OnDelete(DeleteBehavior.NoAction);
 
         b.HasOne(x => x.Order).WithMany(o => o.Items)
             .HasForeignKey(x => x.OrderId).OnDelete(DeleteBehavior.Cascade);

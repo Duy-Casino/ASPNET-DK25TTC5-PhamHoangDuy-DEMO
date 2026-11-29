@@ -14,7 +14,8 @@ public sealed record CourseSummaryDto(
     Guid Id, string Title, string Slug, string? ShortDescription, string? ThumbnailUrl, CourseLevel Level,
     decimal Price, decimal? DiscountPrice, decimal EffectivePrice, DateTime? DiscountEndsAt,
     decimal AverageRating, int ReviewCount, int EnrollmentCount, int TotalLessons, int TotalDurationSeconds,
-    bool IsFeatured, DateTime? PublishedAt, InstructorBriefDto Instructor, CategoryBriefDto Category, OrganizationBriefDto? Organization = null);
+    bool IsFeatured, DateTime? PublishedAt, InstructorBriefDto Instructor, CategoryBriefDto Category, OrganizationBriefDto? Organization = null,
+    CourseDeliveryMode DeliveryMode = CourseDeliveryMode.SelfPaced, DateTime? NextClassStartsAt = null);
 
 public sealed class CourseSearchQuery : PagedQuery
 {
@@ -22,6 +23,7 @@ public sealed class CourseSearchQuery : PagedQuery
     public string? Category { get; set; }
     /// <summary>Slug đơn vị phát hành.</summary>
     public string? Organization { get; set; }
+    public CourseDeliveryMode? Mode { get; set; }
     public CourseLevel? Level { get; set; }
     public decimal? MinPrice { get; set; }
     public decimal? MaxPrice { get; set; }
@@ -48,7 +50,8 @@ public sealed record CourseDetailDto(
     int QuizCount, DateTime? PublishedAt, DateTime? UpdatedAt,
     CategoryBriefDto Category, InstructorProfileDto Instructor,
     IReadOnlyList<CurriculumSectionDto> Sections, IReadOnlyDictionary<int, int> RatingDistribution,
-    bool IsEnrolled, bool IsInCart, bool IsOwner, OrganizationBriefDto? Organization = null);
+    bool IsEnrolled, bool IsInCart, bool IsOwner, OrganizationBriefDto? Organization = null,
+    CourseDeliveryMode DeliveryMode = CourseDeliveryMode.SelfPaced, IReadOnlyList<Classes.ClassSummaryDto>? Classes = null);
 
 public sealed record ReviewDto(
     Guid Id, Guid UserId, string UserFullName, string? UserAvatarUrl, byte Rating, string? Comment,
@@ -75,12 +78,13 @@ public sealed record SaveCourseRequest(
     string Title, Guid CategoryId, string? ShortDescription, string? Description,
     IReadOnlyList<string>? Requirements, IReadOnlyList<string>? Outcomes,
     string? ThumbnailUrl, string? PreviewVideoUrl, string? Language, CourseLevel Level,
-    decimal Price, decimal? DiscountPrice);
+    decimal Price, decimal? DiscountPrice, CourseDeliveryMode DeliveryMode = CourseDeliveryMode.SelfPaced);
 
 public sealed record InstructorCourseListItemDto(
     Guid Id, string Title, string Slug, string? ThumbnailUrl, CourseStatus Status, string? RejectionReason,
     decimal Price, decimal? DiscountPrice, int TotalLessons, int EnrollmentCount, decimal AverageRating, int ReviewCount,
-    DateTime CreatedAt, DateTime? UpdatedAt, DateTime? SubmittedAt, DateTime? PublishedAt, string? OrganizationName = null);
+    DateTime CreatedAt, DateTime? UpdatedAt, DateTime? SubmittedAt, DateTime? PublishedAt, string? OrganizationName = null,
+    CourseDeliveryMode DeliveryMode = CourseDeliveryMode.SelfPaced);
 
 public sealed record LessonResourceDto(Guid Id, string FileName, string FileUrl, string? ContentType, long FileSize);
 
@@ -94,7 +98,8 @@ public sealed record CourseEditDto(
     Guid Id, string Title, string Slug, Guid CategoryId, string? ShortDescription, string? Description,
     IReadOnlyList<string> Requirements, IReadOnlyList<string> Outcomes, string? ThumbnailUrl, string? PreviewVideoUrl,
     string Language, CourseLevel Level, decimal Price, decimal? DiscountPrice, CourseStatus Status, string? RejectionReason,
-    bool IsEditable, Guid InstructorId, IReadOnlyList<SectionEditDto> Sections, DateTime? DiscountEndsAt = null, Guid? OrganizationId = null);
+    bool IsEditable, Guid InstructorId, IReadOnlyList<SectionEditDto> Sections, DateTime? DiscountEndsAt = null, Guid? OrganizationId = null,
+    CourseDeliveryMode DeliveryMode = CourseDeliveryMode.SelfPaced);
 
 /// <summary>Đặt/bỏ giá khuyến mãi có thời hạn (flash sale); dùng được cả khi khóa học đã xuất bản.</summary>
 public sealed record SetPromotionRequest(decimal? DiscountPrice, DateTime? DiscountEndsAt);
@@ -119,7 +124,8 @@ public sealed class AdminCourseQuery : PagedQuery
 public sealed record AdminCourseListItemDto(
     Guid Id, string Title, string Slug, string? ThumbnailUrl, CourseStatus Status, string InstructorName, string CategoryName,
     decimal Price, decimal? DiscountPrice, bool IsFeatured, bool IsDeleted, int EnrollmentCount, int TotalLessons,
-    DateTime CreatedAt, DateTime? SubmittedAt, DateTime? PublishedAt, string? OrganizationName = null);
+    DateTime CreatedAt, DateTime? SubmittedAt, DateTime? PublishedAt, string? OrganizationName = null,
+    CourseDeliveryMode DeliveryMode = CourseDeliveryMode.SelfPaced);
 
 public sealed record RejectCourseRequest(string Reason);
 public sealed record SetFeaturedRequest(bool IsFeatured);

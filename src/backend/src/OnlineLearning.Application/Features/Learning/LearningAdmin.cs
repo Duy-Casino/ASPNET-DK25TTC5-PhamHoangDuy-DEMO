@@ -30,7 +30,7 @@ public sealed record LearningOverviewDto(int Total, int NotStarted, int InProgre
 public sealed record AdminEnrollmentDto(Guid EnrollmentId, Guid UserId, string FullName, string Email, Guid CourseId, string CourseTitle, string CourseSlug,
     decimal ProgressPercent, int CompletedLessons, int RequiredLessons, EnrollmentStatus Status, string State,
     decimal? FinalBestScore, bool FinalPassed, int FinalAttemptsUsed, int? FinalMaxAttempts,
-    DateTime EnrolledAt, DateTime? LastAccessedAt, bool HasCertificate, string Source);
+    DateTime EnrolledAt, DateTime? LastAccessedAt, bool HasCertificate, string Source, string? ClassName = null);
 
 public sealed record AdminLessonProgressDto(Guid LessonId, string SectionTitle, string Title, bool IsRequired, bool IsCompleted, DateTime? CompletedAt, int LastPositionSeconds);
 public sealed record AdminAttemptDto(Guid Id, int AttemptNumber, DateTime StartedAt, DateTime? SubmittedAt, decimal ScorePercent, bool IsPassed);
@@ -42,7 +42,13 @@ public sealed record SupportRequestDto(Guid Id, Guid UserId, string UserName, st
 
 public sealed record AdminEnrollmentDetailDto(AdminEnrollmentDto Summary, IReadOnlyList<AdminLessonProgressDto> Lessons,
     IReadOnlyList<AdminQuizProgressDto> Quizzes, string? CertificateCode, IReadOnlyList<LearningEventDto> Timeline,
-    IReadOnlyList<SupportRequestDto> SupportRequests);
+    IReadOnlyList<SupportRequestDto> SupportRequests, AdminEnrollmentClassDto? Class = null);
+
+public sealed record AdminSessionAttendanceDto(Guid SessionId, string Title, DateTime StartsAt, bool IsRequired, bool Attended, bool MarkedByInstructor);
+/// <summary>Lớp của học viên (khóa theo lớp): tình trạng, điểm danh từng buổi, các lớp khác còn chỗ để Admin chuyển lớp.</summary>
+public sealed record AdminEnrollmentClassDto(Guid? ClassId, string? Name, ClassStatus? Status, MeetingPlatform? Platform, DateTime? StartDate,
+    int RequiredSessions, int AttendedRequired, int RequiredToComplete, IReadOnlyList<AdminSessionAttendanceDto> Sessions,
+    IReadOnlyList<Classes.ClassSummaryDto> OtherClasses);
 
 public sealed class AdminEnrollmentQuery : PagedQuery
 {
@@ -73,7 +79,14 @@ public sealed class InstructorGrantRequestValidator : AbstractValidator<Instruct
 public sealed record ReasonRequest(string Reason);
 public sealed record GrantAttemptsRequest(Guid QuizId, int ExtraAttempts, string Reason);
 public sealed record SetLessonRequest(Guid LessonId, bool Completed, string Reason);
-public sealed record ManualEnrollRequest(string Email, Guid CourseId, string Reason);
+public sealed record ManualEnrollRequest(string Email, Guid CourseId, string Reason, Guid? ClassId = null);
+/// <summary>Admin xếp/chuyển lớp cho học viên của khóa học theo lớp (kể cả khi lớp đã khai giảng).</summary>
+public sealed record SetClassRequest(Guid ClassId, string Reason);
+public sealed class SetClassRequestValidator : AbstractValidator<SetClassRequest>
+{
+    public SetClassRequestValidator() =>
+        RuleFor(x => x.Reason).Must(r => r is not null && r.Trim().Length >= 5).WithMessage("Bắt buộc ghi lý do (ít nhất 5 ký tự).").MaximumLength(500);
+}
 public sealed record CreateSupportRequest(Guid CourseId, SupportRequestType Type, string Message, Guid? QuizId, Guid? LessonId);
 public sealed record RespondSupportRequest(SupportRequestStatus Status, string Response);
 
@@ -146,6 +159,7 @@ public interface ILearningAdminService
     Task<Result<ProgressDto>> RecalculateAsync(Guid adminId, Guid enrollmentId, string reason, CancellationToken ct = default);
     Task<Result> SetAccessAsync(Guid adminId, Guid enrollmentId, bool active, string reason, CancellationToken ct = default);
     Task<Result<Guid>> ManualEnrollAsync(Guid adminId, ManualEnrollRequest request, CancellationToken ct = default);
+    Task<Result> SetClassAsync(Guid adminId, Guid enrollmentId, SetClassRequest request, CancellationToken ct = default);
 
     Task<Result<SupportRequestDto>> CreateRequestAsync(Guid userId, CreateSupportRequest request, CancellationToken ct = default);
     Task<IReadOnlyList<SupportRequestDto>> ListMyRequestsAsync(Guid userId, Guid? courseId, CancellationToken ct = default);
@@ -154,14 +168,16 @@ public interface ILearningAdminService
 }
 
 public sealed class LearningAdminService(
-    IAppDbContext db, IDateTimeProvider clock, ILearningService learning, INotificationService notifications) : ILearningAdminService
+    IAppDbContext db, IDateTimeProvider clock, ILearningService learning, INotificationService notifications,
+    Classes.IClassService classes, Microsoft.Extensions.Options.IOptionsSnapshot<Classes.ClassOptions> classOptions) : ILearningAdminService
 {
     private const int InactiveDays = 14;
     private static readonly Error NotFoundEnrollment = Error.NotFound("Không tìm thấy lượt ghi danh.");
 
     // ---------------------------------------------------------------- phân loại tình trạng
     private sealed record Row(Guid Id, Guid UserId, string FullName, string Email, Guid CourseId, string CourseTitle, string CourseSlug,
-        decimal Progress, int Completed, int Required, EnrollmentStatus Status, DateTime EnrolledAt, DateTime? LastAccessedAt, bool HasCert, Guid? OrderId);
+        decimal Progress, int Completed, int Required, EnrollmentStatus Status, DateTime EnrolledAt, DateTime? LastAccessedAt, bool HasCert, Guid? OrderId,
+        string? ClassName = null);
 
     private sealed record QuizStat(Guid QuizId, Guid CourseId, bool IsRequired, bool IsFinal, int? Max);
 
@@ -182,7 +198,8 @@ public sealed class LearningAdminService(
         }
         return query.OrderByDescending(e => e.LastAccessedAt ?? e.EnrolledAt).Select(e => new Row(e.Id, e.UserId, e.User.FullName, e.User.Email ?? "", e.CourseId, e.Course.Title, e.Course.Slug,
             e.ProgressPercent, e.LessonProgresses.Count(p => p.IsCompleted && p.Lesson.IsRequired), e.Course.Sections.SelectMany(s => s.Lessons).Count(l => l.IsRequired),
-            e.Status, e.EnrolledAt, e.LastAccessedAt, e.Certificate != null && !e.Certificate.IsRevoked, e.OrderId));
+            e.Status, e.EnrolledAt, e.LastAccessedAt, e.Certificate != null && !e.Certificate.IsRevoked, e.OrderId,
+            e.Class != null ? e.Class.Name : null));
     }
 
     private async Task<List<Classified>> ClassifyAsync(List<Row> rows, CancellationToken ct)
@@ -236,7 +253,7 @@ public sealed class LearningAdminService(
 
     private static AdminEnrollmentDto ToDto(Classified c) => new(c.Row.Id, c.Row.UserId, c.Row.FullName, c.Row.Email, c.Row.CourseId, c.Row.CourseTitle, c.Row.CourseSlug,
         c.Row.Progress, c.Row.Completed, c.Row.Required, c.Row.Status, c.State, c.FinalBest, c.FinalPassed, c.FinalUsed, c.FinalMax,
-        c.Row.EnrolledAt, c.Row.LastAccessedAt, c.Row.HasCert, c.Row.OrderId is null ? "Admin cấp" : "Đơn hàng");
+        c.Row.EnrolledAt, c.Row.LastAccessedAt, c.Row.HasCert, c.Row.OrderId is null ? "Admin cấp" : "Đơn hàng", c.Row.ClassName);
 
     public async Task<LearningOverviewDto> GetOverviewAsync(CancellationToken ct = default)
     {
@@ -392,8 +409,29 @@ public sealed class LearningAdminService(
         timeline.AddRange(requests.Select(r => new LearningEventDto(r.CreatedAt, "support", $"Gửi yêu cầu hỗ trợ: {SupportTypeText(r.Type)}", r.Message)));
         timeline.AddRange(logs.Select(l => new LearningEventDto(l.CreatedAt, "admin", $"{actors.GetValueOrDefault(l.ActorId, "Quản trị viên")}: {l.Detail}", l.Reason)));
 
+        // Khóa theo lớp: điểm danh từng buổi và các lớp khác còn chỗ
+        AdminEnrollmentClassDto? classInfo = null;
+        var mode = await db.Courses.Where(c => c.Id == row.CourseId).Select(c => c.DeliveryMode).FirstAsync(ct);
+        if (mode != CourseDeliveryMode.SelfPaced)
+        {
+            var classId = await db.Enrollments.Where(x => x.Id == enrollmentId).Select(x => x.ClassId).FirstAsync(ct);
+            var cls = classId is { } cid ? await db.CourseClasses.AsNoTracking().FirstOrDefaultAsync(c => c.Id == cid, ct) : null;
+            var sessions = classId is { } sid
+                ? await db.ClassSessions.AsNoTracking().Where(s => s.ClassId == sid).OrderBy(s => s.StartsAt)
+                    .Select(s => new { s.Id, s.Title, s.StartsAt, s.IsRequired, A = s.Attendances.Where(a => a.EnrollmentId == enrollmentId).Select(a => new { a.MarkedByInstructor, a.JoinedAt }).FirstOrDefault() })
+                    .ToListAsync(ct)
+                : [];
+            var sessionDtos = sessions.Select(s => new AdminSessionAttendanceDto(s.Id, s.Title, s.StartsAt, s.IsRequired, s.A != null, s.A?.MarkedByInstructor ?? false)).ToList();
+            foreach (var s in sessions.Where(s => s.A != null))
+                timeline.Add(new LearningEventDto(s.A!.JoinedAt, "lesson", $"Tham dự \"{s.Title}\"", cls?.Name));
+            var required = sessionDtos.Count(s => s.IsRequired);
+            var others = (await classes.ListForCourseAsync(row.CourseId, ct)).Where(c => c.Id != classId).ToList();
+            classInfo = new AdminEnrollmentClassDto(cls?.Id, cls?.Name, cls?.Status, cls?.Platform, cls?.StartDate, required,
+                sessionDtos.Count(s => s.IsRequired && s.Attended), Classes.ClassRules.RequiredAttendance(required, classOptions.Value.MinAttendancePercent), sessionDtos, others);
+        }
+
         return new AdminEnrollmentDetailDto(summary, lessonDtos, quizDtos, cert is { IsRevoked: false } ? cert.CertificateCode : null,
-            timeline.OrderByDescending(t => t.At).ToList(), requests);
+            timeline.OrderByDescending(t => t.At).ToList(), requests, classInfo);
     }
 
     public static string SupportTypeText(SupportRequestType t) => t switch
@@ -541,13 +579,44 @@ public sealed class LearningAdminService(
                 ? Error.Conflict("Học viên đã có lượt ghi danh bị thu hồi. Hãy dùng \"Khôi phục quyền học\".")
                 : Error.Conflict("Học viên đã có quyền học khóa này.");
 
-        var enrollment = new Enrollment { UserId = user.Id, CourseId = course.Id, EnrolledAt = clock.UtcNow, Status = EnrollmentStatus.Active };
+        // Khóa theo lớp: phải xếp vào một lớp còn chỗ
+        Guid? classId = null;
+        if (course.DeliveryMode != CourseDeliveryMode.SelfPaced)
+        {
+            if (await classes.ValidateSelectionAsync([(course, r.ClassId)], ct) is { } classError) return classError;
+            classId = r.ClassId;
+        }
+        var enrollment = new Enrollment { UserId = user.Id, CourseId = course.Id, EnrolledAt = clock.UtcNow, Status = EnrollmentStatus.Active, ClassId = classId };
         db.Enrollments.Add(enrollment);
         course.EnrollmentCount += 1;
         Log(enrollment, adminId, "ManualEnroll", $"Cấp quyền học thủ công khóa \"{course.Title}\"", r.Reason);
         notifications.Add(user.Id, "Bạn được cấp quyền học", $"Bạn có thể học khóa \"{course.Title}\" ngay bây giờ.", NotificationType.Course, $"/hoc/{course.Slug}");
         await db.SaveChangesAsync(ct);
+        if (classId is { } cid) await classes.AfterEnrollAsync(cid, ct);
         return enrollment.Id;
+    }
+
+    public async Task<Result> SetClassAsync(Guid adminId, Guid enrollmentId, SetClassRequest r, CancellationToken ct = default)
+    {
+        var e = await LoadAsync(enrollmentId, ct);
+        if (e is null) return Result.Failure(NotFoundEnrollment);
+        if (e.Course.DeliveryMode == CourseDeliveryMode.SelfPaced) return Result.Failure(Error.Conflict("Khóa tự học không có lớp."));
+        if (e.ClassId == r.ClassId) return Result.Failure(Error.Conflict("Học viên đang ở lớp này."));
+        var target = await db.CourseClasses.FirstOrDefaultAsync(c => c.Id == r.ClassId && c.CourseId == e.CourseId, ct);
+        if (target is null) return Result.Failure(Error.NotFound("Lớp không thuộc khóa học này."));
+        if (target.Status is ClassStatus.Cancelled or ClassStatus.Completed) return Result.Failure(Error.Conflict("Lớp đã hủy hoặc đã kết thúc."));
+        var taken = await db.Enrollments.CountAsync(x => x.ClassId == target.Id && x.Status != EnrollmentStatus.Revoked, ct);
+        if (taken >= target.Capacity) return Result.Failure(Error.Conflict($"Lớp \"{target.Name}\" đã đủ {target.Capacity} học viên."));
+
+        var from = e.ClassId is { } old ? await db.CourseClasses.Where(c => c.Id == old).Select(c => c.Name).FirstOrDefaultAsync(ct) : null;
+        e.ClassId = target.Id;
+        Log(e, adminId, "SetClass", from is null ? $"Xếp vào lớp \"{target.Name}\"" : $"Chuyển từ lớp \"{from}\" sang \"{target.Name}\"", r.Reason);
+        notifications.Add(e.UserId, "Bạn được chuyển lớp", $"Bạn được xếp vào lớp {target.Name} ({e.Course.Title}). Lý do: {r.Reason.Trim()}",
+            NotificationType.Course, $"/hoc/{e.Course.Slug}/lich-hoc");
+        await db.SaveChangesAsync(ct);
+        await classes.AfterEnrollAsync(target.Id, ct);
+        await learning.RecalculateAsync(e.Id, ct);
+        return Result.Success();
     }
 
     // ---------------------------------------------------------------- yêu cầu hỗ trợ

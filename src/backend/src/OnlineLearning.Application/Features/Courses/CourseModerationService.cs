@@ -35,7 +35,7 @@ public sealed class CourseModerationService(IAppDbContext db, IDateTimeProvider 
             .ThenByDescending(c => c.SubmittedAt ?? c.CreatedAt)
             .Select(c => new AdminCourseListItemDto(c.Id, c.Title, c.Slug, c.ThumbnailUrl, c.Status, c.Instructor.FullName,
                 c.Category.Name, c.Price, c.DiscountPrice, c.IsFeatured, c.IsDeleted, c.EnrollmentCount, c.TotalLessons,
-                c.CreatedAt, c.SubmittedAt, c.PublishedAt, c.Organization != null ? c.Organization.Name : null))
+                c.CreatedAt, c.SubmittedAt, c.PublishedAt, c.Organization != null ? c.Organization.Name : null, c.DeliveryMode))
             .ToPagedResultAsync(q.Page, q.PageSize, ct);
     }
 

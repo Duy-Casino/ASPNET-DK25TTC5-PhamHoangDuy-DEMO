@@ -45,6 +45,7 @@ export interface CourseSearchParams {
   instructorId?: string
   /** Slug đơn vị phát hành */
   organization?: string
+  mode?: 'SelfPaced' | 'LiveOnline' | 'Blended' | 'InPerson'
 }
 
 export const catalogService = {
@@ -55,6 +56,7 @@ export const catalogService = {
   reviews: (courseId: string, page = 1, pageSize = 6) =>
     get<PagedResult<Review>>(`/api/courses/${courseId}/reviews`, { page, pageSize }),
   instructor: (id: string) => get<InstructorDetail>(`/api/instructors/${id}`),
+  classes: (courseId: string) => get<import('../types/api').ClassSummary[]>(`/api/courses/${courseId}/classes`),
   suggest: (q: string, signal?: AbortSignal) =>
     apiClient.get<SearchSuggestions>('/api/courses/suggest', { params: { q }, signal }).then((r) => r.data),
 }
@@ -76,7 +78,7 @@ export const reviewService = {
 
 export const cartService = {
   get: () => get<Cart>('/api/cart'),
-  add: (courseId: string) => post<Cart>('/api/cart/items', { courseId }),
+  add: (courseId: string, classId?: string | null) => post<Cart>('/api/cart/items', { courseId, classId: classId ?? null }),
   remove: (courseId: string) => del<Cart>(`/api/cart/items/${courseId}`),
 }
 
@@ -92,6 +94,7 @@ export const orderService = {
   create: (input: {
     courseIds?: string[]; fromCart?: boolean; couponCode?: string; note?: string; points?: number | null
     bundleId?: string; gift?: { recipientEmail: string; recipientName: string; message: string | null } | null
+    classIds?: Record<string, string> | null
   }) =>
     post<Order>('/api/orders', {
       courseIds: input.courseIds ?? null,
@@ -101,6 +104,7 @@ export const orderService = {
       usePoints: !!input.points, points: input.points || null,
       bundleId: input.bundleId ?? null,
       gift: input.gift ?? null,
+      classIds: input.classIds ?? null,
     }),
   mine: (page = 1, status?: OrderStatus) => get<PagedResult<OrderListItem>>('/api/orders', { page, pageSize: 10, status }),
   get: (id: string) => get<Order>(`/api/orders/${id}`),

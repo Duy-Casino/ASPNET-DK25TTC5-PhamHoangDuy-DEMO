@@ -108,6 +108,11 @@ public static class DbSeeder
             var added = await SeedPartnersAsync(db, userManager, demoPassword, config, logger, ct);
             if (added > 0) logger.LogInformation("Đã tạo {Count} đơn vị liên kết mẫu kèm khóa học.", added);
         }
+        if (await db.Organizations.AnyAsync(ct))
+        {
+            var classCourses = await SeedClassCoursesAsync(db, config, ct);
+            if (classCourses > 0) logger.LogInformation("Đã tạo {Count} khóa học theo lớp mẫu.", classCourses);
+        }
 
         if (!await db.InstructorExperiences.AnyAsync(ct))
         {
@@ -197,9 +202,19 @@ public static class DbSeeder
                 var column = prop.GetColumnName(store);
                 if (column is null || columns.Contains(column)) continue;
                 var type = prop.GetColumnType(store) ?? "TEXT";
+                // Giá trị mặc định đã khai báo (ví dụ enum lưu dạng chuỗi) thay cho '' hoặc 0
+                var configured = prop.GetDefaultValue(store);
+                var provider = configured is null ? null : prop.GetTypeMapping().Converter?.ConvertToProvider(configured) ?? configured;
+                var defaultSql = provider switch
+                {
+                    string s => $"'{s.Replace("'", "''")}'",
+                    bool b => b ? "1" : "0",
+                    null => type.Equals("TEXT", StringComparison.OrdinalIgnoreCase) ? "''" : "0",
+                    _ => Convert.ToString(provider, System.Globalization.CultureInfo.InvariantCulture),
+                };
                 var sql = prop.IsNullable
                     ? $"ALTER TABLE \"{table}\" ADD COLUMN \"{column}\" {type} NULL"
-                    : $"ALTER TABLE \"{table}\" ADD COLUMN \"{column}\" {type} NOT NULL DEFAULT {(type.Equals("TEXT", StringComparison.OrdinalIgnoreCase) ? "''" : "0")}";
+                    : $"ALTER TABLE \"{table}\" ADD COLUMN \"{column}\" {type} NOT NULL DEFAULT {defaultSql}";
                 await db.Database.ExecuteSqlRawAsync(sql, ct);
                 columns.Add(column);
                 logger.LogInformation("DB demo: thêm cột {Table}.{Column}", table, column);
@@ -736,6 +751,109 @@ public static class DbSeeder
                 }
                 course.ReviewCount = ratings.Count;
                 course.AverageRating = ratings.Count == 0 ? 0 : Math.Round((decimal)ratings.Average(), 2);
+            }
+            await db.SaveChangesAsync(ct);
+            created++;
+        }
+        return created;
+    }
+
+    /// <summary>Khóa học theo lớp mẫu (trực tuyến, kết hợp, tại trung tâm): lớp, buổi học, học viên đã đăng ký và sổ thu nhập của đơn vị.</summary>
+    private static async Task<int> SeedClassCoursesAsync(AppDbContext db, IConfiguration config, CancellationToken ct)
+    {
+        var categories = await db.Categories.ToDictionaryAsync(c => c.Slug, ct);
+        var studentEmails = SampleData.Students.Select(s => s.Email).Where(e => e != "hocvien@eduviet.local").ToList();
+        var students = await db.Users.Where(u => studentEmails.Contains(u.Email!)).OrderBy(u => u.Email).ToListAsync(ct);
+        var holdDays = config.GetValue("Revenue:HoldDays", 7);
+        var defaultShare = config.GetValue("Revenue:OrganizationSharePercent", 75m);
+        var now = DateTime.UtcNow;
+        var seq = await db.Orders.CountAsync(ct);
+        var created = 0;
+
+        foreach (var seed in PartnerData.ClassCourses)
+        {
+            var slug = SlugHelper.Slugify(seed.Course.Title);
+            if (await db.Courses.AnyAsync(c => c.Slug == slug, ct)) continue;
+            var org = await db.Organizations.FirstOrDefaultAsync(o => o.Slug == seed.OrganizationSlug, ct);
+            var teacher = await db.Users.FirstOrDefaultAsync(u => u.Email == seed.Course.InstructorEmail, ct);
+            if (org is null || teacher is null) continue;
+
+            var course = BuildCourse(seed.Course, categories[seed.Course.CategorySlug].Id, teacher.Id, now, 0);
+            course.Organization = org;
+            course.DeliveryMode = seed.Mode;
+            course.CreatedAt = now.AddDays(-20);
+            course.SubmittedAt = now.AddDays(-15);
+            course.PublishedAt = now.AddDays(-14);
+            course.Description = $"<p>{seed.Course.ShortDescription}</p><p>Đăng ký theo lớp: mỗi lớp giới hạn sĩ số và mở khi đủ số học viên tối thiểu. " +
+                                 "Học viên nhận thông báo, email nhắc lịch trước mỗi buổi học và được điểm danh khi vào lớp.</p>";
+            db.Courses.Add(course);
+            var share = org.RevenueSharePercent ?? defaultShare;
+
+            foreach (var cs in seed.Classes)
+            {
+                // Giờ học theo giờ Việt Nam
+                var startLocal = DateTime.SpecifyKind(now.AddHours(7).Date.AddDays(cs.StartInDays), DateTimeKind.Unspecified);
+                var cls = new CourseClass
+                {
+                    Course = course, Name = cs.Name, ScheduleNote = cs.ScheduleNote, Capacity = cs.Capacity, MinStudents = cs.MinStudents,
+                    RunIfBelowMinimum = cs.RunIfBelowMinimum, Platform = cs.Platform, Location = cs.Location,
+                    StartDate = DateTime.SpecifyKind(startLocal.AddHours(cs.Hour - 7), DateTimeKind.Utc),
+                    EndDate = DateTime.SpecifyKind(startLocal.AddDays(cs.Weeks * 7).AddHours(23 - 7), DateTimeKind.Utc),
+                    RegistrationDeadline = DateTime.SpecifyKind(startLocal.AddDays(-1).AddHours(23 - 7), DateTimeKind.Utc),
+                    Status = cs.Enrolled >= cs.MinStudents ? ClassStatus.Confirmed : ClassStatus.Open,
+                    ConfirmedAt = cs.Enrolled >= cs.MinStudents ? now.AddDays(-2) : null, CreatedAt = now.AddDays(-14),
+                };
+                db.CourseClasses.Add(cls);
+                var number = 1;
+                for (var d = startLocal; d < startLocal.AddDays(cs.Weeks * 7); d = d.AddDays(1))
+                {
+                    if (!cs.Weekdays.Contains((int)d.DayOfWeek)) continue;
+                    db.ClassSessions.Add(new ClassSession
+                    {
+                        Class = cls, Title = $"Buổi {number++}", DurationMinutes = cs.DurationMinutes, MeetingUrl = cs.MeetingUrl,
+                        StartsAt = DateTime.SpecifyKind(d.AddHours(cs.Hour - 7).AddMinutes(cs.Minute), DateTimeKind.Utc),
+                    });
+                }
+
+                foreach (var student in students.Take(cs.Enrolled))
+                {
+                    if (await db.Enrollments.AnyAsync(e => e.UserId == student.Id && e.Course.Slug == slug, ct)
+                        || db.Enrollments.Local.Any(e => e.UserId == student.Id && e.Course == course)) continue;
+                    var paidAt = now.AddDays(-10 + (seq % 9));
+                    var price = course.EffectivePrice;
+                    var item = new OrderItem
+                    {
+                        Course = course, CourseId = course.Id, CourseTitle = course.Title, InstructorId = teacher.Id, OriginalPrice = course.Price, Price = price,
+                        DiscountAllocated = 0, FinalPrice = price, Class = cls, ClassName = cls.Name,
+                    };
+                    var order = new Order
+                    {
+                        OrderCode = $"EDV{paidAt:yyMMdd}L{seq:D5}", UserId = student.Id, SubTotal = price, DiscountAmount = 0, TotalAmount = price,
+                        Status = OrderStatus.Paid, CreatedAt = paidAt.AddMinutes(-3), ExpiresAt = paidAt.AddMinutes(27), PaidAt = paidAt, Items = { item },
+                        Payments =
+                        {
+                            new Payment
+                            {
+                                Provider = PaymentProvider.VNPay, Amount = price, Status = PaymentStatus.Success, TransactionRef = $"SEEDL{seq:D6}",
+                                ProviderTransactionId = $"1600{seq:D6}", BankCode = "NCB", ResponseCode = "00", PaidAt = paidAt, CreatedAt = paidAt.AddMinutes(-2),
+                            },
+                        },
+                    };
+                    db.Orders.Add(order);
+                    db.Enrollments.Add(new Enrollment { UserId = student.Id, Course = course, Order = order, Class = cls, EnrolledAt = paidAt, Status = EnrollmentStatus.Active });
+                    course.EnrollmentCount++;
+                    foreach (var row in Application.Features.Revenue.EarningLedger.BuildSales(order, paidAt, share, holdDays))
+                    {
+                        row.Order = order;
+                        row.OrderItem = item;
+                        row.CourseId = course.Id;
+                        row.Organization = org;
+                        row.SharePercent = share;
+                        row.Amount = Math.Round(row.GrossAmount * share / 100m, 0, MidpointRounding.AwayFromZero);
+                        db.InstructorEarnings.Add(row);
+                    }
+                    seq++;
+                }
             }
             await db.SaveChangesAsync(ct);
             created++;

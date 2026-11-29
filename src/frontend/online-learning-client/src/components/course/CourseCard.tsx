@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
-import { BookOpen, Clock, Users, Building2 } from 'lucide-react'
+import { BookOpen, Clock, Users, Building2, Radio } from 'lucide-react'
+import { deliveryModeShort } from '../../services/classApi'
 import type { CourseSummary } from '../../types/api'
 import { courseLevelLabel } from '../../types/common'
 import { discountPercent, formatDuration, formatNumber, formatPrice } from '../../utils/format'
@@ -38,6 +39,12 @@ export function CourseCard({ course, eager = false }: { course: CourseSummary; e
         <span className="chip self-start">{course.category.name}</span>
         <h3 className="line-clamp-2 text-[17px] leading-snug font-semibold group-hover:text-brand-700">{course.title}</h3>
         <p className="text-sm text-ink-soft">{course.instructor.fullName} · {courseLevelLabel[course.level]}</p>
+        {course.deliveryMode && course.deliveryMode !== 'SelfPaced' && (
+          <p className="-mt-1 flex items-center gap-1.5 text-sm font-medium text-accent-700">
+            <Radio className="size-3.5 shrink-0" aria-hidden="true" />
+            <span className="truncate">{deliveryModeShort[course.deliveryMode]}{course.nextClassStartsAt && ` · khai giảng ${new Date(course.nextClassStartsAt).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' })}`}</span>
+          </p>
+        )}
         {course.organization && (
           <p className="-mt-1 flex items-center gap-1.5 text-sm font-medium text-brand-700">
             <Building2 className="size-3.5 shrink-0" aria-hidden="true" /><span className="truncate">{course.organization.name}</span>

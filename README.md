@@ -56,6 +56,7 @@ EduViet là website mua và học khóa học trực tuyến, giao diện tiến
 | **Báo cáo** | Admin xem doanh thu nền tảng, số phải trả từng giảng viên; **xuất CSV** đơn hàng (lọc trạng thái, khoảng ngày) và chi trả giảng viên để đối soát bằng Excel |
 | **Thanh toán** | VNPay (HMAC-SHA512) và MoMo (HMAC-SHA256) sandbox. Kiểm tra chữ ký và số tiền ở IPN, idempotency, chỉ cấp quyền học qua IPN chứ không qua trang redirect. Có thêm kênh thử nghiệm không thu tiền thật |
 | **Học trực tuyến** | Trình học video nhớ vị trí, tự hoàn thành bài, tài liệu đính kèm, tiến độ theo bài bắt buộc; bài chưa mua bị chặn (403). Video lỗi thì hiện thông báo và nút "Tải lại video" |
+| **Hình thức khóa học và lớp học** | 4 hình thức: **Tự học (E-learning)**, **Lớp trực tuyến** (Zoom, Google Meet, Microsoft Teams), **Kết hợp** (video tự học + buổi học trực tuyến), **Học tại địa điểm**. Khóa theo lớp đăng ký theo **lớp**: mỗi lớp có lịch khai giảng, hạn đăng ký, **sĩ số tối đa** và **số học viên tối thiểu**; học viên chọn lớp khi mua (giữ chỗ trong lúc chờ thanh toán, lớp đủ chỗ thì không nhận thêm). Lớp **tự xác nhận mở khi đủ tối thiểu**; đến hạn đăng ký mà chưa đủ thì **vẫn mở đúng lịch** hoặc **hủy lớp và tự tạo yêu cầu hoàn tiền** theo lựa chọn của giảng viên (công việc nền 15 phút). Trang **Lịch học** của học viên: nút **Vào lớp** mở 15 phút trước giờ học (link chỉ hiện với học viên của lớp), **tự điểm danh**, xem bản ghi, **chuyển lớp** trước khai giảng; thông báo và email **nhắc lịch trước 24 giờ**. Hoàn thành khóa khi dự ≥ 80% buổi bắt buộc. Giảng viên quản lý lớp, **tạo nhiều buổi theo tuần**, điểm danh, mở/hủy lớp. Admin: trang **Lớp học** (thống kê, lọc lớp có nguy cơ không đủ học viên, mở/hủy lớp), xếp/chuyển lớp và xem điểm danh trong Tiến độ học tập, cấp quyền thủ công theo lớp, chỉnh quy tắc lớp học trong Cài đặt |
 | **Tiện ích người học** | **Hỏi đáp theo từng bài học** (học viên cùng khóa và giảng viên cùng xem, trả lời của giảng viên được đánh dấu, đánh dấu đã giải đáp; giảng viên có hộp "Hỏi đáp" gom câu hỏi chưa trả lời); **ghi chú cá nhân gắn mốc thời gian video** (bấm mốc để tua tới đúng đoạn); **email nhắc học** khi bỏ dở khóa học 7 ngày (mỗi đợt nhắc một lần), học viên tắt được email nhắc nhở ở hồ sơ cá nhân |
 | **Trình phát và ôn tập** | Trình phát có **chọn tốc độ 0,75–2x** (nhớ cho lần sau), **phím tắt** (Space/K phát–dừng, ←/→ tua 10 giây, Shift+</> đổi tốc độ, M, C, F), **phụ đề WebVTT** (giảng viên tải `.vtt` hoặc `.srt`, hệ thống tự đổi sang WebVTT; gắn được cả khi khóa đã xuất bản), **tự chuyển bài sau 5 giây** kèm nút ở lại; **tìm bài trong mục lục** (gõ không dấu vẫn khớp); kết quả bài kiểm tra có bộ lọc **"Câu sai"** và chế độ **luyện lại câu sai** không tính điểm, không tốn lượt |
 | **Tìm kiếm và đăng nhập** | Ô tìm kiếm **gợi ý khi gõ** (khóa học, giảng viên, danh mục; chọn bằng phím mũi tên); **đăng nhập bằng Google** (Google Identity Services, máy chủ xác minh ID token; tự gắn vào tài khoản cùng email; chỉ hiện nút khi đã cấu hình `Authentication:Google:ClientId`) |
@@ -199,8 +200,8 @@ Luồng vận hành bán hàng: học viên mua khóa → mở đơn hàng, tả
 
 | Tầng | Công cụ | Kết quả gần nhất |
 | --- | --- | --- |
-| Backend tích hợp | xUnit + WebApplicationFactory + SQLite in-memory | **91/91 đạt** |
-| End-to-end | Playwright (Chrome), 30 kịch bản desktop + 7 kịch bản điện thoại | **37/37 đạt** |
+| Backend tích hợp | xUnit + WebApplicationFactory + SQLite in-memory | **96/96 đạt** |
+| End-to-end | Playwright (Chrome), 31 kịch bản desktop + 7 kịch bản điện thoại | **38/38 đạt** |
 | Build | `dotnet build`, `npm run build` | Đạt |
 
 ```powershell
@@ -295,6 +296,7 @@ Mỗi khi hoàn thành một tính năng, thêm một dòng vào bảng này và
 | 29/11/2026 | Đơn vị liên kết (trung tâm, trường, doanh nghiệp) bán khóa học: đăng ký và Admin duyệt, tỷ lệ chia doanh thu riêng, mời thành viên bằng email, khóa học mang tên đơn vị, sổ thu nhập và rút tiền của đơn vị, khu vực quản lý đơn vị, trang công khai; dữ liệu mẫu "Trung tâm Tin học DataPro". Thêm 3 bảng (61 bảng), migration `Organizations` | 85/85 backend, 36/36 E2E |
 | 29/11/2026 | Đồng bộ thông tin đơn vị giữa trang người dùng và Admin: Admin xem chi tiết, sửa hồ sơ và đường dẫn, chuyển quyền Chủ đơn vị, lọc theo loại; tên đơn vị ở Duyệt khóa học, Người dùng, Báo cáo; tải logo và ảnh bìa; ghi chú doanh thu cho giảng viên; lọc khóa học theo đơn vị, gợi ý tìm kiếm, sitemap | 87/87 backend, 37/37 E2E |
 | 29/11/2026 | Dữ liệu mẫu thêm 4 đơn vị liên kết (Anh ngữ Mekong, Hoa ngữ Đông Phương, Viện Doanh Trí, Tin học Sao Việt) với 14 khóa học theo lĩnh vực, giảng viên, học viên, đánh giá và sổ thu nhập của đơn vị; tự thêm vào DB demo đã có. Sửa tràn ngang trên điện thoại (khối đánh giá trang chủ, thanh đầu trang khi đã đăng nhập) | 91/91 backend, 37/37 E2E |
+| 29/11/2026 | Hình thức khóa học (tự học, lớp trực tuyến, kết hợp, học tại địa điểm) và lớp học: giới hạn sĩ số, tối thiểu để mở lớp, tự mở/hủy lớp đến hạn, chọn lớp khi mua, lịch học và vào lớp (Zoom, Google Meet, Teams) có điểm danh, chuyển lớp, nhắc lịch; quản lý lớp cho giảng viên; trang Lớp học, xếp/chuyển lớp, cài đặt quy tắc lớp cho Admin; 4 khóa theo lớp mẫu. Thêm 3 bảng (64 bảng), migration `CourseClasses` | 96/96 backend, 38/38 E2E |
 
 ## 10. Hạn chế và việc còn lại
 

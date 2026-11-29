@@ -43,6 +43,8 @@ public class Course : AuditableEntity
     public string? PreviewVideoUrl { get; set; }
     public string Language { get; set; } = "vi";
     public CourseLevel Level { get; set; } = CourseLevel.Beginner;
+    /// <summary>Hình thức: tự học, lớp trực tuyến, kết hợp hoặc học tại địa điểm (3 hình thức sau đăng ký theo lớp).</summary>
+    public CourseDeliveryMode DeliveryMode { get; set; } = CourseDeliveryMode.SelfPaced;
 
     public decimal Price { get; set; }
     public decimal? DiscountPrice { get; set; }
@@ -68,6 +70,7 @@ public class Course : AuditableEntity
     public ICollection<Quiz> Quizzes { get; set; } = [];
     public ICollection<Enrollment> Enrollments { get; set; } = [];
     public ICollection<Review> Reviews { get; set; } = [];
+    public ICollection<CourseClass> Classes { get; set; } = [];
 
     /// <summary>Giá khuyến mãi còn hiệu lực tại thời điểm <paramref name="utcNow"/> (chưa hết hạn flash sale).</summary>
     public bool IsDiscountActive(DateTime utcNow) =>

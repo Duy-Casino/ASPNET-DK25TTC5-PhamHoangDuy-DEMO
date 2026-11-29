@@ -6,8 +6,8 @@ using OnlineLearning.Domain.Enums;
 namespace OnlineLearning.Application.Features.Orders;
 
 // ---------- Cart ----------
-public sealed record AddToCartRequest(Guid CourseId);
-public sealed record CartItemDto(Guid CourseId, CourseSummaryDto Course, DateTime AddedAt);
+public sealed record AddToCartRequest(Guid CourseId, Guid? ClassId = null);
+public sealed record CartItemDto(Guid CourseId, CourseSummaryDto Course, DateTime AddedAt, Guid? ClassId = null, string? ClassName = null, DateTime? ClassStartDate = null);
 public sealed record CartDto(IReadOnlyList<CartItemDto> Items, int Count, decimal SubTotal, decimal OriginalTotal);
 
 // ---------- Pricing / coupon ----------
@@ -24,13 +24,14 @@ public sealed record PriceQuoteDto(IReadOnlyList<PriceLineDto> Lines, decimal Su
 // ---------- Orders ----------
 /// <summary>Frontend chỉ gửi danh sách khóa học (hoặc lấy từ giỏ) + mã giảm giá. Không gửi giá.</summary>
 public sealed record CreateOrderRequest(IReadOnlyList<Guid>? CourseIds, bool FromCart, string? CouponCode, string? Note,
-    bool UsePoints = false, int? Points = null, Guid? BundleId = null, GiftRequest? Gift = null);
+    bool UsePoints = false, int? Points = null, Guid? BundleId = null, GiftRequest? Gift = null,
+    IReadOnlyDictionary<Guid, Guid>? ClassIds = null);
 
 /// <summary>Mua tặng: người nhận nhận email có mã và đăng nhập bằng đúng email này để nhận khóa học.</summary>
 public sealed record GiftRequest(string RecipientEmail, string RecipientName, string? Message);
 
 public sealed record OrderItemDto(Guid CourseId, string CourseTitle, string? CourseSlug, string? ThumbnailUrl,
-    decimal OriginalPrice, decimal Price, decimal DiscountAllocated, decimal FinalPrice);
+    decimal OriginalPrice, decimal Price, decimal DiscountAllocated, decimal FinalPrice, string? ClassName = null);
 public sealed record PaymentDto(Guid Id, PaymentProvider Provider, decimal Amount, PaymentStatus Status, string TransactionRef,
     string? ProviderTransactionId, string? BankCode, string? ResponseCode, DateTime CreatedAt, DateTime? PaidAt);
 public sealed record OrderDto(Guid Id, string OrderCode, OrderStatus Status, decimal SubTotal, decimal DiscountAmount,

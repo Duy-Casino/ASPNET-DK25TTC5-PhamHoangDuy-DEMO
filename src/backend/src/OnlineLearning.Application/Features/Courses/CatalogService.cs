@@ -30,7 +30,7 @@ public sealed record SuggestOrganizationDto(string Name, string Slug, string? Lo
 public sealed record SearchSuggestionsDto(IReadOnlyList<SuggestCourseDto> Courses, IReadOnlyList<SuggestInstructorDto> Instructors, IReadOnlyList<SuggestCategoryDto> Categories,
     IReadOnlyList<SuggestOrganizationDto>? Organizations = null);
 
-public sealed class CatalogService(IAppDbContext db, IFileStorage storage) : ICatalogService
+public sealed class CatalogService(IAppDbContext db, IFileStorage storage, Classes.IClassService classes) : ICatalogService
 {
     public async Task<IReadOnlyList<SitemapEntryDto>> GetSitemapEntriesAsync(CancellationToken ct = default)
     {
@@ -99,7 +99,10 @@ public sealed class CatalogService(IAppDbContext db, IFileStorage storage) : ICa
         new InstructorBriefDto(c.Instructor.Id, c.Instructor.FullName, c.Instructor.AvatarUrl, c.Instructor.Headline),
         new CategoryBriefDto(c.Category.Id, c.Category.Name, c.Category.Slug),
         c.Organization != null && c.Organization.Status == OrganizationStatus.Active
-            ? new OrganizationBriefDto(c.Organization.Id, c.Organization.Name, c.Organization.Slug, c.Organization.LogoUrl) : null);
+            ? new OrganizationBriefDto(c.Organization.Id, c.Organization.Name, c.Organization.Slug, c.Organization.LogoUrl) : null,
+        c.DeliveryMode,
+        c.Classes.Where(x => (x.Status == ClassStatus.Open || x.Status == ClassStatus.Confirmed) && x.RegistrationDeadline > now)
+            .Min(x => (DateTime?)x.StartDate));
 
     private IQueryable<Course> Published => db.Courses.AsNoTracking()
         .Where(c => c.Status == CourseStatus.Published && !c.IsDeleted);
@@ -159,6 +162,7 @@ public sealed class CatalogService(IAppDbContext db, IFileStorage storage) : ICa
             var org = q.Organization.Trim();
             query = query.Where(c => c.Organization != null && c.Organization.Slug == org && c.Organization.Status == OrganizationStatus.Active);
         }
+        if (q.Mode is { } mode) query = query.Where(c => c.DeliveryMode == mode);
         if (q.Level is { } level) query = query.Where(c => c.Level == level);
         if (q.InstructorId is { } iid) query = query.Where(c => c.InstructorId == iid);
         if (q.MinRating is { } minRating) query = query.Where(c => c.AverageRating >= minRating);
@@ -229,7 +233,9 @@ public sealed class CatalogService(IAppDbContext db, IFileStorage storage) : ICa
             quizCount, course.PublishedAt, course.UpdatedAt,
             new CategoryBriefDto(course.Category.Id, course.Category.Name, course.Category.Slug),
             instructor, sections, ratingDistribution, isEnrolled, isInCart, isOwner,
-            course.Organization is { Status: OrganizationStatus.Active } org ? new OrganizationBriefDto(org.Id, org.Name, org.Slug, org.LogoUrl) : null);
+            course.Organization is { Status: OrganizationStatus.Active } org ? new OrganizationBriefDto(org.Id, org.Name, org.Slug, org.LogoUrl) : null,
+            course.DeliveryMode,
+            course.DeliveryMode == CourseDeliveryMode.SelfPaced ? null : await classes.ListForCourseAsync(course.Id, ct));
     }
 
     public async Task<Result<PagedResult<ReviewDto>>> GetReviewsAsync(Guid courseId, PagedQuery query, CancellationToken ct = default)

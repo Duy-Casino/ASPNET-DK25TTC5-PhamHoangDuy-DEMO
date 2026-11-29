@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import DOMPurify from 'dompurify'
-import { Check, ChevronDown, FileText, PlayCircle, Star, X, Building2 } from 'lucide-react'
+import { Check, ChevronDown, FileText, PlayCircle, Star, X, Building2, Radio } from 'lucide-react'
 import { toast } from 'sonner'
 import { MessageInstructorButton } from '../components/messaging/MessageInstructorButton'
 import { ShareCourseButton } from '../components/rewards/ShareCourseButton'
@@ -19,6 +19,8 @@ import type { CourseDetail } from '../types/api'
 import { courseLevelLabel } from '../types/common'
 import { discountPercent, formatClock, formatDate, formatDuration, formatNumber, formatPrice } from '../utils/format'
 import NotFoundPage from './NotFoundPage'
+import { ClassInfo, ClassPicker } from '../components/course/ClassPicker'
+import { deliveryModeHint, deliveryModeLabel } from '../services/classApi'
 
 /** Dữ liệu có cấu trúc schema.org/Course để Google hiển thị giá, đánh giá, nhà cung cấp. */
 function courseJsonLd(c: CourseDetail): Record<string, unknown> {
@@ -95,7 +97,14 @@ export default function CourseDetailPage() {
               <span aria-hidden="true"> / </span>
               <Link to={`/khoa-hoc?category=${course.category.slug}`} className="hover:text-brand-700">{course.category.name}</Link>
             </nav>
-            <span className="chip self-start">{course.category.name}</span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="chip">{course.category.name}</span>
+              {course.deliveryMode && course.deliveryMode !== 'SelfPaced' && (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-50 px-3 py-1 text-sm font-semibold text-accent-700">
+                  <Radio className="size-4" aria-hidden="true" />{deliveryModeLabel[course.deliveryMode]}
+                </span>
+              )}
+            </div>
             <h1 id="course-title" className="text-[clamp(2rem,1.3rem+2.4vw,3rem)] leading-[1.12] font-semibold tracking-[-0.02em]">{course.title}</h1>
             <p className="max-w-2xl text-lg text-ink-soft">{course.shortDescription}</p>
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-ink-soft">
@@ -140,6 +149,16 @@ export default function CourseDetailPage() {
                   <li key={o} className="flex gap-3"><Check className="mt-1 size-5 shrink-0 text-brand-600" aria-hidden="true" />{o}</li>
                 ))}
               </ul>
+            </section>
+          )}
+
+          {course.deliveryMode && course.deliveryMode !== 'SelfPaced' && (
+            <section aria-labelledby="schedule" data-reveal>
+              <h2 id="schedule" className="text-2xl font-semibold">Lịch khai giảng</h2>
+              <p className="mt-2 text-ink-soft">{deliveryModeHint[course.deliveryMode]} Mỗi lớp giới hạn số học viên; lớp mở khi đủ số tối thiểu.</p>
+              {(course.classes ?? []).length === 0
+                ? <p className="mt-4 rounded-(--radius-card) bg-surface-2 p-4 text-ink-soft">Chưa có lớp nào mở đăng ký.</p>
+                : <ul className="mt-5 grid gap-3 sm:grid-cols-2">{course.classes!.map((c) => <li key={c.id} className="card flex p-4"><ClassInfo c={c} /></li>)}</ul>}
             </section>
           )}
 
@@ -210,6 +229,10 @@ function PurchaseCard({ course, onPreview }: { course: CourseDetail; onPreview: 
   const inCart = course.isInCart || has(course.id)
   const off = discountPercent(course.price, course.discountPrice)
   const busy = pendingId === course.id
+  const byClass = !!course.deliveryMode && course.deliveryMode !== 'SelfPaced'
+  const classes = course.classes ?? []
+  const [classId, setClassId] = useState<string | null>(() => classes.find((c) => c.isRegistrationOpen)?.id ?? null)
+  const blocked = byClass && !classId
 
   const requireLogin = () => {
     toast.info('Vui lòng đăng nhập để tiếp tục')
@@ -257,14 +280,15 @@ function PurchaseCard({ course, onPreview }: { course: CourseDetail; onPreview: 
           </div>
         ) : (
           <>
+            {byClass && <ClassPicker classes={classes} value={classId} onChange={setClassId} name={`class-${course.id}`} />}
             {inCart ? (
               <Link to="/gio-hang" className="btn-soft min-h-12 w-full text-base">Đã có trong giỏ — xem giỏ hàng</Link>
             ) : (
               <button
                 type="button"
                 className="btn-accent min-h-12 w-full text-base"
-                disabled={busy}
-                onClick={() => (isAuthenticated ? add(course.id, course.title) : requireLogin())}
+                disabled={busy || blocked}
+                onClick={() => (isAuthenticated ? add(course.id, course.title, byClass ? classId : null) : requireLogin())}
               >
                 {busy && <Spinner className="size-4" />} Thêm vào giỏ hàng
               </button>
@@ -272,13 +296,15 @@ function PurchaseCard({ course, onPreview }: { course: CourseDetail; onPreview: 
             <button
               type="button"
               className="btn-primary min-h-12 w-full text-base"
-              onClick={() => (isAuthenticated ? navigate(`/thanh-toan?course=${course.id}`) : requireLogin())}
+              disabled={blocked}
+              onClick={() => (isAuthenticated ? navigate(`/thanh-toan?course=${course.id}${byClass && classId ? `&lop=${classId}` : ''}`) : requireLogin())}
             >
-              {course.effectivePrice === 0 ? 'Đăng ký học miễn phí' : 'Mua ngay'}
+              {byClass ? (course.effectivePrice === 0 ? 'Đăng ký lớp miễn phí' : 'Đăng ký lớp') : course.effectivePrice === 0 ? 'Đăng ký học miễn phí' : 'Mua ngay'}
             </button>
             {course.effectivePrice > 0 && (
               <button type="button" className="btn-ghost w-full"
-                onClick={() => (isAuthenticated ? navigate(`/thanh-toan?course=${course.id}&tang=1`) : requireLogin())}>
+                disabled={blocked}
+                onClick={() => (isAuthenticated ? navigate(`/thanh-toan?course=${course.id}&tang=1${byClass && classId ? `&lop=${classId}` : ''}`) : requireLogin())}>
                 Mua tặng người khác
               </button>
             )}
@@ -286,9 +312,9 @@ function PurchaseCard({ course, onPreview }: { course: CourseDetail; onPreview: 
         )}
 
         <ul className="flex flex-col gap-2 text-sm text-ink-soft">
-          <li>{course.totalLessons} bài học · {formatDuration(course.totalDurationSeconds)} video</li>
+          {course.totalLessons > 0 && <li>{course.totalLessons} bài học · {formatDuration(course.totalDurationSeconds)} video</li>}
           {course.quizCount > 0 && <li>{course.quizCount} bài kiểm tra</li>}
-          <li>Học trên mọi thiết bị, không giới hạn thời gian</li>
+          {byClass ? <li>{deliveryModeLabel[course.deliveryMode!]}: điểm danh tự động, xem lại bản ghi buổi học</li> : <li>Học trên mọi thiết bị, không giới hạn thời gian</li>}
           <li>Chứng chỉ có mã xác minh khi hoàn thành</li>
         </ul>
       </div>

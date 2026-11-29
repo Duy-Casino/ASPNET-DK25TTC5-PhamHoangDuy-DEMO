@@ -40,6 +40,8 @@ export interface LearnLesson { id: string; title: string; type: LessonType; dura
 export interface LearnQuizBrief { id: string; title: string; isRequired: boolean; isFinalExam: boolean; passingScore: number; bestScore: number | null; isPassed: boolean; attemptsUsed: number; maxAttempts: number | null }
 export interface LearnSection { id: string; title: string; lessons: LearnLesson[]; quizzes: LearnQuizBrief[] }
 export interface LearnCourse {
+  deliveryMode?: import('./api').DeliveryMode
+  classId?: string | null
   courseId: string
   title: string
   slug: string
@@ -153,6 +155,7 @@ export interface InstructorCourseListItem {
   price: number; discountPrice: number | null; totalLessons: number; enrollmentCount: number; averageRating: number; reviewCount: number
   createdAt: string; updatedAt: string | null; submittedAt: string | null; publishedAt: string | null
   organizationName?: string | null
+  deliveryMode?: import('./api').DeliveryMode
 }
 export interface LessonEdit {
   id: string; sectionId: string; title: string; type: LessonType; content: string | null; videoUrl: string | null; videoPublicId: string | null
@@ -164,13 +167,14 @@ export interface CourseEdit {
   id: string; title: string; slug: string; categoryId: string; shortDescription: string | null; description: string | null
   requirements: string[]; outcomes: string[]; thumbnailUrl: string | null; previewVideoUrl: string | null; language: string
   level: CourseLevel; price: number; discountPrice: number | null; status: CourseStatus; rejectionReason: string | null
-  isEditable: boolean; instructorId: string; sections: SectionEdit[]; organizationId?: string | null
+  isEditable: boolean; instructorId: string; sections: SectionEdit[]; organizationId?: string | null; deliveryMode?: import('./api').DeliveryMode
   /** Hạn kết thúc giá khuyến mãi (flash sale) */
   discountEndsAt: string | null
 }
 export interface SaveCourseInput {
   title: string; categoryId: string; shortDescription: string | null; description: string | null; requirements: string[]; outcomes: string[]
   thumbnailUrl: string | null; previewVideoUrl: string | null; language: string; level: CourseLevel; price: number; discountPrice: number | null
+  deliveryMode?: import('./api').DeliveryMode
 }
 export interface SaveLessonInput { title: string; type: LessonType; content: string | null; videoUrl: string | null; videoPublicId: string | null; durationSeconds: number; isPreview: boolean; isRequired: boolean }
 export interface QuizListItem { id: string; title: string; sectionId: string | null; sectionTitle: string | null; questionCount: number; passingScore: number; maxAttempts: number | null; isRequired: boolean; isFinalExam: boolean; attemptCount: number }
@@ -196,7 +200,7 @@ export interface AdminOverview {
 }
 export interface AdminUser { id: string; email: string; fullName: string; avatarUrl: string | null; phoneNumber: string | null; isActive: boolean; emailConfirmed: boolean; roles: string[]; enrollmentCount: number; courseCount: number; createdAt: string; isVerifiedInstructor: boolean
   organizations?: { id: string; name: string; role: 'Owner' | 'Manager' | 'Instructor'; status: string }[] }
-export interface AdminCourse { id: string; title: string; slug: string; thumbnailUrl: string | null; status: CourseStatus; instructorName: string; categoryName: string; price: number; discountPrice: number | null; isFeatured: boolean; isDeleted: boolean; enrollmentCount: number; totalLessons: number; createdAt: string; submittedAt: string | null; publishedAt: string | null; organizationName?: string | null }
+export interface AdminCourse { id: string; title: string; slug: string; thumbnailUrl: string | null; status: CourseStatus; instructorName: string; categoryName: string; price: number; discountPrice: number | null; isFeatured: boolean; isDeleted: boolean; enrollmentCount: number; totalLessons: number; createdAt: string; submittedAt: string | null; publishedAt: string | null; organizationName?: string | null; deliveryMode?: import('./api').DeliveryMode }
 export interface AdminOrder { id: string; orderCode: string; status: OrderStatus; userFullName: string; userEmail: string; subTotal: number; discountAmount: number; totalAmount: number; couponCode: string | null; itemCount: number; createdAt: string; paidAt: string | null }
 export interface Coupon {
   id: string; code: string; description: string | null; discountType: 'Percentage' | 'FixedAmount'; discountValue: number; maxDiscountAmount: number | null

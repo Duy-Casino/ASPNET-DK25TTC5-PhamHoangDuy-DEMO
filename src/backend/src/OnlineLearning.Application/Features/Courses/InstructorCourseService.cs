@@ -56,7 +56,7 @@ public sealed class InstructorCourseService(
             .OrderByDescending(c => c.UpdatedAt ?? c.CreatedAt)
             .Select(c => new InstructorCourseListItemDto(c.Id, c.Title, c.Slug, c.ThumbnailUrl, c.Status, c.RejectionReason,
                 c.Price, c.DiscountPrice, c.TotalLessons, c.EnrollmentCount, c.AverageRating, c.ReviewCount,
-                c.CreatedAt, c.UpdatedAt, c.SubmittedAt, c.PublishedAt, c.Organization != null ? c.Organization.Name : null))
+                c.CreatedAt, c.UpdatedAt, c.SubmittedAt, c.PublishedAt, c.Organization != null ? c.Organization.Name : null, c.DeliveryMode))
             .ToPagedResultAsync(query.Page, query.PageSize, ct);
 
     public async Task<Result<CourseEditDto>> GetForEditAsync(Guid courseId, CancellationToken ct = default)
@@ -117,6 +117,9 @@ public sealed class InstructorCourseService(
 
         if (!string.Equals(course.Title, request.Title.Trim(), StringComparison.Ordinal) && course.PublishedAt is null)
             course.Slug = await UniqueSlugAsync(request.Title, course.Id, ct);
+        if (course.DeliveryMode != request.DeliveryMode && request.DeliveryMode == CourseDeliveryMode.SelfPaced
+            && await db.Enrollments.AnyAsync(e => e.CourseId == course.Id && e.ClassId != null, ct))
+            return Error.Conflict("Khóa học đã có học viên đăng ký theo lớp, không chuyển sang hình thức tự học được.");
 
         Apply(course, request);
         await db.SaveChangesAsync(ct);
@@ -162,8 +165,14 @@ public sealed class InstructorCourseService(
         if (string.IsNullOrWhiteSpace(course.ShortDescription)) problems.Add("mô tả ngắn");
         if (string.IsNullOrWhiteSpace(course.Description)) problems.Add("mô tả chi tiết");
         if (string.IsNullOrWhiteSpace(course.ThumbnailUrl)) problems.Add("ảnh đại diện");
-        if (course.Sections.Count == 0 || course.Sections.All(s => s.Lessons.Count == 0)) problems.Add("ít nhất một bài học");
+        // Khóa tự học và kết hợp cần bài học video; khóa theo lớp cần ít nhất một lớp chưa hủy
+        if (course.DeliveryMode is CourseDeliveryMode.SelfPaced or CourseDeliveryMode.Blended)
+        {
+            if (course.Sections.Count == 0 || course.Sections.All(s => s.Lessons.Count == 0)) problems.Add("ít nhất một bài học");
+        }
         if (course.Sections.Any(s => s.Lessons.Count == 0)) problems.Add("bài học cho mọi chương");
+        if (course.DeliveryMode != CourseDeliveryMode.SelfPaced && !await db.CourseClasses.AnyAsync(c => c.CourseId == course.Id && c.Status != ClassStatus.Cancelled, ct))
+            problems.Add("ít nhất một lớp học (mục Lớp học)");
         if (problems.Count > 0)
             return Result.Failure(Error.Validation($"Khóa học còn thiếu: {string.Join(", ", problems)}."));
 
@@ -417,6 +426,7 @@ public sealed class InstructorCourseService(
         course.PreviewVideoUrl = r.PreviewVideoUrl;
         course.Language = string.IsNullOrWhiteSpace(r.Language) ? "vi" : r.Language.Trim();
         course.Level = r.Level;
+        course.DeliveryMode = r.DeliveryMode;
         course.Price = r.Price;
         course.DiscountPrice = r.DiscountPrice;
         if (r.DiscountPrice is null) course.DiscountEndsAt = null;
@@ -455,7 +465,7 @@ public sealed class InstructorCourseService(
         ContentSanitizer.FromJsonList(c.Requirements), ContentSanitizer.FromJsonList(c.Outcomes),
         c.ThumbnailUrl, c.PreviewVideoUrl, c.Language, c.Level, c.Price, c.DiscountPrice, c.Status, c.RejectionReason,
         c.IsEditable, c.InstructorId,
-        c.Sections.OrderBy(s => s.SortOrder).Select(ToSectionDto).ToList(), c.DiscountEndsAt, c.OrganizationId);
+        c.Sections.OrderBy(s => s.SortOrder).Select(ToSectionDto).ToList(), c.DiscountEndsAt, c.OrganizationId, c.DeliveryMode);
 
     private static SectionEditDto ToSectionDto(CourseSection s) =>
         new(s.Id, s.Title, s.Description, s.SortOrder, s.Lessons.OrderBy(l => l.SortOrder).Select(ToLessonDto).ToList());

@@ -15,6 +15,10 @@ public class Enrollment : BaseEntity
     public Guid? OrderId { get; set; }
     public Order? Order { get; set; }
 
+    /// <summary>Lớp học của học viên (khóa đăng ký theo lớp).</summary>
+    public Guid? ClassId { get; set; }
+    public CourseClass? Class { get; set; }
+
     public Guid? LastLessonId { get; set; }
     public Lesson? LastLesson { get; set; }
 

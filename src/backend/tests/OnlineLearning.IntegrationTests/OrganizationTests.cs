@@ -324,10 +324,10 @@ public sealed class OrganizationTests(TestApp app)
     }
 
     [Theory]
-    [InlineData("trung-tam-anh-ngu-mekong", "IELTS 6.5 cấp tốc trong 3 tháng", 3)]
-    [InlineData("trung-tam-hoa-ngu-dong-phuong", "Tiếng Trung sơ cấp HSK 1–2", 3)]
-    [InlineData("vien-doanh-tri", "Quản trị doanh nghiệp vừa và nhỏ", 4)]
-    [InlineData("trung-tam-tin-hoc-sao-viet", "Luyện thi chứng chỉ Ứng dụng CNTT cơ bản", 4)]
+    [InlineData("trung-tam-anh-ngu-mekong", "IELTS 6.5 cấp tốc trong 3 tháng", 4)]
+    [InlineData("trung-tam-hoa-ngu-dong-phuong", "Tiếng Trung sơ cấp HSK 1–2", 4)]
+    [InlineData("vien-doanh-tri", "Quản trị doanh nghiệp vừa và nhỏ", 5)]
+    [InlineData("trung-tam-tin-hoc-sao-viet", "Luyện thi chứng chỉ Ứng dụng CNTT cơ bản", 5)]
     public async Task Seeded_partner_organizations_have_courses_students_reviews_and_ledger(string slug, string course, int courseCount)
     {
         var detail = await (await app.Anonymous().GetAsync($"/api/organizations/{slug}")).OkJsonAsync();

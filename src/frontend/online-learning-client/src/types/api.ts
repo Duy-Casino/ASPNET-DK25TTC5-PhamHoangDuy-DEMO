@@ -55,6 +55,19 @@ export interface CourseSummary {
   category: CategoryBrief
   /** Đơn vị phát hành (trung tâm, trường, doanh nghiệp); null = giảng viên tự bán */
   organization?: OrganizationBrief | null
+  /** Hình thức: tự học, lớp trực tuyến, kết hợp, học tại địa điểm */
+  deliveryMode?: DeliveryMode
+  /** Ngày khai giảng gần nhất của lớp còn nhận đăng ký */
+  nextClassStartsAt?: string | null
+}
+
+export type DeliveryMode = 'SelfPaced' | 'LiveOnline' | 'Blended' | 'InPerson'
+export type MeetingPlatform = 'Zoom' | 'GoogleMeet' | 'MicrosoftTeams' | 'Other' | 'InPerson'
+export type ClassStatus = 'Open' | 'Confirmed' | 'Ongoing' | 'Completed' | 'Cancelled'
+export interface ClassSummary {
+  id: string; courseId: string; name: string; scheduleNote: string | null; startDate: string; endDate: string; registrationDeadline: string
+  capacity: number; minStudents: number; seatsTaken: number; seatsLeft: number; platform: MeetingPlatform; location: string | null
+  status: ClassStatus; sessionCount: number; isRegistrationOpen: boolean; runIfBelowMinimum: boolean
 }
 
 export interface OrganizationBrief { id: string; name: string; slug: string; logoUrl: string | null }
@@ -254,6 +267,8 @@ export interface CourseDetail {
   isInCart: boolean
   isOwner: boolean
   organization?: OrganizationBrief | null
+  deliveryMode?: DeliveryMode
+  classes?: ClassSummary[] | null
 }
 
 export interface Review {
@@ -273,6 +288,9 @@ export interface CartItem {
   courseId: string
   course: CourseSummary
   addedAt: string
+  classId?: string | null
+  className?: string | null
+  classStartDate?: string | null
 }
 
 export interface Cart {
@@ -314,6 +332,7 @@ export interface PriceQuote {
 }
 
 export interface OrderItem {
+  className?: string | null
   courseId: string
   courseTitle: string
   courseSlug: string | null

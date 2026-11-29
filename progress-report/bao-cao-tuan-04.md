@@ -20,14 +20,15 @@
 - Mở rộng kênh bán: **đơn vị liên kết** (trung tâm đào tạo, trường học, doanh nghiệp) đăng ký bán khóa học, quản lý đội ngũ giảng viên, nhận doanh thu vào sổ riêng và rút tiền. CSDL thêm 3 bảng (61 bảng), migration thứ 11 `Organizations`.
 - Rà soát đồng bộ thông tin đơn vị giữa trang người dùng và Admin, sửa 9 chỗ thiếu (Admin xem/sửa hồ sơ, chuyển quyền Chủ đơn vị, tên đơn vị ở Duyệt khóa học/Người dùng/Báo cáo, tải logo và ảnh bìa, ghi chú doanh thu giảng viên, lọc khóa học theo đơn vị, gợi ý tìm kiếm, sitemap).
 - Dữ liệu mẫu thêm 4 đơn vị liên kết (tiếng Anh, tiếng Trung, quản trị doanh nghiệp, tin học) với 14 khóa học theo lĩnh vực.
-- Kiểm thử: **backend 91/91, E2E 37/37** đạt.
+- Đa dạng **hình thức khóa học**: tự học, lớp trực tuyến (Zoom, Google Meet, Teams), kết hợp, học tại địa điểm. Khóa theo lớp có sĩ số giới hạn, số tối thiểu để mở lớp, tự mở hoặc hủy lớp khi đến hạn, lịch học có điểm danh; Admin quản lý lớp, xếp/chuyển lớp, chỉnh quy tắc lớp học. CSDL thêm 3 bảng (64 bảng), migration thứ 12 `CourseClasses`.
+- Kiểm thử: **backend 96/96, E2E 38/38** đạt.
 
 | Chỉ số | Cuối tuần 03 | Hiện tại (29/11) |
 | --- | --- | --- |
-| Test backend | 55 | 91 |
-| Kịch bản E2E | 27 | 37 |
-| Bảng dữ liệu | 44 | 61 |
-| Migration CSDL | 5 | 11 (thêm `SalesGrowth`, `LearnerTools`, `LearningSupport`, `AdminTools`, `LessonSubtitles`, `Organizations`) |
+| Test backend | 55 | 96 |
+| Kịch bản E2E | 27 | 38 |
+| Bảng dữ liệu | 44 | 64 |
+| Migration CSDL | 5 | 12 (thêm `SalesGrowth`, `LearnerTools`, `LearningSupport`, `AdminTools`, `LessonSubtitles`, `Organizations`, `CourseClasses`) |
 
 ## 2. Công việc theo ngày
 
@@ -40,6 +41,7 @@
 | Thứ Sáu 27/11 | Tiện ích người học và giảng viên: trình phát (tốc độ, phím tắt, tự chuyển bài, phụ đề), tìm bài trong mục lục, ôn câu sai, gợi ý tìm kiếm, đăng nhập Google, trang Học viên của giảng viên lọc theo tình trạng và cấp thêm lượt | 81/81 backend, 34/34 E2E |
 | Chủ Nhật 29/11 | Đơn vị liên kết: đăng ký và duyệt đơn vị, mời thành viên, khóa học mang tên đơn vị, sổ thu nhập và rút tiền của đơn vị, khu vực `/quan-ly-don-vi`, trang công khai `/don-vi`, trang Admin `/quan-tri/don-vi` | 85/85 backend, 36/36 E2E |
 | Chủ Nhật 29/11 | Đồng bộ thông tin đơn vị: chi tiết và sửa hồ sơ đơn vị cho Admin, chuyển quyền Chủ đơn vị, lọc theo loại; đơn vị ở Duyệt khóa học, Người dùng, Báo cáo; tải logo, ảnh bìa; ghi chú doanh thu giảng viên; lọc khóa học theo đơn vị, gợi ý tìm kiếm, sitemap | 87/87 backend, 37/37 E2E |
+| Chủ Nhật 29/11 | Hình thức khóa học và lớp học: lớp giới hạn sĩ số, tự mở/hủy lớp, chọn lớp khi mua, lịch học và vào lớp có điểm danh, chuyển lớp, nhắc lịch; quản lý lớp cho giảng viên; trang Lớp học, xếp/chuyển lớp, cài đặt quy tắc lớp cho Admin | 96/96 backend, 38/38 E2E |
 
 ## 3. Chức năng mới
 
@@ -126,6 +128,20 @@ Trước đây chỉ giảng viên cá nhân tự bán khóa học. Nay trung t�
 | Trang công khai | `/don-vi` (tìm theo tên, lọc theo loại đơn vị) và `/don-vi/:slug` (ảnh bìa, giới thiệu, đội ngũ giảng viên, khóa học, liên hệ); `/khoa-hoc?don-vi=...` lọc khóa học của một đơn vị; gợi ý tìm kiếm và sitemap có đơn vị. Dữ liệu mẫu: 5 đơn vị (Tin học DataPro, Anh ngữ Mekong, Hoa ngữ Đông Phương, Viện Doanh Trí, Tin học Sao Việt) với 16 khóa học theo lĩnh vực, có học viên, đánh giá và sổ thu nhập; tự thêm vào DB demo đã có |
 | Quản trị đơn vị | Admin mở "Chi tiết" để xem hồ sơ đầy đủ (giới thiệu, website, logo, ảnh bìa, người và thời điểm xử lý), thành viên, khóa học, doanh số và số dư; sửa hồ sơ và đường dẫn trang đơn vị; chuyển quyền Chủ đơn vị khi đổi người đại diện (chủ cũ thành Quản lý); lọc theo loại. Duyệt khóa học, Người dùng, Báo cáo (bảng doanh số theo đơn vị, cột đơn vị trong CSV) đều hiện đơn vị. Trang Doanh thu của giảng viên ghi rõ khóa nào đang thuộc đơn vị và doanh số qua đơn vị |
 
+### Hình thức khóa học và lớp học
+
+| Chức năng | Mô tả |
+| --- | --- |
+| Hình thức | Tự học (E-learning, như trước), Lớp trực tuyến, Kết hợp (video + buổi học trực tuyến), Học tại địa điểm. Giảng viên chọn trong thông tin khóa học; thẻ khóa học hiện hình thức và ngày khai giảng gần nhất; trang Khóa học lọc theo hình thức |
+| Lớp học | Mỗi lớp: tên, mô tả lịch, ngày khai giảng/kết thúc, hạn đăng ký, sĩ số tối đa, số tối thiểu để mở lớp, nền tảng (Zoom, Google Meet, Microsoft Teams, khác) hoặc địa điểm. Khóa theo lớp cần ít nhất một lớp mới gửi duyệt được |
+| Đăng ký | Học viên chọn lớp ở thẻ mua hàng (giỏ hàng, mua ngay, mua tặng). Chỗ được giữ khi đơn đang chờ thanh toán và khi quà tặng chưa được nhận; lớp đủ chỗ hoặc hết hạn đăng ký thì không chọn được |
+| Mở/hủy lớp | Đủ số tối thiểu: lớp tự chuyển "Đã đủ điều kiện mở lớp", học viên và giảng viên được thông báo. Đến hạn đăng ký: đủ hoặc chọn "vẫn mở đúng lịch" thì mở; ngược lại hủy lớp, hủy đơn đang giữ chỗ, tự tạo yêu cầu hoàn tiền cho học viên đã trả tiền. Đến ngày khai giảng thì "Đang học", qua ngày kết thúc thì "Đã kết thúc" (công việc nền mỗi 15 phút, chạy thủ công được ở trang Trạng thái hệ thống) |
+| Lịch học | Trang `/hoc/:slug/lich-hoc`: danh sách buổi học; nút "Vào lớp" mở từ 15 phút trước giờ học, trả link phòng học, mã phòng, mật khẩu (chỉ học viên của lớp) và tự điểm danh; xem bản ghi sau buổi học; chuyển sang lớp khác còn chỗ trước khai giảng hoặc khi lớp bị hủy (yêu cầu hoàn tiền tự hủy theo). Nhắc lịch bằng thông báo và email trước 24 giờ |
+| Tiến độ | Buổi học bắt buộc tính vào tiến độ cùng bài video; hoàn thành khóa khi xong bài bắt buộc, đạt bài kiểm tra bắt buộc, lớp đã kết thúc và dự ≥ 80% buổi bắt buộc; sau đó cấp chứng chỉ như cũ |
+| Giảng viên | Tab "Lớp học" trong trang soạn khóa học: tạo/sửa lớp, xác nhận mở sớm, hủy lớp có lý do; thêm buổi, "Tạo nhiều buổi" theo các ngày trong tuần, sửa link phòng học, thêm bản ghi; điểm danh tay theo bảng học viên × buổi học |
+| Admin | Trang `/quan-tri/lop-hoc`: thẻ thống kê (đang tuyển sinh, có nguy cơ không đủ học viên, đang học, buổi học 7 ngày tới), lọc theo tình trạng, hình thức, chỉ lớp có nguy cơ; xác nhận mở, hủy lớp, mở trang quản lý lớp đầy đủ. Tiến độ học tập hiện lớp của học viên, điểm danh từng buổi, xếp/chuyển lớp có ghi nhật ký; cấp quyền thủ công phải chọn lớp. Cài đặt nhóm "Lớp học theo lịch": tỷ lệ điểm danh tối thiểu, thời gian mở phòng học, giờ nhắc lịch, số ngày cảnh báo |
+| Dữ liệu mẫu | 4 khóa theo lớp của các đơn vị: luyện nói IELTS qua Zoom (2 lớp), tiếng Trung tại trung tâm, workshop kế hoạch kinh doanh qua Teams, tin học văn phòng kết hợp qua Google Meet; có học viên đã đăng ký, lịch các buổi học. Link phòng học là link minh họa |
+
 ## 4. Các điều chỉnh trong tuần
 
 | # | Điều chỉnh | Lý do | Kết quả |
@@ -155,5 +171,5 @@ Trước đây chỉ giảng viên cá nhân tự bán khóa học. Nay trung t�
 | Việc | Đầu ra |
 | --- | --- |
 | Bổ sung chức năng nhóm 1 và nhóm 2 vào báo cáo đồ án (chương 2, 3) và slide | `thesis/doc`, `thesis/pdf`, `thesis/abs` |
-| Thử chạy 11 script SQL trên SQL Server thật | Ghi kết quả vào báo cáo kiểm thử |
+| Thử chạy 12 script SQL trên SQL Server thật | Ghi kết quả vào báo cáo kiểm thử |
 | Chốt báo cáo tuần 04 vào 02/12 | Cập nhật tệp này |

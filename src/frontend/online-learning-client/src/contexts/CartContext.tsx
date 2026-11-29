@@ -13,7 +13,7 @@ export interface CartContextValue {
   /** courseId đang được thêm/xóa, để nút hiển thị trạng thái chờ */
   pendingId: string | null
   has: (courseId: string) => boolean
-  add: (courseId: string, title?: string) => Promise<boolean>
+  add: (courseId: string, title?: string, classId?: string | null) => Promise<boolean>
   remove: (courseId: string) => Promise<void>
   reload: () => Promise<void>
 }
@@ -45,10 +45,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
     void reload()
   }, [reload])
 
-  const add = useCallback(async (courseId: string, title?: string) => {
+  const add = useCallback(async (courseId: string, title?: string, classId?: string | null) => {
     setPendingId(courseId)
     try {
-      setCart(await cartService.add(courseId))
+      setCart(await cartService.add(courseId, classId))
       toast.success(title ? `Đã thêm "${title}" vào giỏ hàng` : 'Đã thêm vào giỏ hàng')
       return true
     } catch (e) {

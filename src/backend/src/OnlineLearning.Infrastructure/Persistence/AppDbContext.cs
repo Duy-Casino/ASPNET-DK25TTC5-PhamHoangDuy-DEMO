@@ -65,6 +65,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<Organization> Organizations => Set<Organization>();
     public DbSet<OrganizationMember> OrganizationMembers => Set<OrganizationMember>();
     public DbSet<OrganizationInvitation> OrganizationInvitations => Set<OrganizationInvitation>();
+    public DbSet<CourseClass> CourseClasses => Set<CourseClass>();
+    public DbSet<ClassSession> ClassSessions => Set<ClassSession>();
+    public DbSet<SessionAttendance> SessionAttendances => Set<SessionAttendance>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -108,6 +111,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
 
         // Enum lưu dạng chuỗi
         configurationBuilder.Properties<CourseLevel>().HaveConversion<string>().HaveMaxLength(20);
+        configurationBuilder.Properties<CourseDeliveryMode>().HaveConversion<string>().HaveMaxLength(20);
+        configurationBuilder.Properties<MeetingPlatform>().HaveConversion<string>().HaveMaxLength(20);
+        configurationBuilder.Properties<ClassStatus>().HaveConversion<string>().HaveMaxLength(20);
         configurationBuilder.Properties<CourseStatus>().HaveConversion<string>().HaveMaxLength(20);
         configurationBuilder.Properties<LessonType>().HaveConversion<string>().HaveMaxLength(20);
         configurationBuilder.Properties<EnrollmentStatus>().HaveConversion<string>().HaveMaxLength(20);

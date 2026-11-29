@@ -63,3 +63,32 @@ public sealed class StudyReminderJob(IServiceScopeFactory scopeFactory, ILogger<
         } while (await timer.WaitForNextTickAsync(stoppingToken));
     }
 }
+
+/// <summary>Mỗi 15 phút: lớp đến hạn đăng ký thì mở hoặc hủy, chuyển trạng thái đang học/kết thúc, nhắc lịch học trước 24 giờ.</summary>
+public sealed class ClassLifecycleJob(IServiceScopeFactory scopeFactory, ILogger<ClassLifecycleJob> logger, Operations.JobStatusRegistry jobs) : BackgroundService
+{
+    private static readonly TimeSpan Interval = TimeSpan.FromMinutes(15);
+
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        using var timer = new PeriodicTimer(Interval);
+        do
+        {
+            try
+            {
+                using var scope = scopeFactory.CreateScope();
+                var message = await scope.ServiceProvider.GetRequiredService<Application.Features.Classes.IClassService>().ProcessLifecycleAsync(stoppingToken);
+                jobs.Record("class-lifecycle", true, message);
+            }
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+            {
+                break;
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Lỗi khi xử lý vòng đời lớp học");
+                jobs.Record("class-lifecycle", false, ex.Message);
+            }
+        } while (await timer.WaitForNextTickAsync(stoppingToken));
+    }
+}

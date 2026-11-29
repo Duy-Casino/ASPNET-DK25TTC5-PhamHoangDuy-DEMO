@@ -1,5 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { ClassPicker } from '../../components/course/ClassPicker'
+import { classStatusLabel, formatSessionTime, platformLabel } from '../../services/classApi'
 import { ArrowLeft, CheckCircle2, Circle, Download, UserPlus } from 'lucide-react'
 import { toast } from 'sonner'
 import { DataTable, Modal, PageHeader, Panel, ProgressBar } from '../../components/dashboard'
@@ -10,7 +12,7 @@ import { adminToolsService } from '../../services/adminToolsApi'
 import { getErrorMessage } from '../../services/apiClient'
 import {
   adminLearningService, learningStateLabel, learningStateStyle, supportStatusLabel, supportStatusStyle, supportTypeLabel,
-  type AdminEnrollmentDetail, type AdminQuizProgress, type LearningState, type SupportRequest, type SupportRequestStatus,
+  type AdminEnrollmentClass, type AdminEnrollmentDetail, type AdminQuizProgress, type LearningState, type SupportRequest, type SupportRequestStatus,
 } from '../../services/learnerApi'
 import { formatClock, formatDateTime, formatRelative } from '../../utils/format'
 
@@ -73,7 +75,7 @@ export function AdminLearningPage() {
             {list.data?.items.map((e) => (
               <tr key={e.enrollmentId}>
                 <td><p className="font-medium">{e.fullName}</p><p className="text-ink-muted">{e.email}</p></td>
-                <td><p className="font-medium">{e.courseTitle}</p><p className="text-xs text-ink-muted">{e.source}</p></td>
+                <td><p className="font-medium">{e.courseTitle}</p><p className="text-xs text-ink-muted">{e.source}{e.className && ` · Lớp ${e.className}`}</p></td>
                 <td><ProgressBar value={e.progressPercent} label={`Tiến độ ${e.fullName}`} /><p className="text-xs text-ink-muted">{e.completedLessons}/{e.requiredLessons} bài bắt buộc</p></td>
                 <td className="text-sm">{e.finalAttemptsUsed === 0 ? <span className="text-ink-muted">Chưa làm</span> : (
                   <><span className={e.finalPassed ? 'font-semibold text-success' : 'font-semibold text-danger'}>{e.finalPassed ? 'Đạt' : 'Chưa đạt'}</span>
@@ -96,13 +98,16 @@ export function AdminLearningPage() {
 
 function ManualEnrollModal({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
   const courses = useAsync(() => catalogService.search({ pageSize: 100, sort: 'popular' }), [])
-  const [f, setF] = useState({ email: '', courseId: '', reason: '' })
+  const [f, setF] = useState({ email: '', courseId: '', reason: '', classId: '' })
   const [saving, setSaving] = useState(false)
+  const selected = courses.data?.items.find((c) => c.id === f.courseId)
+  const byClass = !!selected?.deliveryMode && selected.deliveryMode !== 'SelfPaced'
+  const classes = useAsync(() => (byClass ? catalogService.classes(f.courseId) : Promise.resolve([])), [f.courseId, byClass])
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     setSaving(true)
     try {
-      await adminLearningService.manualEnroll(f.email.trim(), f.courseId, f.reason.trim())
+      await adminLearningService.manualEnroll(f.email.trim(), f.courseId, f.reason.trim(), byClass ? f.classId : null)
       toast.success('Đã cấp quyền học')
       onDone()
     } catch (err) {
@@ -118,13 +123,14 @@ function ManualEnrollModal({ onClose, onDone }: { onClose: () => void; onDone: (
         <Field label="Email học viên" type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
         <label className="flex flex-col gap-1.5">
           <span className="text-sm font-semibold">Khóa học</span>
-          <select className="input" value={f.courseId} onChange={(e) => setF({ ...f, courseId: e.target.value })}>
+          <select className="input" value={f.courseId} onChange={(e) => setF({ ...f, courseId: e.target.value, classId: '' })}>
             <option value="">— Chọn khóa học —</option>
             {courses.data?.items.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
           </select>
         </label>
+        {byClass && <ClassPicker classes={classes.data ?? []} value={f.classId || null} onChange={(id) => setF({ ...f, classId: id })} name="manual-class" />}
         <TextArea label="Lý do (ghi vào nhật ký)" rows={2} maxLength={500} value={f.reason} onChange={(e) => setF({ ...f, reason: e.target.value })} />
-        <button type="submit" className="btn-primary" disabled={saving || !f.email || !f.courseId || f.reason.trim().length < 5}>{saving && <Spinner className="size-4" />}Cấp quyền học</button>
+        <button type="submit" className="btn-primary" disabled={saving || !f.email || !f.courseId || f.reason.trim().length < 5 || (byClass && !f.classId)}>{saving && <Spinner className="size-4" />}Cấp quyền học</button>
       </form>
     </Modal>
   )
@@ -170,6 +176,8 @@ export function AdminEnrollmentDetailPage() {
         <Fact label="Lần học gần nhất">{s.lastAccessedAt ? formatDateTime(s.lastAccessedAt) : 'Chưa vào học'}</Fact>
         <Fact label="Chứng chỉ">{data.certificateCode ? <Link to={`/xac-minh/${data.certificateCode}`} className="font-semibold text-brand-700 hover:underline">{data.certificateCode}</Link> : 'Chưa có'}</Fact>
       </div>
+
+      {data.class && <ClassPanel enrollmentId={s.enrollmentId} info={data.class} revoked={revoked} onChanged={reload} />}
 
       <Panel title="Bài kiểm tra">
         {data.quizzes.length === 0 ? <p className="text-ink-soft">Khóa học không có bài kiểm tra.</p> : (
@@ -407,5 +415,55 @@ export function AdminSupportRequestsPage() {
         <div className="mt-4"><Pagination page={page} totalPages={data?.totalPages ?? 1} onChange={setPage} /></div>
       </Panel>
     </div>
+  )
+}
+
+/** Lớp của học viên: điểm danh từng buổi; Admin xếp hoặc chuyển lớp (ghi lý do vào nhật ký, học viên được thông báo). */
+function ClassPanel({ enrollmentId, info, revoked, onChanged }: { enrollmentId: string; info: AdminEnrollmentClass; revoked: boolean; onChanged: () => void }) {
+  const [target, setTarget] = useState<string | null>(null)
+  const [reason, setReason] = useState('')
+  const [saving, setSaving] = useState(false)
+  const move = async () => {
+    if (!target || reason.trim().length < 5) { toast.error('Chọn lớp và ghi lý do (ít nhất 5 ký tự).'); return }
+    setSaving(true)
+    try {
+      await adminLearningService.setClass(enrollmentId, target, reason.trim())
+      toast.success(info.classId ? 'Đã chuyển lớp cho học viên' : 'Đã xếp lớp cho học viên')
+      setTarget(null); setReason('')
+      onChanged()
+    } catch (err) {
+      toast.error(getErrorMessage(err))
+    } finally {
+      setSaving(false)
+    }
+  }
+  return (
+    <Panel title={info.name ? `Lớp học: ${info.name}` : 'Lớp học: chưa xếp lớp'}>
+      <div className="flex flex-col gap-4">
+        {info.classId && (
+          <p className="text-sm text-ink-soft">
+            {info.status && classStatusLabel[info.status]} · {info.platform && platformLabel[info.platform]} · đã dự <b className="text-ink">{info.attendedRequired}/{info.requiredSessions}</b> buổi bắt buộc (cần {info.requiredToComplete})
+          </p>
+        )}
+        {info.sessions.length > 0 && (
+          <ul className="flex flex-wrap gap-2">
+            {info.sessions.map((x) => (
+              <li key={x.sessionId} title={formatSessionTime(x.startsAt)}
+                className={`rounded-full px-3 py-1 text-xs font-semibold ${x.attended ? 'bg-success-50 text-success' : new Date(x.startsAt) < new Date() ? 'bg-danger-50 text-danger' : 'bg-surface-2 text-ink-soft'}`}>
+                {x.title}{x.attended ? (x.markedByInstructor ? ' · GV điểm danh' : ' · có mặt') : new Date(x.startsAt) < new Date() ? ' · vắng' : ''}
+              </li>
+            ))}
+          </ul>
+        )}
+        {!revoked && info.otherClasses.length > 0 && (
+          <div className="flex flex-col gap-3 border-t border-line pt-4">
+            <p className="font-semibold">{info.classId ? 'Chuyển sang lớp khác' : 'Xếp lớp cho học viên'}</p>
+            <ClassPicker classes={info.otherClasses} value={target} onChange={setTarget} name="admin-move" />
+            <TextArea label="Lý do (ghi vào nhật ký, học viên sẽ thấy)" rows={2} maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} />
+            <button type="button" className="btn-soft self-start" disabled={saving || !target} onClick={move}>{saving && <Spinner className="size-4" />}{info.classId ? 'Chuyển lớp' : 'Xếp lớp'}</button>
+          </div>
+        )}
+      </div>
+    </Panel>
   )
 }

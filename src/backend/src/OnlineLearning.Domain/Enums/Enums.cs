@@ -61,3 +61,17 @@ public enum OrganizationStatus { Pending, Active, Rejected, Suspended }
 
 /// <summary>Owner: chủ đơn vị; Manager: quản lý (thành viên, khóa học, doanh thu); Instructor: giảng viên của đơn vị.</summary>
 public enum OrganizationRole { Owner, Manager, Instructor }
+
+/// <summary>
+/// Hình thức khóa học. SelfPaced: tự học video (E-learning). LiveOnline: lớp học trực tuyến theo lịch.
+/// Blended: kết hợp video tự học và buổi học trực tuyến. InPerson: lớp học trực tiếp tại địa điểm của đơn vị.
+/// </summary>
+public enum CourseDeliveryMode { SelfPaced, LiveOnline, Blended, InPerson }
+
+/// <summary>Nền tảng tổ chức buổi học.</summary>
+public enum MeetingPlatform { Zoom, GoogleMeet, MicrosoftTeams, Other, InPerson }
+
+/// <summary>
+/// Open: đang tuyển sinh. Confirmed: đã đủ điều kiện mở lớp. Ongoing: đang học. Completed: đã kết thúc. Cancelled: đã hủy.
+/// </summary>
+public enum ClassStatus { Open, Confirmed, Ongoing, Completed, Cancelled }

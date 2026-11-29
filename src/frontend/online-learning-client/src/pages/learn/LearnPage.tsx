@@ -1,6 +1,6 @@
 import { createContext, useContext, useId, useState } from 'react'
 import { Link, Navigate, NavLink, Outlet, useParams } from 'react-router-dom'
-import { ArrowLeft, CheckCircle2, Circle, ClipboardCheck, FileText, ListTree, PlayCircle, Search, X } from 'lucide-react'
+import { ArrowLeft, CalendarClock, CheckCircle2, Circle, ClipboardCheck, FileText, ListTree, PlayCircle, Search, X } from 'lucide-react'
 import { ErrorState, Logo, Spinner } from '../../components/ui'
 import { useAsync, useDocumentTitle } from '../../hooks/useAsync'
 import { learningService } from '../../services/dashboardApi'
@@ -106,6 +106,9 @@ export default function LearnPage() {
 
 export function LearnIndex() {
   const { course } = useLearn()
+  // Khóa theo lớp: vào thẳng lịch học khi chưa có bài video (lớp trực tuyến, học trực tiếp) hoặc chưa học bài nào
+  const byClass = !!course.deliveryMode && course.deliveryMode !== 'SelfPaced'
+  if (byClass && !course.isPreviewMode && (course.deliveryMode !== 'Blended' || !course.resumeLessonId)) return <Navigate to="lich-hoc" replace />
   if (course.resumeLessonId) return <Navigate to={`bai/${course.resumeLessonId}`} replace />
   return <div className="p-12 text-lg text-ink-soft">Khóa học chưa có bài học.</div>
 }
@@ -143,6 +146,12 @@ function Outline() {
             </div>
           )}
         </div>
+      )}
+      {course.deliveryMode && course.deliveryMode !== 'SelfPaced' && (
+        <NavLink to={`/hoc/${course.slug}/lich-hoc`}
+          className={({ isActive }) => `mx-3 mt-3 flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold transition-colors ${isActive ? 'bg-brand-100 text-brand-800' : 'bg-white hover:bg-surface-3'}`}>
+          <CalendarClock className="size-4 shrink-0 text-brand-600" aria-hidden="true" />Lịch học và vào lớp
+        </NavLink>
       )}
       {sections.map((s) => (
         <div key={s.id} className="mt-2">

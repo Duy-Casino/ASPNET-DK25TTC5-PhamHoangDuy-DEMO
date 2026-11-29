@@ -40,6 +40,11 @@ public sealed class AdminLearningController(ILearningAdminService service) : Api
     [HttpGet("enrollments/{id:guid}")]
     public async Task<IActionResult> Detail(Guid id, CancellationToken ct) => FromResult(await service.GetDetailAsync(id, ct));
 
+    /// <summary>Xếp hoặc chuyển lớp cho học viên của khóa học theo lớp.</summary>
+    [HttpPost("enrollments/{id:guid}/class")]
+    public async Task<IActionResult> SetClass(Guid id, SetClassRequest request, CancellationToken ct) =>
+        FromResult(await service.SetClassAsync(User.GetUserId(), id, request, ct));
+
     /// <summary>Cấp thêm lượt làm bài kiểm tra (học viên hết lượt mà chưa đạt).</summary>
     [HttpPost("enrollments/{id:guid}/grant-attempts")]
     public async Task<IActionResult> GrantAttempts(Guid id, GrantAttemptsRequest request, CancellationToken ct) =>

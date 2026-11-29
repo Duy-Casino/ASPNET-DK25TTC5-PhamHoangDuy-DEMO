@@ -20,6 +20,7 @@ export default function CheckoutPage() {
   useDocumentTitle('Thanh toán')
   const [params] = useSearchParams()
   const singleCourse = params.get('course')
+  const singleClass = params.get('lop')
   const bundleId = params.get('combo')
   const { cart, loading: cartLoading, reload: reloadCart } = useCart()
   const navigate = useNavigate()
@@ -137,7 +138,7 @@ export default function CheckoutPage() {
         bundleId
           ? { bundleId, couponCode: coupon, points: quote?.pointsUsed || null, gift: giftInput }
           : singleCourse
-            ? { courseIds: [singleCourse], couponCode: coupon, points: quote?.pointsUsed || null, gift: giftInput }
+            ? { courseIds: [singleCourse], couponCode: coupon, points: quote?.pointsUsed || null, gift: giftInput, classIds: singleClass ? { [singleCourse]: singleClass } : null }
             : { fromCart: true, couponCode: coupon, points: quote?.pointsUsed || null, gift: giftInput },
       )
       if (order.status === 'Paid') {

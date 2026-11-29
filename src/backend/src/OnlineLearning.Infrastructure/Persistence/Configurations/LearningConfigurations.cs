@@ -26,6 +26,9 @@ public class EnrollmentConfiguration : IEntityTypeConfiguration<Enrollment>
             .HasForeignKey(x => x.OrderId).OnDelete(DeleteBehavior.NoAction);
         b.HasOne(x => x.LastLesson).WithMany()
             .HasForeignKey(x => x.LastLessonId).OnDelete(DeleteBehavior.NoAction);
+        b.HasOne(x => x.Class).WithMany(c => c.Enrollments)
+            .HasForeignKey(x => x.ClassId).OnDelete(DeleteBehavior.NoAction);
+        b.HasIndex(x => x.ClassId);
     }
 }
 

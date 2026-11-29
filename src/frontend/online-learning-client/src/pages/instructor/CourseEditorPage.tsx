@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowDown, ArrowUp, Captions, Eye, FileText, Lock, Pencil, PlayCircle, Plus, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Modal, PageHeader, Panel, SelectField, StatusBadge, Toggle } from '../../components/dashboard'
@@ -14,12 +14,16 @@ import type { CourseEdit, LessonEdit, SaveLessonInput, SectionEdit } from '../..
 import { formatClock, formatPrice } from '../../utils/format'
 import { promotionService } from '../../services/growthApi'
 import QuizzesTab from './QuizEditor'
+import ClassesTab from './ClassesTab'
+import { deliveryModeHint, deliveryModeLabel } from '../../services/classApi'
+import type { DeliveryMode } from '../../types/api'
 import { FileUpload } from '../../components/upload/FileUpload'
 import { organizationService } from '../../services/organizationApi'
 
 const tabs = [
   { key: 'info', label: 'Thông tin' },
   { key: 'curriculum', label: 'Chương & bài học' },
+  { key: 'classes', label: 'Lớp học' },
   { key: 'quizzes', label: 'Bài kiểm tra' },
 ] as const
 type TabKey = (typeof tabs)[number]['key']
@@ -28,7 +32,8 @@ export default function CourseEditorPage() {
   const { id = '' } = useParams()
   const navigate = useNavigate()
   const { data: course, loading, error, status, reload, setData } = useAsync(() => instructorService.course(id), [id])
-  const [tab, setTab] = useState<TabKey>('info')
+  const [params] = useSearchParams()
+  const [tab, setTab] = useState<TabKey>(params.get('tab') === 'lop-hoc' ? 'classes' : 'info')
   const [busy, setBusy] = useState(false)
   useDocumentTitle(course ? `Soạn: ${course.title}` : 'Soạn khóa học')
 
@@ -100,7 +105,7 @@ export default function CourseEditorPage() {
       )}
 
       <div className="flex gap-1 overflow-x-auto rounded-(--radius-control) bg-white p-1" role="tablist">
-        {tabs.map((t) => (
+        {tabs.filter((t) => t.key !== 'classes' || (course.deliveryMode && course.deliveryMode !== 'SelfPaced')).map((t) => (
           <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)}
             className={`flex-1 rounded-(--radius-control) px-4 py-2 font-semibold whitespace-nowrap transition-colors ${tab === t.key ? 'bg-brand-600 text-white' : 'text-ink-soft hover:bg-surface-2'}`}>
             {t.label}
@@ -111,6 +116,7 @@ export default function CourseEditorPage() {
       {tab === 'info' && <InfoTab course={course} onSaved={(c) => setData(c)} />}
       {tab === 'curriculum' && <CurriculumTab course={course} reload={reload} />}
       {tab === 'quizzes' && <QuizzesTab course={course} />}
+      {tab === 'classes' && <ClassesTab course={course} />}
     </div>
   )
 }
@@ -218,6 +224,7 @@ function InfoTab({ course, onSaved }: { course: CourseEdit; onSaved: (c: CourseE
     title: course.title, categoryId: course.categoryId, shortDescription: course.shortDescription ?? '', description: course.description ?? '',
     outcomes: course.outcomes.join('\n'), requirements: course.requirements.join('\n'), thumbnailUrl: course.thumbnailUrl ?? '',
     previewVideoUrl: course.previewVideoUrl ?? '', level: course.level, price: String(course.price), discountPrice: course.discountPrice?.toString() ?? '',
+    deliveryMode: (course.deliveryMode ?? 'SelfPaced') as DeliveryMode,
   })
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [saving, setSaving] = useState(false)
@@ -233,6 +240,7 @@ function InfoTab({ course, onSaved }: { course: CourseEdit; onSaved: (c: CourseE
         title: f.title, categoryId: f.categoryId, shortDescription: f.shortDescription || null, description: f.description || null,
         outcomes: lines(f.outcomes), requirements: lines(f.requirements), thumbnailUrl: f.thumbnailUrl || null, previewVideoUrl: f.previewVideoUrl || null,
         language: 'vi', level: f.level, price: Number(f.price) || 0, discountPrice: f.discountPrice ? Number(f.discountPrice) : null,
+        deliveryMode: f.deliveryMode,
       })
       onSaved(saved)
       toast.success('Đã lưu thông tin khóa học')
@@ -262,6 +270,10 @@ function InfoTab({ course, onSaved }: { course: CourseEdit; onSaved: (c: CourseE
               <SelectField label="Danh mục" value={f.categoryId} onChange={(v) => setF((x) => ({ ...x, categoryId: v }))}>
                 {categories.data?.flatMap((c) => [c, ...c.children]).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
               </SelectField>
+              <SelectField label="Hình thức khóa học" value={f.deliveryMode} onChange={(v) => setF((x) => ({ ...x, deliveryMode: v as DeliveryMode }))}>
+                {(Object.keys(deliveryModeLabel) as DeliveryMode[]).map((m) => <option key={m} value={m}>{deliveryModeLabel[m]}</option>)}
+              </SelectField>
+              <p className="-mt-3 text-sm text-ink-muted">{deliveryModeHint[f.deliveryMode]}{f.deliveryMode !== 'SelfPaced' && ' Lưu rồi mở tab "Lớp học" để tạo lớp, sĩ số và lịch học.'}</p>
               <SelectField label="Cấp độ" value={f.level} onChange={(v) => setF((x) => ({ ...x, level: v as CourseLevel }))}>
                 {(Object.keys(courseLevelLabel) as CourseLevel[]).map((l) => <option key={l} value={l}>{courseLevelLabel[l]}</option>)}
               </SelectField>

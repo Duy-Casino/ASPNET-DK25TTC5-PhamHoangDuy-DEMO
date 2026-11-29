@@ -16,7 +16,8 @@ namespace OnlineLearning.Infrastructure.Operations;
 public sealed class SystemStatusService(
     AppDbContext db, IConfiguration configuration, IHostEnvironment env, IEnumerable<IPaymentGateway> gateways, IFileStorage storage,
     IOptions<SmtpOptions> smtp, JobStatusRegistry jobs, EmailStatusTracker emails,
-    IOrderService orders, ICartReminderService cartReminders, IStudyReminderService studyReminders) : ISystemStatusService
+    IOrderService orders, ICartReminderService cartReminders, IStudyReminderService studyReminders,
+    Application.Features.Classes.IClassService classes) : ISystemStatusService
 {
     private static readonly DateTime StartedAt = DateTime.UtcNow;
 
@@ -25,6 +26,7 @@ public sealed class SystemStatusService(
         ("order-expiry", "Hủy đơn quá hạn thanh toán", "5 phút"),
         ("cart-reminder", "Email nhắc giỏ hàng", "1 giờ"),
         ("study-reminder", "Email nhắc học", "6 giờ"),
+        ("class-lifecycle", "Mở/hủy lớp đến hạn, nhắc lịch học", "15 phút"),
     ];
 
     public async Task<SystemStatusDto> GetAsync(CancellationToken ct = default)
@@ -78,6 +80,7 @@ public sealed class SystemStatusService(
                 "order-expiry" => $"Đã chuyển {await orders.ExpireStaleOrdersAsync(ct)} đơn sang hết hạn",
                 "cart-reminder" => $"Đã gửi {await cartReminders.SendDueRemindersAsync(ct)} email nhắc giỏ hàng",
                 "study-reminder" => $"Đã gửi {await studyReminders.SendDueRemindersAsync(ct)} email nhắc học",
+                "class-lifecycle" => await classes.ProcessLifecycleAsync(ct),
                 _ => null,
             };
             if (message is null) return Error.NotFound("Không có công việc này.");

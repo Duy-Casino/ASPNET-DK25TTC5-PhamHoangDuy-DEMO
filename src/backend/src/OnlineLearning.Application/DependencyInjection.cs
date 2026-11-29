@@ -54,6 +54,7 @@ public static class DependencyInjection
         services.AddScoped<ISettingsService, SettingsService>();
         services.AddScoped<IReportService, ReportService>();
         services.AddScoped<Features.Organizations.IOrganizationService, Features.Organizations.OrganizationService>();
+        services.AddScoped<Features.Classes.IClassService, Features.Classes.ClassService>();
 
         return services;
     }

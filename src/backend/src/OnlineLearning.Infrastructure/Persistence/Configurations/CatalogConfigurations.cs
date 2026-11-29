@@ -49,6 +49,8 @@ public class CourseConfiguration : IEntityTypeConfiguration<Course>
         b.HasIndex(x => new { x.Status, x.PublishedAt });
         b.HasIndex(x => x.EnrollmentCount);
         b.HasIndex(x => new { x.OrganizationId, x.Status });
+        b.Property(x => x.DeliveryMode).HasDefaultValue(CourseDeliveryMode.SelfPaced).HasSentinel(CourseDeliveryMode.SelfPaced);
+        b.HasIndex(x => new { x.DeliveryMode, x.Status });
         b.HasOne(x => x.Organization).WithMany(o => o.Courses)
             .HasForeignKey(x => x.OrganizationId).OnDelete(DeleteBehavior.SetNull);
 

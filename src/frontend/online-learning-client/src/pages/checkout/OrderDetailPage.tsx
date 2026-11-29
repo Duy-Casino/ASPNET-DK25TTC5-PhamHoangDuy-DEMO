@@ -155,6 +155,7 @@ export default function OrderDetailPage() {
             <div key={i.courseId} className="flex text-sm">
               <dt className="max-w-[60%]">
                 {i.courseSlug ? <Link to={`/khoa-hoc/${i.courseSlug}`} className="hover:text-brand-700">{i.courseTitle}</Link> : i.courseTitle}
+                {i.className && <span className="block text-sm font-normal text-ink-soft">Lớp: {i.className}</span>}
               </dt>
               <span className="dot-leader" />
               <dd>{formatPrice(i.price, '0đ')}</dd>

@@ -373,7 +373,8 @@ public sealed class GiftService(IAppDbContext db, IDateTimeProvider clock, INoti
         var enrolled = 0;
         foreach (var c in courses.Where(c => !owned.Contains(c.Id)))
         {
-            db.Enrollments.Add(new Enrollment { UserId = userId, CourseId = c.Id, OrderId = g.OrderId, EnrolledAt = now, Status = EnrollmentStatus.Active });
+            db.Enrollments.Add(new Enrollment { UserId = userId, CourseId = c.Id, OrderId = g.OrderId, EnrolledAt = now, Status = EnrollmentStatus.Active,
+                ClassId = g.Order.Items.First(i => i.CourseId == c.Id).ClassId });
             c.EnrollmentCount += 1;
             enrolled++;
             notifications.Add(c.InstructorId, "Học viên mới", $"Có học viên mới đăng ký khóa học \"{c.Title}\" (quà tặng).", NotificationType.Order, "/giang-day/hoc-vien");

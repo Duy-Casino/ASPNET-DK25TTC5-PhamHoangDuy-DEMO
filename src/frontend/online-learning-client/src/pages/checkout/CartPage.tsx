@@ -31,7 +31,7 @@ export default function CartPage() {
       ) : (
         <div className="mt-10 grid gap-12 lg:grid-cols-[1fr_380px]">
           <ul className="flex flex-col gap-4">
-            {cart.items.map(({ course }) => (
+            {cart.items.map(({ course, className, classStartDate }) => (
               <li key={course.id} className="grid grid-cols-[120px_1fr] gap-4 rounded-(--radius-card) bg-surface-2 p-3 sm:grid-cols-[200px_1fr_auto] sm:gap-6 sm:p-4">
                 <Link to={`/khoa-hoc/${course.slug}`}>
                   <ResponsiveImg url={course.thumbnailUrl} sizes="(min-width: 640px) 200px, 120px" maxWidth={480} width={400} height={225} className="aspect-video w-full rounded-lg object-cover" />
@@ -39,7 +39,9 @@ export default function CartPage() {
                 <div className="min-w-0">
                   <Link to={`/khoa-hoc/${course.slug}`} className="line-clamp-2 text-lg font-bold hover:text-brand-700">{course.title}</Link>
                   <p className="mt-1 text-sm text-ink-soft">{course.instructor.fullName}</p>
-                  <p className="mt-1 text-sm text-ink-muted">{course.totalLessons} bài · {formatDuration(course.totalDurationSeconds)}</p>
+                  {className
+                    ? <p className="mt-1 text-sm font-semibold text-brand-700">Lớp {className}{classStartDate && ` · khai giảng ${new Date(classStartDate).toLocaleDateString('vi-VN')}`}</p>
+                    : <p className="mt-1 text-sm text-ink-muted">{course.totalLessons} bài · {formatDuration(course.totalDurationSeconds)}</p>}
                 </div>
                 <div className="col-span-2 flex items-center justify-between gap-4 sm:col-span-1 sm:flex-col sm:items-end sm:justify-start">
                   <div className="text-right">

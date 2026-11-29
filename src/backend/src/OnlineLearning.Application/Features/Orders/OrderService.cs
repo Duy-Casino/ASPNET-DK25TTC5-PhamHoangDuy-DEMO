@@ -30,14 +30,20 @@ public sealed class OrderService(
     Rewards.IRewardService rewards,
     IDateTimeProvider clock,
     IOptions<AppOptions> appOptions,
+    Classes.IClassService classes,
     ILogger<OrderService> logger) : IOrderService
 {
     public async Task<Result<OrderDto>> CreateAsync(Guid userId, CreateOrderRequest request, CancellationToken ct = default)
     {
+        var cartRows = request.FromCart && request.BundleId is null
+            ? await db.CartItems.Where(i => i.Cart.UserId == userId).Select(i => new { i.CourseId, i.ClassId }).ToListAsync(ct)
+            : [];
         var courseIds = request.BundleId is not null ? []
-            : request.FromCart
-                ? await db.CartItems.Where(i => i.Cart.UserId == userId).Select(i => i.CourseId).ToListAsync(ct)
+            : request.FromCart ? cartRows.Select(i => i.CourseId).ToList()
                 : request.CourseIds?.ToList() ?? [];
+        // Lớp học đã chọn cho từng khóa (từ giỏ hàng hoặc gửi kèm khi mua ngay)
+        var classIds = cartRows.Where(r => r.ClassId != null).ToDictionary(r => r.CourseId, r => r.ClassId!.Value);
+        if (request.ClassIds is not null) foreach (var (k, v) in request.ClassIds) classIds[k] = v;
         if (courseIds.Count == 0 && request.BundleId is null) return Error.Validation("Giỏ hàng trống.");
 
         var gift = request.Gift;
@@ -57,6 +63,11 @@ public sealed class OrderService(
         var p = priced.Value!;
         if (request.UsePoints && request.Points is { } wanted && wanted != p.PointsUsed)
             return Error.Validation("Số điểm sử dụng không hợp lệ.");
+        var classLines = p.Lines.Select(l => (l.Course,
+            l.Course.DeliveryMode != CourseDeliveryMode.SelfPaced && classIds.TryGetValue(l.Course.Id, out var picked) ? (Guid?)picked : null)).ToList();
+        if (await classes.ValidateSelectionAsync(classLines, ct) is { } classError) return classError;
+        var chosen = classLines.Where(l => l.Item2 != null).Select(l => l.Item2!.Value).ToList();
+        var classNames = await db.CourseClasses.Where(c => chosen.Contains(c.Id)).ToDictionaryAsync(c => c.Id, c => c.Name, ct);
 
         var now = clock.UtcNow;
         var order = new Order
@@ -93,6 +104,8 @@ public sealed class OrderService(
                 Price = l.Price,
                 DiscountAllocated = l.DiscountAllocated,
                 FinalPrice = l.FinalPrice,
+                ClassId = classLines.First(x => x.Course.Id == l.Course.Id).Item2,
+                ClassName = classLines.First(x => x.Course.Id == l.Course.Id).Item2 is { } cid ? classNames[cid] : null,
             }).ToList(),
         };
         db.Orders.Add(order);
@@ -151,7 +164,7 @@ public sealed class OrderService(
         return new OrderDto(o.Id, o.OrderCode, o.Status, o.SubTotal, o.DiscountAmount, o.PointsUsed, o.PointsDiscountAmount, o.TotalAmount, o.CouponCode, o.Note,
             o.CreatedAt, o.ExpiresAt, o.PaidAt, o.CancelledAt,
             o.Items.Select(i => new OrderItemDto(i.CourseId, i.CourseTitle, i.Course?.Slug, i.Course?.ThumbnailUrl,
-                i.OriginalPrice, i.Price, i.DiscountAllocated, i.FinalPrice)).ToList(),
+                i.OriginalPrice, i.Price, i.DiscountAllocated, i.FinalPrice, i.ClassName)).ToList(),
             o.Payments.OrderByDescending(x => x.CreatedAt).Select(x => new PaymentDto(x.Id, x.Provider, x.Amount, x.Status,
                 x.TransactionRef, x.ProviderTransactionId, x.BankCode, x.ResponseCode, x.CreatedAt, x.PaidAt)).ToList(),
             giftDto, o.Bundle?.Title);
@@ -300,7 +313,7 @@ public interface IOrderFulfillmentService
 
 public sealed class OrderFulfillmentService(
     IAppDbContext db, IDateTimeProvider clock, INotificationService notifications, Rewards.IRewardService rewards,
-    Revenue.IRevenueService revenue, IOrderEmailService emails, ILogger<OrderFulfillmentService> logger)
+    Revenue.IRevenueService revenue, IOrderEmailService emails, Classes.IClassService classes, ILogger<OrderFulfillmentService> logger)
     : IOrderFulfillmentService
 {
     public Task<Result> CompleteFreeOrderAsync(Guid orderId, CancellationToken ct = default) =>
@@ -378,6 +391,7 @@ public sealed class OrderFulfillmentService(
                 UserId = order.UserId,
                 CourseId = item.CourseId,
                 OrderId = order.Id,
+                ClassId = item.ClassId,
                 EnrolledAt = now,
                 Status = EnrollmentStatus.Active,
             });
@@ -419,6 +433,10 @@ public sealed class OrderFulfillmentService(
         await tx.CommitAsync(ct);
 
         logger.LogInformation("Đơn {OrderCode} thanh toán thành công qua {Provider}", order.OrderCode, confirmation.Provider);
+        // Lớp học đủ số tối thiểu thì tự xác nhận mở lớp
+        if (gift is null)
+            foreach (var classId in order.Items.Where(i => i.ClassId != null).Select(i => i.ClassId!.Value).Distinct())
+                await classes.AfterEnrollAsync(classId, ct);
         await emails.SendReceiptAsync(order.Id, ct);
         if (gift is not null) await emails.SendGiftAsync(order.Id, ct);
         return Result.Success();

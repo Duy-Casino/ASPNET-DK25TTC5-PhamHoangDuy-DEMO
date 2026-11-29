@@ -36,6 +36,7 @@ const LearnPage = lazy(() => import('./pages/learn/LearnPage'))
 const LearnIndex = lazy(() => import('./pages/learn/LearnPage').then((m) => ({ default: m.LearnIndex })))
 const LessonView = lazy(() => import('./pages/learn/LessonView'))
 const QuizView = lazy(() => import('./pages/learn/QuizView'))
+const ClassSchedule = lazy(() => import('./pages/learn/ClassSchedule'))
 
 // Dashboard
 const DashboardLayout = lazy(() => import('./layouts/DashboardLayout'))
@@ -93,6 +94,7 @@ const OrgMembersPage = lazy(() => orgManagePages().then((m) => ({ default: m.Org
 const OrgEarningsPage = lazy(() => orgManagePages().then((m) => ({ default: m.OrgEarningsPage })))
 const OrgProfilePage = lazy(() => orgManagePages().then((m) => ({ default: m.OrgProfilePage })))
 const AdminOrganizationsPage = lazy(() => import('./pages/admin/AdminOrganizationsPage'))
+const AdminClassesPage = lazy(() => import('./pages/admin/AdminClassesPage'))
 const BecomeInstructorPage = lazy(() => import('./pages/account/BecomeInstructorPage').then((m) => ({ default: m.BecomeInstructorPage })))
 const InstructorQuestionsPage = lazy(() => import('./pages/instructor/InstructorQuestionsPage').then((m) => ({ default: m.InstructorQuestionsPage })))
 const InstructorEarningsPage = lazy(() => import('./pages/instructor/InstructorEarningsPage').then((m) => ({ default: m.InstructorEarningsPage })))
@@ -150,6 +152,7 @@ export default function App() {
           <Route index element={<LearnIndex />} />
           <Route path="bai/:lessonId" element={<LessonView />} />
           <Route path="kiem-tra/:quizId" element={<QuizView />} />
+          <Route path="lich-hoc" element={<ClassSchedule />} />
         </Route>
 
         <Route path="hoc-vien" element={<ProtectedRoute><DashboardLayout area="student" /></ProtectedRoute>}>
@@ -208,6 +211,7 @@ export default function App() {
           <Route path="cai-dat" element={<AdminSettingsPage />} />
           <Route path="he-thong" element={<AdminSystemPage />} />
           <Route path="don-vi" element={<AdminOrganizationsPage />} />
+          <Route path="lop-hoc" element={<AdminClassesPage />} />
         </Route>
       </Routes>
     </Suspense>

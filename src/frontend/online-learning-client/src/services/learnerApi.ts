@@ -80,7 +80,7 @@ export interface AdminEnrollment {
   enrollmentId: string; userId: string; fullName: string; email: string; courseId: string; courseTitle: string; courseSlug: string
   progressPercent: number; completedLessons: number; requiredLessons: number; status: 'Active' | 'Completed' | 'Revoked'; state: LearningState
   finalBestScore: number | null; finalPassed: boolean; finalAttemptsUsed: number; finalMaxAttempts: number | null
-  enrolledAt: string; lastAccessedAt: string | null; hasCertificate: boolean; source: string
+  enrolledAt: string; lastAccessedAt: string | null; hasCertificate: boolean; source: string; className?: string | null
 }
 export interface AdminLessonProgress { lessonId: string; sectionTitle: string; title: string; isRequired: boolean; isCompleted: boolean; completedAt: string | null; lastPositionSeconds: number }
 export interface AdminAttempt { id: string; attemptNumber: number; startedAt: string; submittedAt: string | null; scorePercent: number; isPassed: boolean }
@@ -92,6 +92,13 @@ export interface LearningEvent { at: string; kind: string; title: string; detail
 export interface AdminEnrollmentDetail {
   summary: AdminEnrollment; lessons: AdminLessonProgress[]; quizzes: AdminQuizProgress[]; certificateCode: string | null
   timeline: LearningEvent[]; supportRequests: SupportRequest[]
+  class?: AdminEnrollmentClass | null
+}
+export interface AdminEnrollmentClass {
+  classId: string | null; name: string | null; status: import('../types/api').ClassStatus | null; platform: import('../types/api').MeetingPlatform | null
+  startDate: string | null; requiredSessions: number; attendedRequired: number; requiredToComplete: number
+  sessions: { sessionId: string; title: string; startsAt: string; isRequired: boolean; attended: boolean; markedByInstructor: boolean }[]
+  otherClasses: import('../types/api').ClassSummary[]
 }
 
 const cleanParams = (o: Record<string, unknown>) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== '' && v !== undefined && v !== null))
@@ -109,8 +116,10 @@ export const adminLearningService = {
   recalculate: (id: string, reason: string) => apiClient.post<{ progressPercent: number; certificateCode: string | null }>(`/api/admin/learning/enrollments/${id}/recalculate`, { reason }).then((r) => r.data),
   revoke: (id: string, reason: string) => apiClient.post(`/api/admin/learning/enrollments/${id}/revoke`, { reason }),
   restore: (id: string, reason: string) => apiClient.post(`/api/admin/learning/enrollments/${id}/restore`, { reason }),
-  manualEnroll: (email: string, courseId: string, reason: string) =>
-    apiClient.post<{ enrollmentId: string }>('/api/admin/learning/enrollments', { email, courseId, reason }).then((r) => r.data),
+  manualEnroll: (email: string, courseId: string, reason: string, classId?: string | null) =>
+    apiClient.post<{ enrollmentId: string }>('/api/admin/learning/enrollments', { email, courseId, reason, classId: classId ?? null }).then((r) => r.data),
+  setClass: (enrollmentId: string, classId: string, reason: string) =>
+    apiClient.post(`/api/admin/learning/enrollments/${enrollmentId}/class`, { classId, reason }),
   requests: (params: { status?: SupportRequestStatus | ''; type?: SupportRequestType | ''; keyword?: string; page?: number }) =>
     apiClient.get<PagedResult<SupportRequest>>('/api/admin/learning/support-requests', { params: cleanParams({ ...params, pageSize: 15 }) }).then((r) => r.data),
   respond: (id: string, status: 'Resolved' | 'Rejected', response: string) =>

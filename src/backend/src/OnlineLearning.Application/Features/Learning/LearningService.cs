@@ -29,7 +29,8 @@ public sealed record LearnCourseDto(
     Guid CourseId, string Title, string Slug, string InstructorName,
     decimal ProgressPercent, int CompletedLessons, int RequiredLessons, EnrollmentStatus Status,
     Guid? ResumeLessonId, bool IsPreviewMode, bool CanGetCertificate, bool HasCertificate,
-    IReadOnlyList<LearnSectionDto> Sections, IReadOnlyList<LearnQuizBriefDto> CourseQuizzes);
+    IReadOnlyList<LearnSectionDto> Sections, IReadOnlyList<LearnQuizBriefDto> CourseQuizzes,
+    CourseDeliveryMode DeliveryMode = CourseDeliveryMode.SelfPaced, Guid? ClassId = null);
 
 public sealed record LearnResourceDto(Guid Id, string FileName, string FileUrl, string? ContentType, long FileSize);
 
@@ -58,7 +59,8 @@ public interface ILearningService
 /// </summary>
 public sealed class LearningService(
     IAppDbContext db, ICurrentUser currentUser, IDateTimeProvider clock, IFileStorage storage,
-    Certificates.ICertificateService certificates, Rewards.IRewardService rewards) : ILearningService
+    Certificates.ICertificateService certificates, Rewards.IRewardService rewards,
+    Microsoft.Extensions.Options.IOptionsSnapshot<Classes.ClassOptions> classOptions) : ILearningService
 {
     private static readonly Error NotEnrolled = Error.Forbidden("Bạn chưa sở hữu khóa học này.");
 
@@ -122,7 +124,7 @@ public sealed class LearningService(
             enrollment?.ProgressPercent ?? 0, allLessons.Count(l => l.IsRequired && completed.Contains(l.Id)), required,
             enrollment?.Status ?? EnrollmentStatus.Active, resume, previewMode,
             enrollment is not null && enrollment.ProgressPercent >= 100 && requiredQuizzesPassed, hasCert,
-            sections, quizzes.Where(q => q.SectionId is null).Select(q => q.Dto).ToList());
+            sections, quizzes.Where(q => q.SectionId is null).Select(q => q.Dto).ToList(), course.DeliveryMode, enrollment?.ClassId);
     }
 
     public async Task<Result<LessonContentDto>> GetLessonAsync(Guid userId, Guid lessonId, CancellationToken ct = default)
@@ -211,14 +213,30 @@ public sealed class LearningService(
         var requiredIds = await db.Lessons.Where(l => l.Section.CourseId == enrollment.CourseId && l.IsRequired).Select(l => l.Id).ToListAsync(ct);
         var done = await db.LessonProgress.CountAsync(p => p.EnrollmentId == enrollmentId && p.IsCompleted && requiredIds.Contains(p.LessonId), ct);
 
-        enrollment.ProgressPercent = requiredIds.Count == 0 ? 100 : Math.Round(done * 100m / requiredIds.Count, 2);
+        // Khóa học theo lớp: buổi học bắt buộc tính vào tiến độ; cần tham dự tối thiểu 80% số buổi bắt buộc và lớp đã kết thúc
+        var sessionsOk = true;
+        int requiredSessions = 0, attended = 0;
+        if (enrollment.ClassId is { } classId)
+        {
+            var sessions = (await db.ClassSessions.Where(s => s.ClassId == classId && s.IsRequired).Select(s => new { s.Id, s.StartsAt, s.DurationMinutes }).ToListAsync(ct))
+                .Select(s => new { s.Id, End = s.StartsAt.AddMinutes(s.DurationMinutes) }).ToList();
+            requiredSessions = sessions.Count;
+            var sessionIds = sessions.Select(s => s.Id).ToList();
+            attended = await db.SessionAttendances.CountAsync(a => a.EnrollmentId == enrollmentId && sessionIds.Contains(a.SessionId), ct);
+            var classDone = await db.CourseClasses.Where(c => c.Id == classId).Select(c => c.Status == ClassStatus.Completed).FirstAsync(ct)
+                || (sessions.Count > 0 && sessions.Max(s => s.End) <= clock.UtcNow);
+            sessionsOk = classDone && attended >= Classes.ClassRules.RequiredAttendance(requiredSessions, classOptions.Value.MinAttendancePercent);
+        }
+        var totalUnits = requiredIds.Count + requiredSessions;
+        enrollment.ProgressPercent = totalUnits == 0 ? (sessionsOk ? 100 : 0) : Math.Min(100, Math.Round((done + attended) * 100m / totalUnits, 2));
 
         // Hoàn thành khóa học = 100% bài bắt buộc + đạt mọi quiz bắt buộc (BR chứng chỉ, Giai đoạn 6 cấp PDF)
         var requiredQuizIds = await db.Quizzes.Where(q => q.CourseId == enrollment.CourseId && q.IsRequired).Select(q => q.Id).ToListAsync(ct);
         var passedQuizIds = await db.QuizAttempts
             .Where(a => a.UserId == enrollment.UserId && a.IsPassed && requiredQuizIds.Contains(a.QuizId))
             .Select(a => a.QuizId).Distinct().ToListAsync(ct);
-        var completed = enrollment.ProgressPercent >= 100 && requiredQuizIds.All(passedQuizIds.Contains);
+        var completed = done >= requiredIds.Count && sessionsOk && requiredQuizIds.All(passedQuizIds.Contains);
+        if (completed) enrollment.ProgressPercent = 100;
 
         if (completed && enrollment.Status == EnrollmentStatus.Active)
         {

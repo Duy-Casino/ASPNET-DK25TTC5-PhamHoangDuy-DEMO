@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
+import { deliveryModeShort } from '../../services/classApi'
 import { Download, Pencil, Plus, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { CountChart, DataTable, Modal, PageHeader, Panel, RevenueChart, SelectField, StatCard, StatusBadge, Toggle } from '../../components/dashboard'
@@ -94,7 +95,7 @@ export function AdminCoursesPage() {
                       </div>
                     </div>
                   </td>
-                  <td>{c.instructorName}{c.organizationName && <span className="mt-0.5 block text-xs font-semibold text-brand-700">{c.organizationName}</span>}</td>
+                  <td>{c.instructorName}{c.organizationName && <span className="mt-0.5 block text-xs font-semibold text-brand-700">{c.organizationName}</span>}{c.deliveryMode && c.deliveryMode !== 'SelfPaced' && <span className="mt-0.5 block text-xs font-semibold text-accent-700">{deliveryModeShort[c.deliveryMode]}</span>}</td>
                   <td><StatusBadge status={c.status} /></td>
                   <td className="text-right tabular-nums">{formatPrice(c.discountPrice ?? c.price)}</td>
                   <td className="text-right tabular-nums">{c.enrollmentCount}</td>
