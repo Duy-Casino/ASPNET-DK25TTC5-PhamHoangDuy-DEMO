@@ -26,6 +26,14 @@ public sealed class LearnerClassesController(IClassService service) : ApiControl
     [HttpPost("sessions/{sessionId:guid}/join")]
     public async Task<IActionResult> Join(Guid sessionId, CancellationToken ct) => FromResult(await service.JoinAsync(User.GetUserId(), sessionId, ct));
 
+    /// <summary>Tải lịch học của lớp (.ics) để thêm vào Google Calendar, Outlook, lịch điện thoại.</summary>
+    [HttpGet("courses/{courseId:guid}/class/calendar.ics")]
+    public async Task<IActionResult> Calendar(Guid courseId, CancellationToken ct)
+    {
+        var r = await service.CalendarAsync(User.GetUserId(), courseId, ct);
+        return r.IsFailure ? Problem(r.Error!) : File(System.Text.Encoding.UTF8.GetBytes(r.Value!), "text/calendar; charset=utf-8", "lich-hoc.ics");
+    }
+
     [HttpPost("courses/{courseId:guid}/class/transfer")]
     public async Task<IActionResult> Transfer(Guid courseId, TransferClassRequest request, CancellationToken ct) =>
         FromResult(await service.TransferAsync(User.GetUserId(), courseId, request.ClassId, ct));
@@ -66,6 +74,13 @@ public sealed class InstructorClassesController(IClassService service) : ApiCont
 
     [HttpDelete("sessions/{sessionId:guid}")]
     public async Task<IActionResult> DeleteSession(Guid sessionId, CancellationToken ct) => FromResult(await service.DeleteSessionAsync(sessionId, ct));
+
+    [HttpPost("classes/{classId:guid}/announcements")]
+    public async Task<IActionResult> Announce(Guid classId, AnnounceClassRequest request, CancellationToken ct)
+    {
+        var r = await service.AnnounceAsync(classId, request, ct);
+        return r.IsFailure ? Problem(r.Error!) : Ok(new { recipients = r.Value });
+    }
 
     [HttpPut("sessions/{sessionId:guid}/attendance")]
     public async Task<IActionResult> Attendance(Guid sessionId, AttendanceRequest request, CancellationToken ct) => FromResult(await service.SetAttendanceAsync(sessionId, request, ct));

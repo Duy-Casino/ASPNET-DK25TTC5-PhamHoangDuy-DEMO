@@ -30,6 +30,13 @@ test.describe('Khóa học theo lớp', () => {
     await expect(page.getByText('K16 – Sáng thứ 7, Chủ nhật').first()).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Các buổi học' })).toBeVisible()
     await expect(page.getByText('Mở 15 phút trước giờ học').first()).toBeVisible()
+    await expect(page.getByRole('heading', { name: /Phòng học trực tuyến · Zoom/ })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Sao chép link phòng học' }).first()).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Tải lịch học (.ics)' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Thông báo của lớp' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Đăng ký của bạn' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Nhắn tin cho giảng viên' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Thông tin khóa học' })).toBeVisible()
 
     // ---- Chuyển sang lớp K15 trước ngày khai giảng
     const transfer = page.getByRole('region', { name: 'Chuyển lớp' })
@@ -59,6 +66,17 @@ test.describe('Khóa học theo lớp', () => {
     await gen.getByLabel('Link phòng học dùng chung').fill('https://zoom.us/j/1112223334')
     await gen.getByRole('button', { name: 'Tạo các buổi học' }).click()
     await expect(teacher.getByText('Đã tạo 12 buổi học')).toBeVisible()
+
+    // ---- Giảng viên gửi thông báo cho lớp K15, học viên thấy trên trang Lịch học
+    const k15 = teacher.locator('section, div').filter({ has: teacher.getByText('K15 – Tối thứ 2, 4, 6', { exact: true }) }).filter({ has: teacher.getByRole('button', { name: 'Gửi thông báo cho lớp' }) }).last()
+    await k15.getByRole('button', { name: 'Gửi thông báo cho lớp' }).click()
+    const ann = teacher.getByRole('dialog', { name: /Gửi thông báo cho lớp/ })
+    await ann.getByLabel('Tiêu đề').fill('Tài liệu buổi 1')
+    await ann.getByLabel('Nội dung').fill('Các bạn tải đề luyện Part 2 trước buổi học nhé.')
+    await ann.getByRole('button', { name: 'Gửi thông báo' }).click()
+    await expect(teacher.getByText(/Đã gửi thông báo tới \d+ học viên/)).toBeVisible()
+    await page.reload()
+    await expect(page.getByText(/Tài liệu buổi 1/).first()).toBeVisible()
     await teacherCtx.close()
 
     // ---- Admin: thống kê, lọc theo hình thức, hủy lớp; cài đặt quy tắc lớp học

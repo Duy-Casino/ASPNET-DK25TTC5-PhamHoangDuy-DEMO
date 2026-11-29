@@ -39,6 +39,8 @@ public interface IClassService
     Task<Result<MyClassDto>> GetMyClassAsync(Guid userId, Guid courseId, CancellationToken ct = default);
     Task<Result<JoinSessionDto>> JoinAsync(Guid userId, Guid sessionId, CancellationToken ct = default);
     Task<Result> TransferAsync(Guid userId, Guid courseId, Guid targetClassId, CancellationToken ct = default);
+    /// <summary>Lịch các buổi học của lớp dạng iCalendar (.ics) để học viên thêm vào lịch cá nhân.</summary>
+    Task<Result<string>> CalendarAsync(Guid userId, Guid courseId, CancellationToken ct = default);
 
     // ----- Giảng viên (chủ khóa học hoặc Admin) -----
     Task<Result<IReadOnlyList<InstructorClassDto>>> ListManagedAsync(Guid courseId, CancellationToken ct = default);
@@ -51,6 +53,8 @@ public interface IClassService
     Task<Result<InstructorSessionDto>> UpdateSessionAsync(Guid sessionId, SaveSessionRequest request, CancellationToken ct = default);
     Task<Result> DeleteSessionAsync(Guid sessionId, CancellationToken ct = default);
     Task<Result> SetAttendanceAsync(Guid sessionId, AttendanceRequest request, CancellationToken ct = default);
+    /// <summary>Giảng viên/Admin gửi thông báo cho toàn bộ học viên của lớp (thông báo trong hệ thống, tùy chọn email).</summary>
+    Task<Result<int>> AnnounceAsync(Guid classId, AnnounceClassRequest request, CancellationToken ct = default);
 
     // ----- Admin và công việc nền -----
     Task<PagedResult<AdminClassDto>> ListAdminAsync(AdminClassQuery query, CancellationToken ct = default);
@@ -185,8 +189,10 @@ public sealed class ClassService(
         {
             var state = SessionState(s, now);
             var attended = s.Attendances.Any(a => a.EnrollmentId == enrollment.Id);
+            var showLink = c.Status != ClassStatus.Cancelled && c.Platform != MeetingPlatform.InPerson && state != "ended";
             return new LearnerSessionDto(s.Id, s.Title, s.Description, s.StartsAt, s.DurationMinutes, s.IsRequired, state,
-                state == "live" && c.Status != ClassStatus.Cancelled, attended, s.RecordingUrl);
+                state == "live" && c.Status != ClassStatus.Cancelled, attended, s.RecordingUrl,
+                showLink ? s.MeetingUrl : null, showLink ? s.MeetingId : null, showLink ? s.Passcode : null);
         }).ToList();
         var required = sessions.Count(s => s.IsRequired);
         var attendedRequired = sessions.Count(s => s.IsRequired && s.Attended);
@@ -194,8 +200,17 @@ public sealed class ClassService(
         var transferOptions = canTransfer
             ? (await ListForCourseAsync(courseId, ct)).Where(x => x.Id != classId && x.IsRegistrationOpen).ToList()
             : [];
+        var order = enrollment.OrderId is { } oid
+            ? await db.Orders.AsNoTracking().Where(o => o.Id == oid).Select(o => new { o.OrderCode, Paid = o.Items.Where(i => i.CourseId == courseId).Sum(i => i.FinalPrice), o.PaidAt }).FirstOrDefaultAsync(ct)
+            : null;
+        var slug = await db.Courses.Where(x => x.Id == courseId).Select(x => x.Slug).FirstAsync(ct);
+        var link = $"/hoc/{slug}/lich-hoc";
+        var notices = await db.Notifications.AsNoTracking().Where(n => n.UserId == userId && n.Link == link)
+            .OrderByDescending(n => n.CreatedAt).Take(15).Select(n => new ClassNoticeDto(n.Title, n.Message, n.CreatedAt)).ToListAsync(ct);
         return new MyClassDto(ToSummary(c, taken, c.Sessions.Count), sessions, attendedRequired, required,
-            ClassRules.RequiredAttendance(required, O.MinAttendancePercent), transferOptions, canTransfer);
+            ClassRules.RequiredAttendance(required, O.MinAttendancePercent), transferOptions, canTransfer,
+            new ClassEnrollmentInfoDto(enrollment.EnrolledAt, enrollment.OrderId, order?.OrderCode, order?.Paid, order?.PaidAt, enrollment.OrderId is null ? "Admin cấp quyền" : "Đơn hàng"),
+            notices, new ClassReminderSettingsDto(O.ReminderHoursBefore, O.SoonReminderMinutes, O.JoinOpensMinutesBefore, O.MinAttendancePercent));
     }
 
     public async Task<Result<JoinSessionDto>> JoinAsync(Guid userId, Guid sessionId, CancellationToken ct = default)
@@ -250,6 +265,33 @@ public sealed class ClassService(
         await db.SaveChangesAsync(ct);
         await AfterEnrollAsync(targetClassId, ct);
         return Result.Success();
+    }
+
+    public async Task<Result<string>> CalendarAsync(Guid userId, Guid courseId, CancellationToken ct = default)
+    {
+        var enrollment = await db.Enrollments.AsNoTracking().FirstOrDefaultAsync(e => e.UserId == userId && e.CourseId == courseId && e.Status != EnrollmentStatus.Revoked, ct);
+        if (enrollment?.ClassId is not { } classId) return Error.NotFound("Bạn chưa được xếp lớp.");
+        var c = await db.CourseClasses.AsNoTracking().Include(x => x.Course).Include(x => x.Sessions).FirstAsync(x => x.Id == classId, ct);
+        static string Esc(string? v) => (v ?? "").Replace("\\", "\\\\").Replace(";", "\\;").Replace(",", "\\,").Replace("\r", "").Replace("\n", "\\n");
+        static string T(DateTime utc) => utc.ToUniversalTime().ToString("yyyyMMdd'T'HHmmss'Z'");
+        var client = app.Value.ClientUrl.TrimEnd('/');
+        var sb = new System.Text.StringBuilder();
+        sb.Append("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//EduViet//Lich hoc//VI\r\nCALSCALE:GREGORIAN\r\nMETHOD:PUBLISH\r\n");
+        sb.Append($"X-WR-CALNAME:{Esc(c.Course.Title)} - {Esc(c.Name)}\r\n");
+        foreach (var s in c.Sessions.OrderBy(x => x.StartsAt))
+        {
+            var where = c.Platform == MeetingPlatform.InPerson ? c.Location : s.MeetingUrl ?? ClassRules.PlatformText(c.Platform);
+            var desc = $"{c.Course.Title} - {c.Name}. Vào lớp và điểm danh tại {client}/hoc/{c.Course.Slug}/lich-hoc"
+                + (s.MeetingId is null ? "" : $". Mã phòng: {s.MeetingId}") + (s.Passcode is null ? "" : $". Mật khẩu: {s.Passcode}");
+            sb.Append("BEGIN:VEVENT\r\n")
+              .Append($"UID:{s.Id}@eduviet\r\nDTSTAMP:{T(clock.UtcNow)}\r\nDTSTART:{T(s.StartsAt)}\r\nDTEND:{T(s.StartsAt.AddMinutes(s.DurationMinutes))}\r\n")
+              .Append($"SUMMARY:{Esc(s.Title)} - {Esc(c.Course.Title)}\r\nLOCATION:{Esc(where)}\r\nDESCRIPTION:{Esc(desc)}\r\n")
+              .Append(c.Status == ClassStatus.Cancelled ? "STATUS:CANCELLED\r\n" : "STATUS:CONFIRMED\r\n")
+              .Append("BEGIN:VALARM\r\nTRIGGER:-PT30M\r\nACTION:DISPLAY\r\nDESCRIPTION:Sắp đến giờ học\r\nEND:VALARM\r\n")
+              .Append("END:VEVENT\r\n");
+        }
+        sb.Append("END:VCALENDAR\r\n");
+        return sb.ToString();
     }
 
     // =====================================================================
@@ -468,6 +510,7 @@ public sealed class ClassService(
         if (timeChanged)
         {
             s.ReminderSentAt = null;
+            s.SoonReminderSentAt = null;
             var students = await db.Enrollments.Where(e => e.ClassId == s.ClassId && e.Status != EnrollmentStatus.Revoked).Select(e => e.UserId).ToListAsync(ct);
             foreach (var uid in students)
                 notifications.Add(uid, "Đổi giờ buổi học", $"\"{s.Title}\" ({s.Class.Course.Title}) chuyển sang {s.StartsAt.AddHours(7):HH:mm dd/MM/yyyy}.",
@@ -505,6 +548,32 @@ public sealed class ClassService(
         await db.SaveChangesAsync(ct);
         await learning.RecalculateAsync(r.EnrollmentId, ct);
         return Result.Success();
+    }
+
+    public async Task<Result<int>> AnnounceAsync(Guid classId, AnnounceClassRequest r, CancellationToken ct = default)
+    {
+        var (c, error) = await ManagedClassAsync(classId, ct);
+        if (error is not null) return error;
+        var students = await db.Enrollments.Where(e => e.ClassId == classId && e.Status != EnrollmentStatus.Revoked)
+            .Select(e => new { e.UserId, e.User.Email, e.User.FullName }).ToListAsync(ct);
+        var title = $"[{c!.Name}] {r.Title.Trim()}";
+        var link = $"/hoc/{c.Course.Slug}/lich-hoc";
+        foreach (var st in students) notifications.Add(st.UserId, title, r.Message.Trim(), NotificationType.Course, link);
+        await db.SaveChangesAsync(ct);
+        if (r.SendEmail)
+        {
+            var client = app.Value.ClientUrl.TrimEnd('/');
+            foreach (var st in students.Where(x => x.Email != null))
+            {
+                try
+                {
+                    await email.SendAsync(st.Email!, $"{c.Course.Title}: {r.Title.Trim()}",
+                        $"<p>Chào {Html.Encode(st.FullName)},</p><p>{Html.Encode(r.Message.Trim()).Replace("\n", "<br>")}</p><p><a href=\"{client}{link}\">Mở lịch học của lớp {Html.Encode(c.Name)}</a></p>", ct);
+                }
+                catch (Exception ex) { logger.LogWarning(ex, "Không gửi được email thông báo lớp cho {UserId}", st.UserId); }
+            }
+        }
+        return students.Count;
     }
 
     private async Task RecalculateClassAsync(Guid classId, CancellationToken ct)
@@ -625,6 +694,24 @@ public sealed class ClassService(
                 catch (Exception ex) { logger.LogWarning(ex, "Không gửi được email nhắc lịch học cho {UserId}", st.UserId); }
             }
             s.ReminderSentAt = now;
+            reminded++;
+        }
+        await db.SaveChangesAsync(ct);
+
+        // 4. Sắp đến giờ học (mặc định 60 phút trước): nhắc trong hệ thống kèm link vào lớp
+        var imminent = await db.ClassSessions.Include(s => s.Class).ThenInclude(c => c.Course)
+            .Where(s => s.SoonReminderSentAt == null && s.StartsAt > now && s.StartsAt <= now.AddMinutes(O.SoonReminderMinutes)
+                && (s.Class.Status == ClassStatus.Confirmed || s.Class.Status == ClassStatus.Ongoing || s.Class.Status == ClassStatus.Open))
+            .ToListAsync(ct);
+        foreach (var s in imminent)
+        {
+            var students = await db.Enrollments.Where(e => e.ClassId == s.ClassId && e.Status != EnrollmentStatus.Revoked).Select(e => e.UserId).ToListAsync(ct);
+            var minutes = Math.Max(1, (int)Math.Round((s.StartsAt - now).TotalMinutes));
+            foreach (var uid in students)
+                notifications.Add(uid, "Sắp đến giờ học", $"\"{s.Title}\" ({s.Class.Course.Title}) bắt đầu sau {minutes} phút, lúc {s.StartsAt.AddHours(7):HH:mm}. Bấm \"Vào lớp\" để điểm danh.",
+                    NotificationType.Course, $"/hoc/{s.Class.Course.Slug}/lich-hoc");
+            s.SoonReminderSentAt = now;
+            s.ReminderSentAt ??= now;
             reminded++;
         }
         await db.SaveChangesAsync(ct);

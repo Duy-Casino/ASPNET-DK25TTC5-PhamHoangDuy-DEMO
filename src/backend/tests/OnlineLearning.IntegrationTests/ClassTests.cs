@@ -124,7 +124,38 @@ public sealed class ClassTests(TestApp app)
         Assert.Equal(5, mine.GetProperty("requiredToComplete").GetInt32());   // 80% của 6 buổi
         var firstSession = mine.GetProperty("sessions")[0];
         Assert.Equal("upcoming", firstSession.GetProperty("state").GetString());
-        Assert.False(firstSession.TryGetProperty("meetingUrl", out _));
+        // Học viên đã thanh toán thấy sẵn link phòng học, mã phòng, mật khẩu; điểm danh chỉ khi bấm "Vào lớp" trong giờ học
+        Assert.Equal("https://zoom.us/j/123456789", firstSession.GetProperty("meetingUrl").GetString());
+        Assert.Equal("edv2026", firstSession.GetProperty("passcode").GetString());
+        Assert.False(string.IsNullOrEmpty(mine.GetProperty("enrollment").GetProperty("orderCode").GetString()));
+        Assert.Equal(600_000, mine.GetProperty("enrollment").GetProperty("paidAmount").GetDecimal());
+        Assert.Contains(mine.GetProperty("notices").EnumerateArray(), n => n.GetProperty("title").GetString() == "Lớp học đã được xác nhận mở");
+        Assert.Equal(60, mine.GetProperty("reminders").GetProperty("soonReminderMinutes").GetInt32());
+
+        // Lịch .ics để thêm vào lịch cá nhân
+        var ics = await s1.GetStringAsync($"/api/learning/courses/{courseId}/class/calendar.ics");
+        Assert.StartsWith("BEGIN:VCALENDAR", ics);
+        Assert.Equal(6, ics.Split("BEGIN:VEVENT").Length - 1);
+        Assert.Contains("https://zoom.us/j/123456789", ics);
+
+        // Giảng viên gửi thông báo cho cả lớp → hiện trong mục thông báo của lớp
+        Assert.Equal(HttpStatusCode.BadRequest, (await instructor.PostAsJsonAsync($"/api/instructor/classes/{classId}/announcements", new { title = "", message = "x", sendEmail = false })).StatusCode);
+        var sent = await (await instructor.PostAsJsonAsync($"/api/instructor/classes/{classId}/announcements",
+            new { title = "Chuẩn bị buổi 1", message = "Các bạn cài Zoom và chuẩn bị micro trước buổi học.", sendEmail = true })).OkJsonAsync();
+        Assert.Equal(2, sent.GetProperty("recipients").GetInt32());
+        var after = await (await s1.GetAsync($"/api/learning/courses/{courseId}/class")).OkJsonAsync();
+        Assert.Contains(after.GetProperty("notices").EnumerateArray(), n => n.GetProperty("title").GetString() == "[K01 tối 3-5] Chuẩn bị buổi 1");
+        Assert.Contains(app.Emails.All, m => m.Subject.Contains("Chuẩn bị buổi 1"));
+
+        // Buổi học bắt đầu sau 30 phút → nhắc "sắp đến giờ học"
+        app.Db(db =>
+        {
+            db.ClassSessions.First(x => x.Id == firstSession.GetProperty("id").GetGuid()).StartsAt = DateTime.UtcNow.AddMinutes(30);
+            return db.SaveChanges();
+        });
+        var admin = await app.LoginAsync("admin@eduviet.local");
+        (await admin.PostAsync("/api/admin/system/jobs/class-lifecycle/run", null)).EnsureSuccessStatusCode();
+        Assert.True(app.Db(db => db.Notifications.Any(n => n.UserId == s1Id && n.Title == "Sắp đến giờ học")));
         Assert.Equal(HttpStatusCode.Conflict, (await s1.PostAsync($"/api/learning/sessions/{firstSession.GetProperty("id").GetGuid()}/join", null)).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await s3.PostAsync($"/api/learning/sessions/{firstSession.GetProperty("id").GetGuid()}/join", null)).StatusCode);
     }

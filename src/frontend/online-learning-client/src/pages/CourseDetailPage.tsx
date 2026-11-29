@@ -79,7 +79,7 @@ export default function CourseDetailPage() {
         <div className="container-page grid h-full grid-cols-[1fr_380px] gap-16">
           <div />
           <div className="pt-12">
-            <div className="pointer-events-auto sticky top-24">
+            <div className="pointer-events-auto sticky top-24 max-h-[calc(100dvh-7rem)] overflow-y-auto overscroll-contain rounded-(--radius-card)">
               <PurchaseCard course={course} onPreview={setPreview} />
             </div>
           </div>

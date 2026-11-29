@@ -58,6 +58,8 @@ public class ClassSession : AuditableEntity
     /// <summary>Buổi bắt buộc được tính vào tiến độ và điều kiện hoàn thành.</summary>
     public bool IsRequired { get; set; } = true;
     public DateTime? ReminderSentAt { get; set; }
+    /// <summary>Đã nhắc "sắp đến giờ học" (mặc định 60 phút trước).</summary>
+    public DateTime? SoonReminderSentAt { get; set; }
 
     public ICollection<SessionAttendance> Attendances { get; set; } = [];
 }

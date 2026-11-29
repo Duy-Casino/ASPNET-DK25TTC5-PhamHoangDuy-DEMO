@@ -20,7 +20,7 @@
 - Mở rộng kênh bán: **đơn vị liên kết** (trung tâm đào tạo, trường học, doanh nghiệp) đăng ký bán khóa học, quản lý đội ngũ giảng viên, nhận doanh thu vào sổ riêng và rút tiền. CSDL thêm 3 bảng (61 bảng), migration thứ 11 `Organizations`.
 - Rà soát đồng bộ thông tin đơn vị giữa trang người dùng và Admin, sửa 9 chỗ thiếu (Admin xem/sửa hồ sơ, chuyển quyền Chủ đơn vị, tên đơn vị ở Duyệt khóa học/Người dùng/Báo cáo, tải logo và ảnh bìa, ghi chú doanh thu giảng viên, lọc khóa học theo đơn vị, gợi ý tìm kiếm, sitemap).
 - Dữ liệu mẫu thêm 4 đơn vị liên kết (tiếng Anh, tiếng Trung, quản trị doanh nghiệp, tin học) với 14 khóa học theo lĩnh vực.
-- Đa dạng **hình thức khóa học**: tự học, lớp trực tuyến (Zoom, Google Meet, Teams), kết hợp, học tại địa điểm. Khóa theo lớp có sĩ số giới hạn, số tối thiểu để mở lớp, tự mở hoặc hủy lớp khi đến hạn, lịch học có điểm danh; Admin quản lý lớp, xếp/chuyển lớp, chỉnh quy tắc lớp học. CSDL thêm 3 bảng (64 bảng), migration thứ 12 `CourseClasses`.
+- Đa dạng **hình thức khóa học**: tự học, lớp trực tuyến (Zoom, Google Meet, Teams), kết hợp, học tại địa điểm. Khóa theo lớp có sĩ số giới hạn, số tối thiểu để mở lớp, tự mở hoặc hủy lớp khi đến hạn, lịch học có điểm danh; Admin quản lý lớp, xếp/chuyển lớp, chỉnh quy tắc lớp học. CSDL thêm 3 bảng (64 bảng), migration thứ 12 `CourseClasses`. Trang Lịch học của học viên có link phòng học, thêm vào lịch, thông báo của lớp, nhắn tin giảng viên, nhắc trước 24 giờ và trước 60 phút; giảng viên gửi thông báo cho cả lớp (migration thứ 13 `ClassSessionReminders`).
 - Kiểm thử: **backend 96/96, E2E 38/38** đạt.
 
 | Chỉ số | Cuối tuần 03 | Hiện tại (29/11) |
@@ -28,7 +28,7 @@
 | Test backend | 55 | 96 |
 | Kịch bản E2E | 27 | 38 |
 | Bảng dữ liệu | 44 | 64 |
-| Migration CSDL | 5 | 12 (thêm `SalesGrowth`, `LearnerTools`, `LearningSupport`, `AdminTools`, `LessonSubtitles`, `Organizations`, `CourseClasses`) |
+| Migration CSDL | 5 | 13 (thêm `SalesGrowth`, `LearnerTools`, `LearningSupport`, `AdminTools`, `LessonSubtitles`, `Organizations`, `CourseClasses`, `ClassSessionReminders`) |
 
 ## 2. Công việc theo ngày
 
@@ -138,7 +138,8 @@ Trước đây chỉ giảng viên cá nhân tự bán khóa học. Nay trung t�
 | Mở/hủy lớp | Đủ số tối thiểu: lớp tự chuyển "Đã đủ điều kiện mở lớp", học viên và giảng viên được thông báo. Đến hạn đăng ký: đủ hoặc chọn "vẫn mở đúng lịch" thì mở; ngược lại hủy lớp, hủy đơn đang giữ chỗ, tự tạo yêu cầu hoàn tiền cho học viên đã trả tiền. Đến ngày khai giảng thì "Đang học", qua ngày kết thúc thì "Đã kết thúc" (công việc nền mỗi 15 phút, chạy thủ công được ở trang Trạng thái hệ thống) |
 | Lịch học | Trang `/hoc/:slug/lich-hoc`: danh sách buổi học; nút "Vào lớp" mở từ 15 phút trước giờ học, trả link phòng học, mã phòng, mật khẩu (chỉ học viên của lớp) và tự điểm danh; xem bản ghi sau buổi học; chuyển sang lớp khác còn chỗ trước khai giảng hoặc khi lớp bị hủy (yêu cầu hoàn tiền tự hủy theo). Nhắc lịch bằng thông báo và email trước 24 giờ |
 | Tiến độ | Buổi học bắt buộc tính vào tiến độ cùng bài video; hoàn thành khóa khi xong bài bắt buộc, đạt bài kiểm tra bắt buộc, lớp đã kết thúc và dự ≥ 80% buổi bắt buộc; sau đó cấp chứng chỉ như cũ |
-| Giảng viên | Tab "Lớp học" trong trang soạn khóa học: tạo/sửa lớp, xác nhận mở sớm, hủy lớp có lý do; thêm buổi, "Tạo nhiều buổi" theo các ngày trong tuần, sửa link phòng học, thêm bản ghi; điểm danh tay theo bảng học viên × buổi học |
+| Trang Lịch học | Học viên đã đăng ký thấy link phòng học, mã phòng, mật khẩu (nút sao chép), đếm ngược buổi tới, thêm từng buổi vào Google Calendar hoặc tải tệp .ics cả khóa (nhắc trước 30 phút); mục "Thông báo của lớp"; nhắn tin giảng viên, liên hệ đơn vị; mục tiêu, chuẩn bị, điều kiện chứng chỉ; đơn hàng, số tiền đã trả, chính sách chuyển lớp và hoàn tiền. Nhắc lịch trước 24 giờ và "sắp đến giờ học" trước 60 phút (chỉnh trong Cài đặt); đổi giờ buổi học thì gửi lại nhắc |
+| Giảng viên | Tab "Lớp học" trong trang soạn khóa học: tạo/sửa lớp, xác nhận mở sớm, hủy lớp có lý do; thêm buổi, "Tạo nhiều buổi" theo các ngày trong tuần, sửa link phòng học, thêm bản ghi; điểm danh tay theo bảng học viên × buổi học; "Gửi thông báo cho lớp" (thông báo trong hệ thống, tùy chọn kèm email) |
 | Admin | Trang `/quan-tri/lop-hoc`: thẻ thống kê (đang tuyển sinh, có nguy cơ không đủ học viên, đang học, buổi học 7 ngày tới), lọc theo tình trạng, hình thức, chỉ lớp có nguy cơ; xác nhận mở, hủy lớp, mở trang quản lý lớp đầy đủ. Tiến độ học tập hiện lớp của học viên, điểm danh từng buổi, xếp/chuyển lớp có ghi nhật ký; cấp quyền thủ công phải chọn lớp. Cài đặt nhóm "Lớp học theo lịch": tỷ lệ điểm danh tối thiểu, thời gian mở phòng học, giờ nhắc lịch, số ngày cảnh báo |
 | Dữ liệu mẫu | 4 khóa theo lớp của các đơn vị: luyện nói IELTS qua Zoom (2 lớp), tiếng Trung tại trung tâm, workshop kế hoạch kinh doanh qua Teams, tin học văn phòng kết hợp qua Google Meet; có học viên đã đăng ký, lịch các buổi học. Link phòng học là link minh họa |
 

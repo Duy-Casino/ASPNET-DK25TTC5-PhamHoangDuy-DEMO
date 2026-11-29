@@ -31,6 +31,7 @@ public static class SettingCatalog
         new("Classes:JoinOpensMinutesBefore", "Lớp học theo lịch", "Mở phòng học trước giờ bắt đầu (phút)", "Học viên thấy link và được điểm danh từ thời điểm này", SettingType.Integer, 0, 120),
         new("Classes:JoinClosesMinutesAfter", "Lớp học theo lịch", "Còn vào lớp sau giờ kết thúc (phút)", null, SettingType.Integer, 0, 120),
         new("Classes:ReminderHoursBefore", "Lớp học theo lịch", "Nhắc lịch học trước buổi học (giờ)", "Gửi thông báo và email cho học viên của lớp", SettingType.Integer, 1, 168),
+        new("Classes:SoonReminderMinutes", "Lớp học theo lịch", "Nhắc \"sắp đến giờ học\" trước buổi học (phút)", "Thông báo trong hệ thống kèm nút vào lớp", SettingType.Integer, 5, 240),
         new("Classes:AtRiskDays", "Lớp học theo lịch", "Cảnh báo lớp sắp hết hạn đăng ký mà chưa đủ tối thiểu (ngày)", "Hiện ở trang Lớp học của Admin", SettingType.Integer, 1, 30),
         new("Invoice:SellerName", "Thông tin bên bán (biên nhận)", "Tên bên bán", null, SettingType.Text),
         new("Invoice:SellerAddress", "Thông tin bên bán (biên nhận)", "Địa chỉ", null, SettingType.Text),

@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { CalendarPlus, CheckCircle2, ClipboardCheck, Pencil, Plus, Repeat, Trash2, XCircle } from 'lucide-react'
+import { CalendarPlus, CheckCircle2, Megaphone, ClipboardCheck, Pencil, Plus, Repeat, Trash2, XCircle } from 'lucide-react'
 import { toast } from 'sonner'
 import { ClassInfo } from '../../components/course/ClassPicker'
 import { DataTable, Modal, Panel, SelectField, Toggle } from '../../components/dashboard'
@@ -39,6 +39,7 @@ export default function ClassesTab({ course }: { course: CourseEdit }) {
   const [generateFor, setGenerateFor] = useState<InstructorClass | null>(null)
   const [rosterFor, setRosterFor] = useState<InstructorClass | null>(null)
   const [cancelFor, setCancelFor] = useState<InstructorClass | null>(null)
+  const [announceFor, setAnnounceFor] = useState<InstructorClass | null>(null)
 
   const run = async (fn: () => Promise<unknown>, ok: string) => {
     try {
@@ -95,6 +96,7 @@ export default function ClassesTab({ course }: { course: CourseEdit }) {
                 <div className="flex gap-2">
                   <button type="button" className="btn-soft min-h-9 px-3 text-sm" onClick={() => setSessionFor({ cls, session: null })}><CalendarPlus className="size-4" aria-hidden="true" />Thêm buổi</button>
                   <button type="button" className="btn-soft min-h-9 px-3 text-sm" onClick={() => setGenerateFor(cls)}><Repeat className="size-4" aria-hidden="true" />Tạo nhiều buổi</button>
+                  <button type="button" className="btn-soft min-h-9 px-3 text-sm" disabled={cls.students.length === 0} title={cls.students.length === 0 ? 'Lớp chưa có học viên' : undefined} onClick={() => setAnnounceFor(cls)}><Megaphone className="size-4" aria-hidden="true" />Gửi thông báo cho lớp</button>
                 </div>
               )}
             </div>
@@ -132,6 +134,7 @@ export default function ClassesTab({ course }: { course: CourseEdit }) {
       {sessionFor && <SessionModal cls={sessionFor.cls} session={sessionFor.session} onClose={() => setSessionFor(null)} onSaved={() => { setSessionFor(null); reload() }} />}
       {generateFor && <GenerateModal cls={generateFor} onClose={() => setGenerateFor(null)} onSaved={() => { setGenerateFor(null); reload() }} />}
       {rosterFor && <RosterModal cls={data.find((c) => c.summary.id === rosterFor.summary.id) ?? rosterFor} onClose={() => setRosterFor(null)} onChanged={reload} />}
+      {announceFor && <AnnounceModal cls={announceFor} onClose={() => setAnnounceFor(null)} />}
       {cancelFor && <CancelModal cls={cancelFor} onClose={() => setCancelFor(null)} onDone={() => { setCancelFor(null); reload() }} />}
     </div>
   )
@@ -394,6 +397,42 @@ function CancelModal({ cls, onClose, onDone }: { cls: InstructorClass; onClose: 
         <div className="flex justify-end gap-3">
           <button type="button" className="btn-ghost" onClick={onClose}>Không hủy</button>
           <button type="submit" className="btn bg-danger text-white hover:opacity-90" disabled={saving}>{saving && <Spinner className="size-4" />}Hủy lớp</button>
+        </div>
+      </form>
+    </Modal>
+  )
+}
+
+function AnnounceModal({ cls, onClose }: { cls: InstructorClass; onClose: () => void }) {
+  const [title, setTitle] = useState('')
+  const [message, setMessage] = useState('')
+  const [sendEmail, setSendEmail] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const submit = async (e: FormEvent) => {
+    e.preventDefault()
+    if (title.trim().length < 3) { toast.error('Nhập tiêu đề thông báo.'); return }
+    if (message.trim().length < 5) { toast.error('Nhập nội dung thông báo (ít nhất 5 ký tự).'); return }
+    setSaving(true)
+    try {
+      const r = await instructorClassService.announce(cls.summary.id, title.trim(), message.trim(), sendEmail)
+      toast.success(`Đã gửi thông báo tới ${r.recipients} học viên`)
+      onClose()
+    } catch (err) {
+      toast.error(getErrorMessage(err))
+    } finally {
+      setSaving(false)
+    }
+  }
+  return (
+    <Modal title={`Gửi thông báo cho lớp · ${cls.summary.name}`} onClose={onClose}>
+      <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
+        <p className="text-ink-soft">{cls.students.length} học viên sẽ thấy thông báo trên trang Lịch học và trong chuông thông báo.</p>
+        <Field label="Tiêu đề" maxLength={150} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ví dụ: Đổi phòng Zoom buổi 3" />
+        <TextArea label="Nội dung" rows={4} maxLength={1000} value={message} onChange={(e) => setMessage(e.target.value)} />
+        <Toggle checked={sendEmail} onChange={setSendEmail} label="Gửi kèm email cho học viên" />
+        <div className="flex justify-end gap-3">
+          <button type="button" className="btn-ghost" onClick={onClose}>Đóng</button>
+          <button type="submit" className="btn-primary" disabled={saving}>{saving && <Spinner className="size-4" />}Gửi thông báo</button>
         </div>
       </form>
     </Modal>

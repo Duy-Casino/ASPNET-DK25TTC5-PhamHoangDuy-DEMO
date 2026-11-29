@@ -138,7 +138,7 @@ function Outline() {
       </div>
       {!course.isPreviewMode && (
         <div className="px-5 pt-5 pb-3">
-          <p className="text-sm text-ink-soft">{course.completedLessons}/{course.requiredLessons} bài bắt buộc · {Math.round(course.progressPercent)}%</p>
+          <p className="text-sm text-ink-soft">{course.requiredLessons > 0 ? `${course.completedLessons}/${course.requiredLessons} bài bắt buộc · ` : course.deliveryMode && course.deliveryMode !== 'SelfPaced' ? 'Tiến độ theo buổi học · ' : ''}{Math.round(course.progressPercent)}%</p>
           {course.status === 'Completed' && (
             <div className="mt-2 bg-success-50 p-3 text-sm">
               <p className="font-semibold text-success">Bạn đã hoàn thành khóa học!</p>

@@ -1,6 +1,7 @@
 import { apiClient } from './apiClient'
 import type { ClassStatus, ClassSummary, DeliveryMode, MeetingPlatform } from '../types/api'
 import type { PagedResult } from '../types/common'
+import { downloadFile } from './revenueApi'
 
 export const deliveryModeLabel: Record<DeliveryMode, string> = {
   SelfPaced: 'Tự học (E-learning)', LiveOnline: 'Lớp trực tuyến', Blended: 'Kết hợp tự học và lớp trực tuyến', InPerson: 'Học tại địa điểm',
@@ -28,10 +29,14 @@ export const classStatusStyle: Record<ClassStatus, string> = {
 export interface LearnerSession {
   id: string; title: string; description: string | null; startsAt: string; durationMinutes: number; isRequired: boolean
   state: 'upcoming' | 'live' | 'ended'; canJoin: boolean; attended: boolean; recordingUrl: string | null
+  meetingUrl?: string | null; meetingId?: string | null; passcode?: string | null
 }
 export interface MyClass {
   class: ClassSummary; sessions: LearnerSession[]; attendedRequired: number; requiredSessions: number; requiredToComplete: number
   transferOptions: ClassSummary[]; canTransfer: boolean
+  enrollment?: { enrolledAt: string; orderId: string | null; orderCode: string | null; paidAmount: number | null; paidAt: string | null; source: string } | null
+  notices?: { title: string; message: string; createdAt: string }[] | null
+  reminders?: { reminderHoursBefore: number; soonReminderMinutes: number; joinOpensMinutesBefore: number; minAttendancePercent: number } | null
 }
 export interface JoinInfo { platform: MeetingPlatform; meetingUrl: string | null; meetingId: string | null; passcode: string | null; location: string | null }
 
@@ -62,6 +67,16 @@ export const learnerClassService = {
   mine: (courseId: string) => apiClient.get<MyClass>(`/api/learning/courses/${courseId}/class`).then((r) => r.data),
   join: (sessionId: string) => apiClient.post<JoinInfo>(`/api/learning/sessions/${sessionId}/join`).then((r) => r.data),
   transfer: (courseId: string, classId: string) => apiClient.post(`/api/learning/courses/${courseId}/class/transfer`, { classId }),
+  calendar: (courseId: string) => downloadFile(`/api/learning/courses/${courseId}/class/calendar.ics`, 'lich-hoc-eduviet.ics'),
+}
+
+/** Liên kết "Thêm vào Google Calendar" cho một buổi học. */
+export function googleCalendarUrl(title: string, startsAt: string, minutes: number, details: string, location: string) {
+  const f = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
+  const start = new Date(startsAt)
+  const end = new Date(start.getTime() + minutes * 60000)
+  const q = new URLSearchParams({ action: 'TEMPLATE', text: title, dates: `${f(start)}/${f(end)}`, details, location })
+  return `https://calendar.google.com/calendar/render?${q.toString()}`
 }
 
 export const instructorClassService = {
@@ -76,6 +91,8 @@ export const instructorClassService = {
   updateSession: (sessionId: string, input: SessionInput) => apiClient.put(`/api/instructor/sessions/${sessionId}`, input),
   deleteSession: (sessionId: string) => apiClient.delete(`/api/instructor/sessions/${sessionId}`),
   attendance: (sessionId: string, enrollmentId: string, present: boolean) => apiClient.put(`/api/instructor/sessions/${sessionId}/attendance`, { enrollmentId, present }),
+  announce: (classId: string, title: string, message: string, sendEmail: boolean) =>
+    apiClient.post<{ recipients: number }>(`/api/instructor/classes/${classId}/announcements`, { title, message, sendEmail }).then((r) => r.data),
 }
 
 export interface AdminClassStats {

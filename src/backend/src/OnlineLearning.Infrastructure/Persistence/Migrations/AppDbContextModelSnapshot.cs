@@ -723,6 +723,9 @@ namespace OnlineLearning.Infrastructure.Persistence.Migrations
                     b.Property<DateTime?>("ReminderSentAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime?>("SoonReminderSentAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<DateTime>("StartsAt")
                         .HasColumnType("datetime2");
 

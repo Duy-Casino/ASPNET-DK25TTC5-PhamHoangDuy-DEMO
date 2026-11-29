@@ -14,6 +14,8 @@ public sealed class ClassOptions
     public int JoinClosesMinutesAfter { get; set; } = 15;
     /// <summary>Nhắc lịch học trước buổi học bao nhiêu giờ.</summary>
     public int ReminderHoursBefore { get; set; } = 24;
+    /// <summary>Nhắc "sắp đến giờ học" trước buổi học bao nhiêu phút.</summary>
+    public int SoonReminderMinutes { get; set; } = 60;
     /// <summary>Lớp còn bấy nhiêu ngày đến hạn đăng ký mà chưa đủ tối thiểu thì Admin được cảnh báo.</summary>
     public int AtRiskDays { get; set; } = 3;
 }
@@ -40,11 +42,22 @@ public sealed record ClassSummaryDto(Guid Id, Guid CourseId, string Name, string
     ClassStatus Status, int SessionCount, bool IsRegistrationOpen, bool RunIfBelowMinimum);
 
 /// <summary>Buổi học theo góc nhìn học viên: link phòng học chỉ có khi đang trong khung giờ vào lớp.</summary>
+/// <summary>Buổi học theo góc nhìn học viên đã đăng ký: có link phòng học, mã phòng, mật khẩu (trừ lớp đã hủy); điểm danh khi bấm "Vào lớp" trong giờ học.</summary>
 public sealed record LearnerSessionDto(Guid Id, string Title, string? Description, DateTime StartsAt, int DurationMinutes, bool IsRequired,
-    string State, bool CanJoin, bool Attended, string? RecordingUrl);
+    string State, bool CanJoin, bool Attended, string? RecordingUrl, string? MeetingUrl = null, string? MeetingId = null, string? Passcode = null);
+
+public sealed record ClassNoticeDto(string Title, string Message, DateTime CreatedAt);
+
+/// <summary>Thông tin đăng ký của học viên: ngày ghi danh, đơn hàng, số tiền đã thanh toán.</summary>
+public sealed record ClassEnrollmentInfoDto(DateTime EnrolledAt, Guid? OrderId, string? OrderCode, decimal? PaidAmount, DateTime? PaidAt, string Source);
+
+public sealed record ClassReminderSettingsDto(int ReminderHoursBefore, int SoonReminderMinutes, int JoinOpensMinutesBefore, int MinAttendancePercent);
+
+public sealed record AnnounceClassRequest(string Title, string Message, bool SendEmail);
 
 public sealed record MyClassDto(ClassSummaryDto Class, IReadOnlyList<LearnerSessionDto> Sessions, int AttendedRequired, int RequiredSessions,
-    int RequiredToComplete, IReadOnlyList<ClassSummaryDto> TransferOptions, bool CanTransfer);
+    int RequiredToComplete, IReadOnlyList<ClassSummaryDto> TransferOptions, bool CanTransfer,
+    ClassEnrollmentInfoDto? Enrollment = null, IReadOnlyList<ClassNoticeDto>? Notices = null, ClassReminderSettingsDto? Reminders = null);
 
 public sealed record JoinSessionDto(MeetingPlatform Platform, string? MeetingUrl, string? MeetingId, string? Passcode, string? Location);
 
@@ -129,4 +142,13 @@ public sealed class CancelClassRequestValidator : AbstractValidator<CancelClassR
 {
     public CancelClassRequestValidator() =>
         RuleFor(x => x.Reason).Must(r => r is not null && r.Trim().Length >= 5).WithMessage("Ghi lý do hủy lớp (ít nhất 5 ký tự).").MaximumLength(500);
+}
+
+public sealed class AnnounceClassRequestValidator : AbstractValidator<AnnounceClassRequest>
+{
+    public AnnounceClassRequestValidator()
+    {
+        RuleFor(x => x.Title).Must(t => t is not null && t.Trim().Length >= 3).WithMessage("Nhập tiêu đề thông báo.").MaximumLength(150);
+        RuleFor(x => x.Message).Must(t => t is not null && t.Trim().Length >= 5).WithMessage("Nhập nội dung thông báo (ít nhất 5 ký tự).").MaximumLength(1000);
+    }
 }
