@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Logo DataPro (minh họa)">
+  <rect width="120" height="120" rx="28" fill="#0f766e"/>
+  <rect x="26" y="66" width="14" height="28" rx="4" fill="#99f6e4"/>
+  <rect x="46" y="50" width="14" height="44" rx="4" fill="#5eead4"/>
+  <rect x="66" y="36" width="14" height="58" rx="4" fill="#2dd4bf"/>
+  <path d="M24 46 L52 30 L70 38 L96 22" stroke="#fef3c7" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <circle cx="96" cy="22" r="6" fill="#fef3c7"/>
+</svg>

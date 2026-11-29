@@ -22,6 +22,7 @@ public static class SettingCatalog
     public static readonly IReadOnlyList<SettingDefinition> All =
     [
         new("Revenue:InstructorSharePercent", "Doanh thu và rút tiền", "Tỷ lệ giảng viên được hưởng (%)", "Áp dụng cho đơn bán sau thời điểm đổi; đơn cũ giữ tỷ lệ lúc bán", SettingType.Decimal, 0, 100),
+        new("Revenue:OrganizationSharePercent", "Doanh thu và rút tiền", "Tỷ lệ mặc định đơn vị liên kết được hưởng (%)", "Dùng khi đơn vị chưa có tỷ lệ riêng; áp dụng cho đơn bán sau thời điểm đổi", SettingType.Decimal, 0, 100),
         new("Revenue:HoldDays", "Doanh thu và rút tiền", "Số ngày giữ tiền trước khi được rút", "Nên bằng hạn yêu cầu hoàn tiền", SettingType.Integer, 0, 90),
         new("Revenue:MinPayoutAmount", "Doanh thu và rút tiền", "Số tiền rút tối thiểu (đ)", null, SettingType.Decimal, 0, 100_000_000),
         new("Revenue:RefundRequestDays", "Chính sách hoàn tiền", "Số ngày được yêu cầu hoàn tiền", "Hiển thị trên trang Chính sách hoàn tiền", SettingType.Integer, 0, 90),

@@ -152,6 +152,7 @@ export interface InstructorCourseListItem {
   id: string; title: string; slug: string; thumbnailUrl: string | null; status: CourseStatus; rejectionReason: string | null
   price: number; discountPrice: number | null; totalLessons: number; enrollmentCount: number; averageRating: number; reviewCount: number
   createdAt: string; updatedAt: string | null; submittedAt: string | null; publishedAt: string | null
+  organizationName?: string | null
 }
 export interface LessonEdit {
   id: string; sectionId: string; title: string; type: LessonType; content: string | null; videoUrl: string | null; videoPublicId: string | null
@@ -163,7 +164,7 @@ export interface CourseEdit {
   id: string; title: string; slug: string; categoryId: string; shortDescription: string | null; description: string | null
   requirements: string[]; outcomes: string[]; thumbnailUrl: string | null; previewVideoUrl: string | null; language: string
   level: CourseLevel; price: number; discountPrice: number | null; status: CourseStatus; rejectionReason: string | null
-  isEditable: boolean; instructorId: string; sections: SectionEdit[]
+  isEditable: boolean; instructorId: string; sections: SectionEdit[]; organizationId?: string | null
   /** Hạn kết thúc giá khuyến mãi (flash sale) */
   discountEndsAt: string | null
 }

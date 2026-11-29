@@ -80,6 +80,19 @@ const AdminSettingsPage = lazy(() => adminTools().then((m) => ({ default: m.Admi
 const AdminAnnouncementsPage = lazy(() => adminTools().then((m) => ({ default: m.AdminAnnouncementsPage })))
 const AdminReportsPage = lazy(() => adminTools().then((m) => ({ default: m.AdminReportsPage })))
 const AdminSystemPage = lazy(() => adminTools().then((m) => ({ default: m.AdminSystemPage })))
+const orgPages = () => import('./pages/organization/OrganizationPages')
+const OrganizationsPage = lazy(() => orgPages().then((m) => ({ default: m.OrganizationsPage })))
+const OrganizationDetailPage = lazy(() => orgPages().then((m) => ({ default: m.OrganizationDetailPage })))
+const PartnerApplyPage = lazy(() => orgPages().then((m) => ({ default: m.PartnerApplyPage })))
+const OrganizationInvitationsPage = lazy(() => orgPages().then((m) => ({ default: m.OrganizationInvitationsPage })))
+const orgManagePages = () => import('./pages/organization/OrgManagePages')
+const OrgIndexRedirect = lazy(() => orgManagePages().then((m) => ({ default: m.OrgIndexRedirect })))
+const OrgOverviewPage = lazy(() => orgManagePages().then((m) => ({ default: m.OrgOverviewPage })))
+const OrgCoursesPage = lazy(() => orgManagePages().then((m) => ({ default: m.OrgCoursesPage })))
+const OrgMembersPage = lazy(() => orgManagePages().then((m) => ({ default: m.OrgMembersPage })))
+const OrgEarningsPage = lazy(() => orgManagePages().then((m) => ({ default: m.OrgEarningsPage })))
+const OrgProfilePage = lazy(() => orgManagePages().then((m) => ({ default: m.OrgProfilePage })))
+const AdminOrganizationsPage = lazy(() => import('./pages/admin/AdminOrganizationsPage'))
 const BecomeInstructorPage = lazy(() => import('./pages/account/BecomeInstructorPage').then((m) => ({ default: m.BecomeInstructorPage })))
 const InstructorQuestionsPage = lazy(() => import('./pages/instructor/InstructorQuestionsPage').then((m) => ({ default: m.InstructorQuestionsPage })))
 const InstructorEarningsPage = lazy(() => import('./pages/instructor/InstructorEarningsPage').then((m) => ({ default: m.InstructorEarningsPage })))
@@ -112,6 +125,10 @@ export default function App() {
           <Route path="tai-khoan" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
           <Route path="tai-khoan/don-hang" element={<ProtectedRoute><OrdersPage /></ProtectedRoute>} />
           <Route path="dang-ky-giang-day" element={<ProtectedRoute><BecomeInstructorPage /></ProtectedRoute>} />
+          <Route path="don-vi" element={<OrganizationsPage />} />
+          <Route path="don-vi/:slug" element={<OrganizationDetailPage />} />
+          <Route path="dang-ky-don-vi" element={<PartnerApplyPage />} />
+          <Route path="loi-moi-don-vi" element={<ProtectedRoute><OrganizationInvitationsPage /></ProtectedRoute>} />
           <Route path="xac-nhan-email" element={<ConfirmEmailPage />} />
           <Route path="xac-minh" element={<VerifyCertificatePage />} />
           <Route path="xac-minh/:code" element={<VerifyCertificatePage />} />
@@ -158,6 +175,15 @@ export default function App() {
           <Route path="tin-nhan/:id" element={<MessagesPage area="instructor" />} />
         </Route>
 
+        <Route path="quan-ly-don-vi" element={<ProtectedRoute><DashboardLayout area="organization" /></ProtectedRoute>}>
+          <Route index element={<OrgIndexRedirect />} />
+          <Route path=":orgId" element={<OrgOverviewPage />} />
+          <Route path=":orgId/khoa-hoc" element={<OrgCoursesPage />} />
+          <Route path=":orgId/thanh-vien" element={<OrgMembersPage />} />
+          <Route path=":orgId/doanh-thu" element={<OrgEarningsPage />} />
+          <Route path=":orgId/ho-so" element={<OrgProfilePage />} />
+        </Route>
+
         <Route path="quan-tri" element={<ProtectedRoute roles={['Admin']}><DashboardLayout area="admin" /></ProtectedRoute>}>
           <Route index element={<AdminOverviewPage />} />
           <Route path="khoa-hoc" element={<AdminCoursesPage />} />
@@ -181,6 +207,7 @@ export default function App() {
           <Route path="nhat-ky" element={<AdminAuditLogPage />} />
           <Route path="cai-dat" element={<AdminSettingsPage />} />
           <Route path="he-thong" element={<AdminSystemPage />} />
+          <Route path="don-vi" element={<AdminOrganizationsPage />} />
         </Route>
       </Routes>
     </Suspense>

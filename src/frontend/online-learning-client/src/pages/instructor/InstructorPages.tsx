@@ -89,7 +89,7 @@ export function InstructorCoursesPage() {
                     ? <img src={c.thumbnailUrl} alt="" width={320} height={180} className="aspect-video w-full rounded-lg object-cover" />
                     : <div className="flex aspect-video w-full items-center justify-center rounded-lg bg-surface-3 text-sm text-ink-muted">Chưa có ảnh</div>}
                   <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2"><StatusBadge status={c.status} /></div>
+                    <div className="flex flex-wrap items-center gap-2"><StatusBadge status={c.status} />{c.organizationName && <span className="rounded-(--radius-control) bg-brand-50 px-2 py-0.5 text-sm font-semibold text-brand-700">{c.organizationName}</span>}</div>
                     <p className="mt-2 text-lg font-bold">{c.title}</p>
                     <p className="mt-1 text-sm text-ink-soft">
                       {c.totalLessons} bài · {c.enrollmentCount} học viên · {formatPrice(c.discountPrice ?? c.price)} · cập nhật {formatDate(c.updatedAt ?? c.createdAt)}

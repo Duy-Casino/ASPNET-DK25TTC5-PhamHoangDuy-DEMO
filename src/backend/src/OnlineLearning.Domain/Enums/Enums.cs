@@ -52,3 +52,12 @@ public enum InstructorApplicationStatus { Pending, Approved, Rejected }
 
 /// <summary>Nhóm nhận thông báo hàng loạt.</summary>
 public enum AnnouncementAudience { Everyone, Students, Instructors, CourseStudents }
+
+/// <summary>Loại đơn vị liên kết bán khóa học.</summary>
+public enum OrganizationType { TrainingCenter, School, University, Enterprise, Other }
+
+/// <summary>Pending: chờ Admin duyệt; Active: đang hoạt động; Rejected: bị từ chối; Suspended: tạm ngừng.</summary>
+public enum OrganizationStatus { Pending, Active, Rejected, Suspended }
+
+/// <summary>Owner: chủ đơn vị; Manager: quản lý (thành viên, khóa học, doanh thu); Instructor: giảng viên của đơn vị.</summary>
+public enum OrganizationRole { Owner, Manager, Instructor }

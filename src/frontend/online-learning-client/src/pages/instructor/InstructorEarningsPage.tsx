@@ -12,15 +12,25 @@ import { formatDate, formatDateTime, formatNumber, formatPrice } from '../../uti
 
 const money = (v: number) => formatPrice(v, '0đ')
 
+export type EarningsApi = typeof earningsService
+
 /** Thu nhập của giảng viên: số dư, sổ thu nhập theo đơn, yêu cầu rút tiền. */
 export function InstructorEarningsPage() {
   useDocumentTitle('Doanh thu và rút tiền')
-  const summary = useAsync(() => earningsService.summary(), [])
+  return <EarningsView svc={earningsService} />
+}
+
+/**
+ * Dùng chung cho giảng viên (khóa tự bán) và đơn vị liên kết: số dư, sổ thu nhập, yêu cầu rút tiền.
+ * `canWithdraw = false` khi người xem chỉ được xem (ví dụ Quản lý đơn vị).
+ */
+export function EarningsView({ svc, who = 'Bạn', canWithdraw = true, note }: { svc: EarningsApi; who?: string; canWithdraw?: boolean; note?: string }) {
+  const summary = useAsync(() => svc.summary(), [svc])
   const [type, setType] = useState<EarningType | ''>('')
   const [page, setPage] = useState(1)
-  const earnings = useAsync(() => earningsService.list(page, type || undefined), [page, type])
+  const earnings = useAsync(() => svc.list(page, type || undefined), [svc, page, type])
   const [payoutPage, setPayoutPage] = useState(1)
-  const payouts = useAsync(() => earningsService.payouts(payoutPage), [payoutPage])
+  const payouts = useAsync(() => svc.payouts(payoutPage), [svc, payoutPage])
   const [requesting, setRequesting] = useState(false)
 
   const reloadAll = () => { summary.reload(); payouts.reload() }
@@ -28,7 +38,7 @@ export function InstructorEarningsPage() {
   const cancel = async (id: string) => {
     if (!window.confirm('Hủy yêu cầu rút tiền này?')) return
     try {
-      await earningsService.cancelPayout(id)
+      await svc.cancelPayout(id)
       toast.success('Đã hủy yêu cầu rút tiền')
       reloadAll()
     } catch (err) {
@@ -44,8 +54,8 @@ export function InstructorEarningsPage() {
     <div className="flex flex-col gap-8">
       <PageHeader
         title="Doanh thu và rút tiền"
-        description={s ? `Bạn nhận ${formatNumber(s.sharePercent)}% số tiền học viên thực trả. Tiền được rút sau ${s.holdDays} ngày kể từ khi bán (hết hạn hoàn tiền).` : undefined}
-        actions={s && (
+        description={s ? `${who} nhận ${formatNumber(s.sharePercent)}% số tiền học viên thực trả. Tiền được rút sau ${s.holdDays} ngày kể từ khi bán (hết hạn hoàn tiền).${note ? ' ' + note : ''}` : undefined}
+        actions={s && canWithdraw && (
           <button type="button" className="btn-primary" disabled={!canRequest} onClick={() => setRequesting(true)}
             title={s.hasOpenPayout ? 'Bạn đang có yêu cầu chờ xử lý' : s.withdrawableAmount < s.minPayoutAmount ? `Cần tối thiểu ${money(s.minPayoutAmount)}` : undefined}>
             <Wallet className="size-4" aria-hidden="true" />Rút tiền
@@ -82,7 +92,7 @@ export function InstructorEarningsPage() {
                     {p.adminNote && <p>{p.adminNote}</p>}
                     {!p.transferReference && !p.adminNote && (p.note ?? '—')}
                   </td>
-                  <td>{p.status === 'Requested' && <button type="button" className="btn-ghost min-h-9 px-3 text-danger" onClick={() => cancel(p.id)}>Hủy</button>}</td>
+                  <td>{p.status === 'Requested' && canWithdraw && <button type="button" className="btn-ghost min-h-9 px-3 text-danger" onClick={() => cancel(p.id)}>Hủy</button>}</td>
                 </tr>
               ))}
             </DataTable>
@@ -119,12 +129,12 @@ export function InstructorEarningsPage() {
         <div className="mt-4"><Pagination page={page} totalPages={earnings.data?.totalPages ?? 1} onChange={setPage} /></div>
       </Panel>
 
-      {requesting && s && <PayoutModal summary={s} onClose={() => setRequesting(false)} onDone={() => { setRequesting(false); reloadAll() }} />}
+      {requesting && s && <PayoutModal svc={svc} summary={s} onClose={() => setRequesting(false)} onDone={() => { setRequesting(false); reloadAll() }} />}
     </div>
   )
 }
 
-function PayoutModal({ summary, onClose, onDone }: { summary: EarningsSummary; onClose: () => void; onDone: () => void }) {
+function PayoutModal({ svc, summary, onClose, onDone }: { svc: EarningsApi; summary: EarningsSummary; onClose: () => void; onDone: () => void }) {
   const [f, setF] = useState({
     amount: String(Math.floor(summary.withdrawableAmount)),
     bankName: summary.lastBank?.bankName ?? '',
@@ -143,7 +153,7 @@ function PayoutModal({ summary, onClose, onDone }: { summary: EarningsSummary; o
     setSaving(true)
     setErrors({})
     try {
-      await earningsService.requestPayout({ ...f, amount, note: f.note.trim() || null })
+      await svc.requestPayout({ ...f, amount, note: f.note.trim() || null })
       toast.success('Đã gửi yêu cầu rút tiền. EduViet sẽ chuyển khoản và báo lại cho bạn.')
       onDone()
     } catch (err) {

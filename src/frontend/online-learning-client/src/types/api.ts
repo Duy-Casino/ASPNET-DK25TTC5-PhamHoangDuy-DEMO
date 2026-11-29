@@ -53,7 +53,11 @@ export interface CourseSummary {
   publishedAt: string | null
   instructor: InstructorBrief
   category: CategoryBrief
+  /** Đơn vị phát hành (trung tâm, trường, doanh nghiệp); null = giảng viên tự bán */
+  organization?: OrganizationBrief | null
 }
+
+export interface OrganizationBrief { id: string; name: string; slug: string; logoUrl: string | null }
 
 export interface Category {
   id: string
@@ -249,6 +253,7 @@ export interface CourseDetail {
   isEnrolled: boolean
   isInCart: boolean
   isOwner: boolean
+  organization?: OrganizationBrief | null
 }
 
 export interface Review {

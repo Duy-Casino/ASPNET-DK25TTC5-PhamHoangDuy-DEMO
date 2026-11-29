@@ -56,7 +56,7 @@ public sealed class InstructorCourseService(
             .OrderByDescending(c => c.UpdatedAt ?? c.CreatedAt)
             .Select(c => new InstructorCourseListItemDto(c.Id, c.Title, c.Slug, c.ThumbnailUrl, c.Status, c.RejectionReason,
                 c.Price, c.DiscountPrice, c.TotalLessons, c.EnrollmentCount, c.AverageRating, c.ReviewCount,
-                c.CreatedAt, c.UpdatedAt, c.SubmittedAt, c.PublishedAt))
+                c.CreatedAt, c.UpdatedAt, c.SubmittedAt, c.PublishedAt, c.Organization != null ? c.Organization.Name : null))
             .ToPagedResultAsync(query.Page, query.PageSize, ct);
 
     public async Task<Result<CourseEditDto>> GetForEditAsync(Guid courseId, CancellationToken ct = default)
@@ -455,7 +455,7 @@ public sealed class InstructorCourseService(
         ContentSanitizer.FromJsonList(c.Requirements), ContentSanitizer.FromJsonList(c.Outcomes),
         c.ThumbnailUrl, c.PreviewVideoUrl, c.Language, c.Level, c.Price, c.DiscountPrice, c.Status, c.RejectionReason,
         c.IsEditable, c.InstructorId,
-        c.Sections.OrderBy(s => s.SortOrder).Select(ToSectionDto).ToList(), c.DiscountEndsAt);
+        c.Sections.OrderBy(s => s.SortOrder).Select(ToSectionDto).ToList(), c.DiscountEndsAt, c.OrganizationId);
 
     private static SectionEditDto ToSectionDto(CourseSection s) =>
         new(s.Id, s.Title, s.Description, s.SortOrder, s.Lessons.OrderBy(l => l.SortOrder).Select(ToLessonDto).ToList());

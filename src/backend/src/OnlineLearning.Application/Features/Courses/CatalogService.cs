@@ -82,7 +82,9 @@ public sealed class CatalogService(IAppDbContext db, IFileStorage storage) : ICa
         c.AverageRating, c.ReviewCount, c.EnrollmentCount, c.TotalLessons, c.TotalDurationSeconds,
         c.IsFeatured, c.PublishedAt,
         new InstructorBriefDto(c.Instructor.Id, c.Instructor.FullName, c.Instructor.AvatarUrl, c.Instructor.Headline),
-        new CategoryBriefDto(c.Category.Id, c.Category.Name, c.Category.Slug));
+        new CategoryBriefDto(c.Category.Id, c.Category.Name, c.Category.Slug),
+        c.Organization != null && c.Organization.Status == OrganizationStatus.Active
+            ? new OrganizationBriefDto(c.Organization.Id, c.Organization.Name, c.Organization.Slug, c.Organization.LogoUrl) : null);
 
     private IQueryable<Course> Published => db.Courses.AsNoTracking()
         .Where(c => c.Status == CourseStatus.Published && !c.IsDeleted);
@@ -166,6 +168,7 @@ public sealed class CatalogService(IAppDbContext db, IFileStorage storage) : ICa
         var course = await db.Courses.AsNoTracking()
             .Include(c => c.Category)
             .Include(c => c.Instructor)
+            .Include(c => c.Organization)
             .Include(c => c.Sections.OrderBy(s => s.SortOrder))
                 .ThenInclude(s => s.Lessons.OrderBy(l => l.SortOrder))
             .AsSplitQuery()
@@ -205,7 +208,8 @@ public sealed class CatalogService(IAppDbContext db, IFileStorage storage) : ICa
             course.AverageRating, course.ReviewCount, course.EnrollmentCount, course.TotalLessons, course.TotalDurationSeconds,
             quizCount, course.PublishedAt, course.UpdatedAt,
             new CategoryBriefDto(course.Category.Id, course.Category.Name, course.Category.Slug),
-            instructor, sections, ratingDistribution, isEnrolled, isInCart, isOwner);
+            instructor, sections, ratingDistribution, isEnrolled, isInCart, isOwner,
+            course.Organization is { Status: OrganizationStatus.Active } org ? new OrganizationBriefDto(org.Id, org.Name, org.Slug, org.LogoUrl) : null);
     }
 
     public async Task<Result<PagedResult<ReviewDto>>> GetReviewsAsync(Guid courseId, PagedQuery query, CancellationToken ct = default)

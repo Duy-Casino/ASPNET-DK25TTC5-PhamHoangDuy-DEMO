@@ -68,7 +68,11 @@ export function AdminPayoutsPage() {
             <DataTable minWidth={980} head={<><th>Giảng viên</th><th className="text-right">Số tiền</th><th>Chuyển vào</th><th>Trạng thái</th><th>Ngày gửi</th><th /></>}>
               {list.data?.items.map((p) => (
                 <tr key={p.id}>
-                  <td><p className="font-medium">{p.instructorName}</p><p className="text-ink-muted">{p.instructorEmail}</p></td>
+                  <td>
+                    {p.organizationName
+                      ? <><p className="font-medium">{p.organizationName} <span className="rounded bg-brand-50 px-1.5 text-xs font-semibold text-brand-700">Đơn vị</span></p><p className="text-ink-muted">Người gửi: {p.instructorName}</p></>
+                      : <><p className="font-medium">{p.instructorName}</p><p className="text-ink-muted">{p.instructorEmail}</p></>}
+                  </td>
                   <td className="text-right tabular-nums">
                     <p className="font-semibold">{money(p.amount)}</p>
                     {p.status === 'Requested' && (
@@ -101,7 +105,7 @@ export function AdminPayoutsPage() {
           <DataTable minWidth={900} head={<><th>Giảng viên</th><th className="text-right">Lượt bán</th><th className="text-right">Thực thu</th><th className="text-right">Thu nhập</th><th className="text-right">Chờ đối soát</th><th className="text-right">Đã chi</th><th className="text-right">Có thể rút</th></>}>
             {o.instructors.map((i) => (
               <tr key={i.instructorId}>
-                <td><p className="font-medium">{i.instructorName}</p><p className="text-ink-muted">{i.instructorEmail}</p></td>
+                <td><p className="font-medium">{i.instructorName}{i.isOrganization && <span className="ml-1.5 rounded bg-brand-50 px-1.5 text-xs font-semibold text-brand-700">Đơn vị</span>}</p><p className="text-ink-muted">{i.instructorEmail}</p></td>
                 <td className="text-right tabular-nums">{formatNumber(i.salesCount)}</td>
                 <td className="text-right tabular-nums">{money(i.grossSales)}</td>
                 <td className="text-right font-semibold tabular-nums">{money(i.totalEarned)}</td>
@@ -147,7 +151,7 @@ function PayoutActionModal({ payout, kind, onClose, onDone }: { payout: AdminPay
     <Modal title={paid ? 'Xác nhận đã chuyển khoản' : 'Từ chối yêu cầu rút tiền'} onClose={onClose}>
       <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-(--radius-control) bg-surface-2 p-4 text-sm">
-          <dt className="text-ink-soft">Giảng viên</dt><dd className="font-medium">{payout.instructorName}</dd>
+          <dt className="text-ink-soft">{payout.organizationName ? 'Đơn vị' : 'Giảng viên'}</dt><dd className="font-medium">{payout.organizationName ?? payout.instructorName}</dd>
           <dt className="text-ink-soft">Số tiền</dt><dd className="font-semibold tabular-nums">{money(payout.amount)}</dd>
           <dt className="text-ink-soft">Ngân hàng</dt><dd>{payout.bankName}</dd>
           <dt className="text-ink-soft">Số tài khoản</dt><dd className="tabular-nums">{payout.bankAccountNumber}</dd>

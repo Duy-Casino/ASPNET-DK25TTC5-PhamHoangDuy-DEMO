@@ -23,7 +23,10 @@ public class InstructorEarningConfiguration : IEntityTypeConfiguration<Instructo
         b.HasIndex(x => new { x.OrderItemId, x.Type }).IsUnique();
         b.HasIndex(x => new { x.InstructorId, x.AvailableAt });
         b.HasIndex(x => x.OrderId);
+        b.HasIndex(x => new { x.OrganizationId, x.AvailableAt });
 
+        b.HasOne(x => x.Organization).WithMany()
+            .HasForeignKey(x => x.OrganizationId).OnDelete(DeleteBehavior.NoAction);
         b.HasOne(x => x.Instructor).WithMany()
             .HasForeignKey(x => x.InstructorId).OnDelete(DeleteBehavior.NoAction);
         b.HasOne(x => x.Order).WithMany()
@@ -47,9 +50,13 @@ public class InstructorPayoutConfiguration : IEntityTypeConfiguration<Instructor
         b.Property(x => x.TransferReference).HasMaxLength(100);
         b.Property(x => x.AdminNote).HasMaxLength(500);
 
-        // Mỗi giảng viên chỉ có một yêu cầu đang chờ xử lý (chống gửi trùng đồng thời)
-        b.HasIndex(x => x.InstructorId).IsUnique().HasFilter("[Status] = 'Requested'")
+        // Mỗi giảng viên (rút cho cá nhân) và mỗi đơn vị chỉ có một yêu cầu đang chờ xử lý (chống gửi trùng đồng thời)
+        b.HasIndex(x => x.InstructorId).IsUnique().HasFilter("[Status] = 'Requested' AND [OrganizationId] IS NULL")
             .HasDatabaseName("IX_InstructorPayouts_InstructorId_Open");
+        b.HasIndex(x => x.OrganizationId).IsUnique().HasFilter("[Status] = 'Requested' AND [OrganizationId] IS NOT NULL")
+            .HasDatabaseName("IX_InstructorPayouts_OrganizationId_Open");
+        b.HasOne(x => x.Organization).WithMany()
+            .HasForeignKey(x => x.OrganizationId).OnDelete(DeleteBehavior.NoAction);
         b.HasIndex(x => new { x.Status, x.CreatedAt });
         b.HasIndex(x => new { x.InstructorId, x.CreatedAt });
 

@@ -1,16 +1,28 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
-  Award, BarChart3, Gift, CreditCard, BookOpen, ClipboardList, FolderTree, IdCard, LayoutDashboard, LogOut, Menu, MessageSquare, MessagesSquare, Receipt, ShieldCheck, Tag, User, Users, X, type LucideIcon, Wallet, Banknote, RotateCcw, Heart, Layers, MessageCircleQuestion, GraduationCap, LifeBuoy, Star, UserCheck, Megaphone, LineChart, History, Settings, Activity,
+  Award, BarChart3, Gift, CreditCard, BookOpen, ClipboardList, FolderTree, IdCard, LayoutDashboard, LogOut, Menu, MessageSquare, MessagesSquare, Receipt, ShieldCheck, Tag, User, Users, X, type LucideIcon, Building2, Wallet, Banknote, RotateCcw, Heart, Layers, MessageCircleQuestion, GraduationCap, LifeBuoy, Star, UserCheck, Megaphone, LineChart, History, Settings, Activity,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Avatar, Logo } from '../components/ui'
 import { useAuth } from '../hooks/useAuth'
 import { messagingService } from '../services/api'
+import { organizationService } from '../services/organizationApi'
 
 interface NavItem { to: string; label: string; icon: LucideIcon; end?: boolean; badge?: 'messages'; group?: string }
 
-const areas: Record<'student' | 'instructor' | 'admin', { title: string; items: NavItem[] }> = {
+type Area = 'student' | 'instructor' | 'admin' | 'organization'
+
+/** Mục của khu vực quản lý đơn vị phụ thuộc mã đơn vị trên URL. */
+const orgItems = (orgId: string): NavItem[] => orgId ? [
+  { to: `/quan-ly-don-vi/${orgId}`, label: 'Tổng quan', icon: BarChart3, end: true },
+  { to: `/quan-ly-don-vi/${orgId}/khoa-hoc`, label: 'Khóa học', icon: BookOpen },
+  { to: `/quan-ly-don-vi/${orgId}/thanh-vien`, label: 'Thành viên', icon: Users },
+  { to: `/quan-ly-don-vi/${orgId}/doanh-thu`, label: 'Doanh thu', icon: Wallet },
+  { to: `/quan-ly-don-vi/${orgId}/ho-so`, label: 'Hồ sơ đơn vị', icon: IdCard },
+] : []
+
+const areas: Record<Area, { title: string; items: NavItem[] }> = {
   student: {
     title: 'Học viên',
     items: [
@@ -47,6 +59,7 @@ const areas: Record<'student' | 'instructor' | 'admin', { title: string; items: 
       { to: '/quan-tri/danh-gia', label: 'Đánh giá', icon: Star },
       { to: '/quan-tri/nguoi-dung', label: 'Người dùng', icon: Users },
       { to: '/quan-tri/dang-ky-giang-vien', label: 'Đăng ký giảng viên', icon: UserCheck },
+      { to: '/quan-tri/don-vi', label: 'Đơn vị liên kết', icon: Building2 },
       { to: '/quan-tri/hoc-tap', label: 'Tiến độ học tập', icon: GraduationCap, group: 'Học tập' },
       { to: '/quan-tri/ho-tro-hoc-tap', label: 'Hỗ trợ học tập', icon: LifeBuoy },
       { to: '/quan-tri/chung-chi', label: 'Chứng chỉ', icon: Award },
@@ -63,10 +76,11 @@ const areas: Record<'student' | 'instructor' | 'admin', { title: string; items: 
       { to: '/quan-tri/he-thong', label: 'Trạng thái hệ thống', icon: Activity },
     ],
   },
+  organization: { title: 'Đơn vị', items: [] },
 }
 
 /** Khung dashboard: thanh bên theo vai trò (học viên / giảng viên / admin), nền surface-2. */
-export default function DashboardLayout({ area }: { area: keyof typeof areas }) {
+export default function DashboardLayout({ area }: { area: Area }) {
   const { user, hasRole, logout } = useAuth()
   const [open, setOpen] = useState(false)
   const { pathname } = useLocation()
@@ -86,9 +100,19 @@ export default function DashboardLayout({ area }: { area: keyof typeof areas }) 
     return () => window.clearInterval(id)
   }, [pathname])
 
+  // Đơn vị mà người dùng là Chủ đơn vị/Quản lý → hiện tab "Đơn vị"
+  const [managesOrg, setManagesOrg] = useState(area === 'organization')
+  useEffect(() => {
+    if (!user) return
+    organizationService.mine().then((list) => setManagesOrg(list.some((m) => m.role !== 'Instructor'))).catch(() => {})
+  }, [user])
+  const orgId = /^\/quan-ly-don-vi\/([0-9a-f-]{36})/i.exec(pathname)?.[1] ?? ''
+  const items = area === 'organization' ? orgItems(orgId) : areas[area].items
+
   const switchers = [
     { key: 'student', to: '/hoc-vien', label: 'Học viên', show: true },
     { key: 'instructor', to: '/giang-day', label: 'Giảng dạy', show: hasRole('Instructor', 'Admin') },
+    { key: 'organization', to: '/quan-ly-don-vi', label: 'Đơn vị', show: managesOrg },
     { key: 'admin', to: '/quan-tri', label: 'Quản trị', show: hasRole('Admin') },
   ].filter((s) => s.show)
 
@@ -106,7 +130,7 @@ export default function DashboardLayout({ area }: { area: keyof typeof areas }) 
         </div>
       )}
       <nav aria-label={areas[area].title} className="-mx-2 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-2">
-        {areas[area].items.map(({ to, label, icon: Icon, end, badge, group }) => [
+        {items.map(({ to, label, icon: Icon, end, badge, group }) => [
           group && <p key={`g-${group}`} className="mt-3 px-3 pb-1 text-xs font-semibold tracking-wide text-ink-muted uppercase">{group}</p>,
           <NavLink key={to} to={to} end={end}
             className={({ isActive }) => `flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition-colors ${isActive ? 'bg-brand-50 font-semibold text-brand-700' : 'text-ink-soft hover:bg-surface-2 hover:text-ink'}`}>

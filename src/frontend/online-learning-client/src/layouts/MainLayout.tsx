@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type ReactNode, type RefObject } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import {
-  ArrowRight, Bell, BookOpen, ChevronDown, GraduationCap, Home, LogOut, Mail, MapPin, Menu, Phone, Search, ShieldCheck, ShoppingCart, X, Layers,
+  ArrowRight, Bell, BookOpen, Building2, ChevronDown, GraduationCap, Home, LogOut, Mail, MapPin, Menu, Phone, Search, ShieldCheck, ShoppingCart, X, Layers,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Avatar, DecorBlobs, Logo, Spinner } from '../components/ui'
@@ -183,6 +183,7 @@ function UserMenu() {
             <>
               <MenuLink to="/giang-day" onClick={() => setOpen(false)}>Khu vực giảng dạy</MenuLink>
               <MenuLink to="/giang-day/tin-nhan" onClick={() => setOpen(false)}>Tin nhắn từ học viên</MenuLink>
+              <MenuLink to="/quan-ly-don-vi" onClick={() => setOpen(false)}>Quản lý đơn vị</MenuLink>
             </>
           )}
           {user.roles.includes('Admin') && <MenuLink to="/quan-tri" onClick={() => setOpen(false)}>Quản trị hệ thống</MenuLink>}
@@ -313,7 +314,7 @@ function MenuLink({ to, children, onClick }: { to: string; children: string; onC
 
 /** Mục điều hướng: biểu tượng + chữ, mục đang mở có gạch chân mint. */
 const navItem = (active: boolean) =>
-  `relative inline-flex min-h-11 items-center gap-2 px-3 text-[15px] font-medium transition-colors after:absolute after:inset-x-3 after:bottom-1 after:h-[3px] after:rounded-full after:transition-colors ${
+  `relative inline-flex min-h-11 items-center gap-2 px-3 text-[15px] font-medium whitespace-nowrap transition-colors after:absolute after:inset-x-3 after:bottom-1 after:h-[3px] after:rounded-full after:transition-colors ${
     active ? 'text-brand-700 after:bg-mint-500' : 'text-ink-soft hover:text-ink after:bg-transparent'
   }`
 
@@ -341,7 +342,7 @@ function CoursesMenu() {
         onMouseEnter={() => { if (!open) hoverAt.current = Date.now(); setOpen(true) }}
         className={navItem(pathname.startsWith('/khoa-hoc'))}
       >
-        <GraduationCap className="size-[18px]" aria-hidden="true" /> Khóa học
+        <GraduationCap className="hidden size-[18px] 2xl:block" aria-hidden="true" /> Khóa học
         <ChevronDown className={`size-4 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>
       {open && (
@@ -404,18 +405,21 @@ function Header() {
         <Logo />
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Chính">
           <NavLink to="/" end className={({ isActive }) => navItem(isActive)}>
-            <Home className="size-[18px]" aria-hidden="true" /> Trang chủ
+            <Home className="hidden size-[18px] 2xl:block" aria-hidden="true" /> Trang chủ
           </NavLink>
           <CoursesMenu />
           <NavLink to="/combo" className={({ isActive }) => navItem(isActive)}>
-            <Layers className="size-[18px]" aria-hidden="true" /> Combo
+            <Layers className="hidden size-[18px] 2xl:block" aria-hidden="true" /> Combo
           </NavLink>
-          <NavLink to="/xac-minh" className={({ isActive }) => navItem(isActive)}>
-            <ShieldCheck className="size-[18px]" aria-hidden="true" /> Xác minh chứng chỉ
+          <NavLink to="/don-vi" className={({ isActive }) => navItem(isActive)}>
+            <Building2 className="hidden size-[18px] 2xl:block" aria-hidden="true" /> Đơn vị đào tạo
+          </NavLink>
+          <NavLink to="/xac-minh" className={({ isActive }) => `${navItem(isActive)} max-xl:hidden`}>
+            <ShieldCheck className="hidden size-[18px] 2xl:block" aria-hidden="true" /> Xác minh chứng chỉ
           </NavLink>
           {isAuthenticated && (
             <NavLink to="/hoc-vien" className={({ isActive }) => navItem(isActive)}>
-              <BookOpen className="size-[18px]" aria-hidden="true" /> Khóa học của tôi
+              <BookOpen className="hidden size-[18px] 2xl:block" aria-hidden="true" /> Khóa học của tôi
             </NavLink>
           )}
         </nav>
@@ -459,6 +463,7 @@ function Header() {
             <NavLink to="/" end className={mobileLink}><Home className="size-5" aria-hidden="true" />Trang chủ</NavLink>
             <NavLink to="/khoa-hoc" end className={mobileLink}><GraduationCap className="size-5" aria-hidden="true" />Tất cả khóa học</NavLink>
             <NavLink to="/combo" className={mobileLink}><Layers className="size-5" aria-hidden="true" />Combo khóa học</NavLink>
+            <NavLink to="/don-vi" className={mobileLink}><Building2 className="size-5" aria-hidden="true" />Đơn vị đào tạo</NavLink>
             <NavLink to="/xac-minh" className={mobileLink}><ShieldCheck className="size-5" aria-hidden="true" />Xác minh chứng chỉ</NavLink>
             {isAuthenticated && <NavLink to="/hoc-vien" className={mobileLink}><BookOpen className="size-5" aria-hidden="true" />Khóa học của tôi</NavLink>}
             {categories && categories.length > 0 && (
@@ -544,6 +549,7 @@ function Footer() {
           <li><Link className={lnk} to="/khoa-hoc?sort=popular">Bán chạy</Link></li>
           <li><Link className={lnk} to="/khoa-hoc?free=true">Khóa miễn phí</Link></li>
           <li><Link className={lnk} to="/combo">Combo khóa học</Link></li>
+          <li><Link className={lnk} to="/don-vi">Đơn vị đào tạo</Link></li>
           <li><Link className={lnk} to="/xac-minh">Xác minh chứng chỉ</Link></li>
         </FooterCol>
         <FooterCol title="Về EduViet">
@@ -552,6 +558,7 @@ function Footer() {
           <li><Link className={lnk} to="/hoc-vien">Khóa học của tôi</Link></li>
           <li><Link className={lnk} to="/tai-khoan/don-hang">Lịch sử mua hàng</Link></li>
           <li><Link className={lnk} to="/dang-ky-giang-day">Trở thành giảng viên</Link></li>
+          <li><Link className={lnk} to="/dang-ky-don-vi">Hợp tác cho trung tâm, trường học</Link></li>
         </FooterCol>
         <FooterCol title="Chính sách">
           <li><Link className={lnk} to="/chinh-sach/dieu-khoan">Điều khoản sử dụng</Link></li>

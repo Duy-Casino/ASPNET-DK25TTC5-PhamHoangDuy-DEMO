@@ -8,12 +8,13 @@ namespace OnlineLearning.Application.Features.Courses;
 
 public sealed record InstructorBriefDto(Guid Id, string FullName, string? AvatarUrl, string? Headline);
 public sealed record CategoryBriefDto(Guid Id, string Name, string Slug);
+public sealed record OrganizationBriefDto(Guid Id, string Name, string Slug, string? LogoUrl);
 
 public sealed record CourseSummaryDto(
     Guid Id, string Title, string Slug, string? ShortDescription, string? ThumbnailUrl, CourseLevel Level,
     decimal Price, decimal? DiscountPrice, decimal EffectivePrice, DateTime? DiscountEndsAt,
     decimal AverageRating, int ReviewCount, int EnrollmentCount, int TotalLessons, int TotalDurationSeconds,
-    bool IsFeatured, DateTime? PublishedAt, InstructorBriefDto Instructor, CategoryBriefDto Category);
+    bool IsFeatured, DateTime? PublishedAt, InstructorBriefDto Instructor, CategoryBriefDto Category, OrganizationBriefDto? Organization = null);
 
 public sealed class CourseSearchQuery : PagedQuery
 {
@@ -45,7 +46,7 @@ public sealed record CourseDetailDto(
     int QuizCount, DateTime? PublishedAt, DateTime? UpdatedAt,
     CategoryBriefDto Category, InstructorProfileDto Instructor,
     IReadOnlyList<CurriculumSectionDto> Sections, IReadOnlyDictionary<int, int> RatingDistribution,
-    bool IsEnrolled, bool IsInCart, bool IsOwner);
+    bool IsEnrolled, bool IsInCart, bool IsOwner, OrganizationBriefDto? Organization = null);
 
 public sealed record ReviewDto(
     Guid Id, Guid UserId, string UserFullName, string? UserAvatarUrl, byte Rating, string? Comment,
@@ -77,7 +78,7 @@ public sealed record SaveCourseRequest(
 public sealed record InstructorCourseListItemDto(
     Guid Id, string Title, string Slug, string? ThumbnailUrl, CourseStatus Status, string? RejectionReason,
     decimal Price, decimal? DiscountPrice, int TotalLessons, int EnrollmentCount, decimal AverageRating, int ReviewCount,
-    DateTime CreatedAt, DateTime? UpdatedAt, DateTime? SubmittedAt, DateTime? PublishedAt);
+    DateTime CreatedAt, DateTime? UpdatedAt, DateTime? SubmittedAt, DateTime? PublishedAt, string? OrganizationName = null);
 
 public sealed record LessonResourceDto(Guid Id, string FileName, string FileUrl, string? ContentType, long FileSize);
 
@@ -91,7 +92,7 @@ public sealed record CourseEditDto(
     Guid Id, string Title, string Slug, Guid CategoryId, string? ShortDescription, string? Description,
     IReadOnlyList<string> Requirements, IReadOnlyList<string> Outcomes, string? ThumbnailUrl, string? PreviewVideoUrl,
     string Language, CourseLevel Level, decimal Price, decimal? DiscountPrice, CourseStatus Status, string? RejectionReason,
-    bool IsEditable, Guid InstructorId, IReadOnlyList<SectionEditDto> Sections, DateTime? DiscountEndsAt = null);
+    bool IsEditable, Guid InstructorId, IReadOnlyList<SectionEditDto> Sections, DateTime? DiscountEndsAt = null, Guid? OrganizationId = null);
 
 /// <summary>Đặt/bỏ giá khuyến mãi có thời hạn (flash sale); dùng được cả khi khóa học đã xuất bản.</summary>
 public sealed record SetPromotionRequest(decimal? DiscountPrice, DateTime? DiscountEndsAt);

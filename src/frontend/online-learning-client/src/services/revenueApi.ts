@@ -24,11 +24,17 @@ export interface Payout extends PayoutBank {
   createdAt: string; processedAt: string | null
 }
 
-export interface AdminPayout extends Payout { instructorId: string; instructorName: string; instructorEmail: string; instructorWithdrawable: number }
+export interface AdminPayout extends Payout {
+  instructorId: string; instructorName: string; instructorEmail: string; instructorWithdrawable: number
+  /** Yêu cầu rút tiền của đơn vị liên kết (người gửi là Chủ đơn vị) */
+  organizationId?: string | null; organizationName?: string | null
+}
 
 export interface InstructorBalance {
   instructorId: string; instructorName: string; instructorEmail: string
   grossSales: number; totalEarned: number; pendingAmount: number; paidOutAmount: number; inProcessAmount: number; withdrawableAmount: number; salesCount: number
+  /** Dòng này là đơn vị liên kết, không phải giảng viên */
+  isOrganization?: boolean
 }
 
 export interface RevenueOverview {

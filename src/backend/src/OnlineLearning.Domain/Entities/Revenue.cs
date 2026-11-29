@@ -21,6 +21,10 @@ public class InstructorEarning : AuditableEntity
 
     public Guid CourseId { get; set; }
 
+    /// <summary>Có giá trị khi khóa học thuộc đơn vị lúc bán: khoản này là của đơn vị, không tính vào số dư cá nhân giảng viên.</summary>
+    public Guid? OrganizationId { get; set; }
+    public Organization? Organization { get; set; }
+
     // Ảnh chụp tại thời điểm ghi sổ
     public string OrderCode { get; set; } = string.Empty;
     public string CourseTitle { get; set; } = string.Empty;
@@ -41,8 +45,13 @@ public class InstructorEarning : AuditableEntity
 /// <summary>Yêu cầu rút tiền của giảng viên; Admin chuyển khoản ngoài hệ thống rồi xác nhận "Đã chi".</summary>
 public class InstructorPayout : AuditableEntity
 {
+    /// <summary>Người gửi yêu cầu (giảng viên, hoặc chủ/quản lý đơn vị khi rút tiền cho đơn vị).</summary>
     public Guid InstructorId { get; set; }
     public AppUser Instructor { get; set; } = null!;
+
+    /// <summary>Có giá trị khi đây là yêu cầu rút tiền của đơn vị.</summary>
+    public Guid? OrganizationId { get; set; }
+    public Organization? Organization { get; set; }
 
     public decimal Amount { get; set; }
     public PayoutStatus Status { get; set; } = PayoutStatus.Requested;

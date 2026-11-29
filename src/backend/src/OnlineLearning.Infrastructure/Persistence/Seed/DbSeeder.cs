@@ -86,6 +86,16 @@ public static class DbSeeder
             logger.LogInformation("Đã tạo combo mẫu và flash sale mẫu.");
         }
 
+        if (!await db.Organizations.AnyAsync(ct) && await db.Courses.AnyAsync(ct))
+        {
+            var owner = await EnsureUserAsync(userManager, SampleData.OrganizationOwnerEmail, "Đặng Thu Trang", demoPassword, [Roles.Instructor, Roles.Student], logger);
+            if (owner is not null)
+            {
+                await SeedOrganizationAsync(db, owner, ct);
+                logger.LogInformation("Đã tạo đơn vị liên kết mẫu.");
+            }
+        }
+
         if (!await db.InstructorEarnings.AnyAsync(ct) && await db.Orders.AnyAsync(o => o.Status == OrderStatus.Paid, ct))
         {
             await SeedInstructorEarningsAsync(db, config, ct);
@@ -201,6 +211,12 @@ public static class DbSeeder
         var orders = await db.Orders.Include(o => o.Items)
             .Where(o => o.Status == OrderStatus.Paid && o.PaidAt != null).ToListAsync(ct);
         var rows = orders.SelectMany(o => Application.Features.Revenue.EarningLedger.BuildSales(o, o.PaidAt!.Value, share, holdDays)).ToList();
+        // Khóa học thuộc đơn vị: ghi vào sổ của đơn vị
+        var orgShare = config.GetValue("Revenue:OrganizationSharePercent", 75m);
+        var owned = await db.Courses.Where(c => c.OrganizationId != null)
+            .Select(c => new { c.Id, Org = c.OrganizationId!.Value, Share = c.Organization!.RevenueSharePercent }).ToDictionaryAsync(c => c.Id, ct);
+        foreach (var r in rows)
+            if (owned.TryGetValue(r.CourseId, out var o)) Application.Features.Revenue.EarningLedger.AssignToOrganization(r, o.Org, o.Share ?? orgShare);
         db.InstructorEarnings.AddRange(rows);
 
         var now = DateTime.UtcNow;
@@ -258,6 +274,41 @@ public static class DbSeeder
     /// Ảnh đại diện minh họa cho giảng viên demo — chỉ gán khi tài khoản chưa có ảnh,
     /// nên chạy lại an toàn và không ghi đè ảnh giảng viên đã tự tải lên.
     /// </summary>
+    /// <summary>Một trung tâm đào tạo mẫu: chủ đơn vị, giảng viên Phạm Quang Huy và 2 khóa học phát hành dưới tên trung tâm.</summary>
+    private static async Task SeedOrganizationAsync(AppDbContext db, AppUser owner, CancellationToken ct)
+    {
+        var now = DateTime.UtcNow;
+        var org = new Organization
+        {
+            Name = "Trung tâm Tin học DataPro",
+            Slug = "trung-tam-tin-hoc-datapro",
+            Type = OrganizationType.TrainingCenter,
+            Status = OrganizationStatus.Active,
+            ShortDescription = "Đào tạo phân tích dữ liệu và marketing số cho người đi làm tại TP. Vĩnh Long.",
+            Description = "<p>DataPro là trung tâm tin học ứng dụng thành lập năm 2018, đã đào tạo hơn 3.000 học viên về Excel, Power BI và marketing số. Các khóa học trực tuyến trên EduViet do giảng viên của trung tâm biên soạn và hỗ trợ.</p>",
+            LogoUrl = "/logos/demo/datapro.svg",
+            Website = "https://datapro.example.vn",
+            ContactEmail = "lienhe@datapro.example.vn",
+            ContactPhone = "0270 3 888 999",
+            Address = "126 Nguyễn Thiện Thành, Phường Hòa Thuận, TP. Vĩnh Long",
+            TaxCode = "1501234567",
+            OwnerId = owner.Id,
+            ApprovedAt = now.AddDays(-60),
+            ProcessedAt = now.AddDays(-60),
+            CreatedAt = now.AddDays(-62),
+        };
+        db.Organizations.Add(org);
+        db.OrganizationMembers.Add(new OrganizationMember { Organization = org, UserId = owner.Id, Role = OrganizationRole.Owner, Title = "Giám đốc trung tâm", CreatedAt = org.CreatedAt });
+        var huy = await db.Users.FirstOrDefaultAsync(u => u.Email == "phamquang.data@eduviet.local", ct);
+        if (huy is not null)
+        {
+            db.OrganizationMembers.Add(new OrganizationMember { Organization = org, UserId = huy.Id, Role = OrganizationRole.Instructor, Title = "Trưởng bộ môn Phân tích dữ liệu", CreatedAt = now.AddDays(-58) });
+            var courses = await db.Courses.Where(c => c.InstructorId == huy.Id && (c.Slug == "power-bi-phan-tich-du-lieu-kinh-doanh" || c.Slug == "digital-marketing-tong-quan")).ToListAsync(ct);
+            foreach (var c in courses) c.Organization = org;
+        }
+        await db.SaveChangesAsync(ct);
+    }
+
     private static async Task SeedInstructorAvatarsAsync(AppDbContext db, CancellationToken ct)
     {
         var changed = false;

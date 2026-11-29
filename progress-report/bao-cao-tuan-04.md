@@ -17,14 +17,15 @@
 - Rà soát khu vực Admin: **chưa có trang nào theo dõi tiến độ học** và học viên **hết lượt bài kiểm tra cuối khóa thì bị kẹt** (không ai được báo, không ai cấp thêm lượt được). Đã bổ sung trang **Tiến độ học tập**, quy trình xử lý khi chưa đạt bài cuối khóa, các thao tác xử lý sự cố và trang **Hỗ trợ học tập**. CSDL thêm 3 bảng (54 bảng), migration thứ 8 `LearningSupport`.
 - Rà soát toàn bộ công cụ Admin, bổ sung **8 công cụ quản trị**: báo cáo theo khoảng ngày, kiểm duyệt đánh giá, đăng ký làm giảng viên, thông báo hàng loạt, nhật ký quản trị, cài đặt hệ thống có hiệu lực ngay, trạng thái hệ thống, xuất CSV người dùng/tiến độ. CSDL thêm 4 bảng (58 bảng), migration thứ 9 `AdminTools`.
 - Bổ sung **tiện ích người học và giảng viên**: tốc độ phát được nhớ, phím tắt, tự chuyển bài, phụ đề `.vtt`/`.srt`, tìm bài trong mục lục, lọc và luyện lại câu sai, gợi ý khi gõ tìm kiếm, đăng nhập bằng Google; giảng viên lọc học viên hết lượt/bỏ dở và cấp thêm lượt. CSDL thêm 1 cột, migration thứ 10 `LessonSubtitles`.
-- Kiểm thử: **backend 81/81, E2E 34/34** đạt.
+- Mở rộng kênh bán: **đơn vị liên kết** (trung tâm đào tạo, trường học, doanh nghiệp) đăng ký bán khóa học, quản lý đội ngũ giảng viên, nhận doanh thu vào sổ riêng và rút tiền. CSDL thêm 3 bảng (61 bảng), migration thứ 11 `Organizations`.
+- Kiểm thử: **backend 85/85, E2E 36/36** đạt.
 
-| Chỉ số | Cuối tuần 03 | Hiện tại (27/11) |
+| Chỉ số | Cuối tuần 03 | Hiện tại (29/11) |
 | --- | --- | --- |
-| Test backend | 55 | 81 |
-| Kịch bản E2E | 27 | 34 |
-| Bảng dữ liệu | 44 | 58 |
-| Migration CSDL | 5 | 10 (thêm `SalesGrowth`, `LearnerTools`, `LearningSupport`, `AdminTools`, `LessonSubtitles`) |
+| Test backend | 55 | 85 |
+| Kịch bản E2E | 27 | 36 |
+| Bảng dữ liệu | 44 | 61 |
+| Migration CSDL | 5 | 11 (thêm `SalesGrowth`, `LearnerTools`, `LearningSupport`, `AdminTools`, `LessonSubtitles`, `Organizations`) |
 
 ## 2. Công việc theo ngày
 
@@ -35,6 +36,7 @@
 | Thứ Sáu 27/11 | Rà soát trải nghiệm người học; sửa video mẫu; hỏi đáp theo bài, ghi chú theo mốc thời gian, nhắc học, tắt email nhắc nhở; trang `/giang-day/hoi-dap` | 65/65 backend, 29/29 E2E |
 | Thứ Sáu 27/11 | Quản lý học tập cho Admin: trang Tiến độ học tập, chi tiết học viên và dòng thời gian, quy trình hết lượt bài kiểm tra cuối khóa, thao tác xử lý sự cố, báo sự cố và trang Hỗ trợ học tập | 69/69 backend, 30/30 E2E |
 | Thứ Sáu 27/11 | Tiện ích người học và giảng viên: trình phát (tốc độ, phím tắt, tự chuyển bài, phụ đề), tìm bài trong mục lục, ôn câu sai, gợi ý tìm kiếm, đăng nhập Google, trang Học viên của giảng viên lọc theo tình trạng và cấp thêm lượt | 81/81 backend, 34/34 E2E |
+| Chủ Nhật 29/11 | Đơn vị liên kết: đăng ký và duyệt đơn vị, mời thành viên, khóa học mang tên đơn vị, sổ thu nhập và rút tiền của đơn vị, khu vực `/quan-ly-don-vi`, trang công khai `/don-vi`, trang Admin `/quan-tri/don-vi` | 85/85 backend, 36/36 E2E |
 
 ## 3. Chức năng mới
 
@@ -107,6 +109,19 @@ Học viên có nút **"Báo sự cố"** trên thanh trình học (video không
 | Đăng nhập bằng Google | Nút Google Identity Services ở trang đăng nhập và đăng ký. Máy chủ xác minh ID token (chữ ký theo khóa công khai của Google, issuer, audience = Client ID, hạn dùng), chỉ nhận email đã được Google xác minh; tìm theo liên kết Google, nếu chưa có thì gắn vào tài khoản cùng email, nếu chưa có tài khoản thì tạo mới vai trò Học viên. Nút chỉ hiện khi đã cấu hình `Authentication:Google:ClientId` |
 | Học viên cần hỗ trợ | Trang `/giang-day/hoc-vien` lọc theo tình trạng (hết lượt kiểm tra, bỏ dở > 14 ngày, chưa bắt đầu, đang học, hoàn thành) kèm số lượng; học viên cần hỗ trợ xếp lên đầu; cột tình trạng ghi rõ bài kiểm tra và số lượt đã dùng. Giảng viên cấp thêm 1–3 lượt cho học viên trong khóa của mình (ghi lý do, học viên nhận thông báo); xem tỷ lệ hoàn thành từng bài của khóa đang lọc |
 
+### Đơn vị liên kết (mở rộng kênh bán)
+
+Trước đây chỉ giảng viên cá nhân tự bán khóa học. Nay trung tâm đào tạo, trường học, doanh nghiệp tham gia như một **đơn vị bán khóa học**.
+
+| Chức năng | Mô tả |
+| --- | --- |
+| Đăng ký và duyệt | Người đại diện gửi hồ sơ tại `/dang-ky-don-vi` (tên, loại đơn vị, mã số thuế/số quyết định, liên hệ). Admin xem tại `/quan-tri/don-vi`: duyệt (kèm tỷ lệ chia doanh thu riêng, để trống = mặc định 75% trong Cài đặt), từ chối có lý do (đơn vị sửa hồ sơ là tự gửi duyệt lại), tạm ngừng/mở lại, đổi tỷ lệ. Duyệt xong người đại diện được cấp vai trò Giảng viên |
+| Thành viên | Vai trò Chủ đơn vị, Quản lý, Giảng viên. Mời bằng email; người nhận đăng nhập đúng email (đã xác nhận) để chấp nhận tại `/loi-moi-don-vi`, lời mời hết hạn sau 14 ngày; chỉ Chủ đơn vị mời/đổi vai trò Quản lý. Xóa thành viên thì khóa học của họ trở về khóa tự bán |
+| Khóa học của đơn vị | Giảng viên chọn "Đơn vị phát hành" trong trang soạn khóa học; khóa mang tên đơn vị trên thẻ khóa học và trang chi tiết. Giảng viên không tự gỡ khóa khỏi đơn vị được (doanh thu đang thuộc đơn vị); Chủ đơn vị/Quản lý gỡ được |
+| Doanh thu | Khi đơn được thanh toán, dòng thu nhập của khóa thuộc đơn vị ghi vào **sổ riêng của đơn vị** theo tỷ lệ của đơn vị (ảnh chụp tại thời điểm bán), không tính vào số dư cá nhân giảng viên. Chủ đơn vị rút tiền như giảng viên (giữ 7 ngày, tối thiểu 100.000đ, một yêu cầu chờ xử lý); Admin thấy tên đơn vị trong trang Chi trả và Doanh thu. Hoàn tiền trừ lại vào sổ của đơn vị |
+| Khu vực quản lý | `/quan-ly-don-vi/:id`: tổng quan (doanh số, có thể rút, học viên, biểu đồ 6 tháng, khóa nổi bật), khóa học, thành viên và lời mời, doanh thu, hồ sơ đơn vị. Tab "Đơn vị" xuất hiện trong thanh bên khi người dùng là Chủ đơn vị/Quản lý |
+| Trang công khai | `/don-vi` (tìm theo tên, lọc theo loại đơn vị) và `/don-vi/:slug` (giới thiệu, đội ngũ giảng viên, khóa học, liên hệ). Dữ liệu mẫu: "Trung tâm Tin học DataPro" với 2 khóa học của giảng viên Phạm Quang Huy |
+
 ## 4. Các điều chỉnh trong tuần
 
 | # | Điều chỉnh | Lý do | Kết quả |
@@ -136,5 +151,5 @@ Học viên có nút **"Báo sự cố"** trên thanh trình học (video không
 | Việc | Đầu ra |
 | --- | --- |
 | Bổ sung chức năng nhóm 1 và nhóm 2 vào báo cáo đồ án (chương 2, 3) và slide | `thesis/doc`, `thesis/pdf`, `thesis/abs` |
-| Thử chạy 10 script SQL trên SQL Server thật | Ghi kết quả vào báo cáo kiểm thử |
+| Thử chạy 11 script SQL trên SQL Server thật | Ghi kết quả vào báo cáo kiểm thử |
 | Chốt báo cáo tuần 04 vào 02/12 | Cập nhật tệp này |

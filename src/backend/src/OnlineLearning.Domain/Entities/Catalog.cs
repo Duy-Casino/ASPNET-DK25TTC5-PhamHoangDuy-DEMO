@@ -27,6 +27,10 @@ public class Course : AuditableEntity
     public Guid CategoryId { get; set; }
     public Category Category { get; set; } = null!;
 
+    /// <summary>Đơn vị phát hành; null = giảng viên tự bán. Doanh thu khóa của đơn vị ghi vào sổ của đơn vị.</summary>
+    public Guid? OrganizationId { get; set; }
+    public Organization? Organization { get; set; }
+
     public string Title { get; set; } = string.Empty;
     public string Slug { get; set; } = string.Empty;
     public string? ShortDescription { get; set; }

@@ -59,6 +59,9 @@ public interface IAppDbContext
     DbSet<AdminAuditLog> AdminAuditLogs { get; }
     DbSet<SystemSetting> SystemSettings { get; }
     DbSet<Announcement> Announcements { get; }
+    DbSet<Organization> Organizations { get; }
+    DbSet<OrganizationMember> OrganizationMembers { get; }
+    DbSet<OrganizationInvitation> OrganizationInvitations { get; }
 
     DatabaseFacade Database { get; }
 

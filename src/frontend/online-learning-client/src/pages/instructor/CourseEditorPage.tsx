@@ -15,6 +15,7 @@ import { formatClock, formatPrice } from '../../utils/format'
 import { promotionService } from '../../services/growthApi'
 import QuizzesTab from './QuizEditor'
 import { FileUpload } from '../../components/upload/FileUpload'
+import { organizationService } from '../../services/organizationApi'
 
 const tabs = [
   { key: 'info', label: 'Thông tin' },
@@ -90,6 +91,7 @@ export default function CourseEditorPage() {
         {course.status === 'Rejected' && course.rejectionReason && <span className="text-sm text-danger">Lý do: {course.rejectionReason}</span>}
       </div>
       <PromotionPanel course={course} onSaved={reload} />
+      <OrganizationPanel course={course} onSaved={reload} />
       {!course.isEditable && (
         <p className="flex items-start gap-3 bg-warning-50 p-4 text-sm">
           <Lock className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
@@ -120,6 +122,56 @@ const toLocalInput = (iso: string | null) => {
   if (!iso) return ''
   const d = new Date(iso)
   return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
+}
+
+/**
+ * Đơn vị phát hành: giảng viên là thành viên đơn vị liên kết có thể đưa khóa học vào đơn vị.
+ * Khóa của đơn vị mang tên đơn vị và doanh thu ghi vào sổ của đơn vị; chỉ Chủ đơn vị/Quản lý được gỡ ra.
+ */
+function OrganizationPanel({ course, onSaved }: { course: CourseEdit; onSaved: () => void }) {
+  const mine = useAsync(() => organizationService.mine(), [])
+  const [choice, setChoice] = useState(course.organizationId ?? '')
+  const [saving, setSaving] = useState(false)
+  const orgs = mine.data ?? []
+  const current = orgs.find((o) => o.id === course.organizationId)
+  if (!course.organizationId && !orgs.some((o) => o.status === 'Active')) return null
+
+  const save = async () => {
+    const target = choice || null
+    if (target && !window.confirm('Đưa khóa học vào đơn vị? Từ nay khóa học mang tên đơn vị và doanh thu các đơn bán mới ghi vào sổ của đơn vị.')) return
+    setSaving(true)
+    try {
+      await organizationService.setCourseOrganization(course.id, target)
+      toast.success(target ? 'Đã đưa khóa học vào đơn vị' : 'Khóa học trở về giảng viên tự bán')
+      onSaved()
+    } catch (err) {
+      toast.error(getErrorMessage(err))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const canDetach = !course.organizationId || current?.role === 'Owner' || current?.role === 'Manager'
+  return (
+    <Panel title="Đơn vị phát hành">
+      <div className="flex flex-wrap items-end gap-4">
+        <div className="min-w-60 flex-1">
+          <SelectField label="Phát hành dưới tên" value={choice} onChange={setChoice}>
+            {canDetach && <option value="">Cá nhân tôi (giảng viên tự bán)</option>}
+            {orgs.filter((o) => o.status === 'Active' || o.id === course.organizationId).map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+          </SelectField>
+        </div>
+        <button type="button" className="btn-soft min-h-12" disabled={saving || choice === (course.organizationId ?? '')} onClick={save}>
+          {saving && <Spinner className="size-4" />}Lưu đơn vị phát hành
+        </button>
+      </div>
+      <p className="mt-3 text-sm text-ink-soft">
+        {course.organizationId
+          ? canDetach ? 'Doanh thu khóa học đang ghi vào sổ của đơn vị.' : `Khóa học thuộc ${current?.name ?? 'một đơn vị'}; doanh thu ghi vào sổ của đơn vị. Muốn gỡ ra, liên hệ Chủ đơn vị hoặc Quản lý.`
+          : 'Chọn đơn vị bạn tham gia để khóa học mang tên đơn vị. Doanh thu khi đó do đơn vị nhận và chia lại theo thỏa thuận nội bộ.'}
+      </p>
+    </Panel>
+  )
 }
 
 /** Flash sale: đặt giá khuyến mãi kèm hạn kết thúc; dùng được cả khi khóa học đang bán, không cần duyệt lại. */

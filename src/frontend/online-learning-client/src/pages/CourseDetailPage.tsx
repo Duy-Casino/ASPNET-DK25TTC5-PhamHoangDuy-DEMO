@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import DOMPurify from 'dompurify'
-import { Check, ChevronDown, FileText, PlayCircle, Star, X } from 'lucide-react'
+import { Check, ChevronDown, FileText, PlayCircle, Star, X, Building2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { MessageInstructorButton } from '../components/messaging/MessageInstructorButton'
 import { ShareCourseButton } from '../components/rewards/ShareCourseButton'
@@ -112,6 +112,14 @@ export default function CourseDetailPage() {
                 <span className="inline-flex items-center gap-1 font-bold">{course.instructor.fullName}{course.instructor.isVerified && <VerifiedBadge compact />}</span>
               </span>
             </Link>
+              {course.organization && (
+                <Link to={`/don-vi/${course.organization.slug}`} className="flex w-fit items-center gap-3 rounded-full bg-white py-1.5 pr-5 pl-1.5 shadow-(--shadow-soft) transition-shadow hover:shadow-(--shadow-lift)">
+                  {course.organization.logoUrl
+                    ? <img src={course.organization.logoUrl} alt="" className="size-11 rounded-full object-cover" />
+                    : <span className="flex size-11 items-center justify-center rounded-full bg-brand-50 text-brand-700"><Building2 className="size-5" aria-hidden="true" /></span>}
+                  <span><span className="block text-sm text-ink-muted">Đơn vị phát hành</span><span className="font-bold">{course.organization.name}</span></span>
+                </Link>
+              )}
               <ShareCourseButton course={{ id: course.id, title: course.title }} label="Chia sẻ khóa học" className="btn-outline min-h-12" />
               {!course.isOwner && !course.isEnrolled && <WishlistButton courseId={course.id} title={course.title} variant="button" />}
             </div>
