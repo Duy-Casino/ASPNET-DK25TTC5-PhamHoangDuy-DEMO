@@ -18,6 +18,12 @@ public class AppUserConfiguration : IEntityTypeConfiguration<AppUser>
         b.Property(x => x.LinkedInUrl).HasMaxLength(300);
         b.Property(x => x.YoutubeUrl).HasMaxLength(300);
         b.Property(x => x.FacebookUrl).HasMaxLength(300);
+        b.Property(x => x.GitHubUrl).HasMaxLength(300);
+        b.Property(x => x.ProfileSlug).HasMaxLength(60).IsUnicode(false);
+        b.Property(x => x.Location).HasMaxLength(100);
+        b.Property(x => x.Skills).HasMaxLength(800);
+        b.Property(x => x.LearningGoals).HasMaxLength(500);
+        b.HasIndex(x => x.ProfileSlug).IsUnique().HasFilter("[ProfileSlug] IS NOT NULL");
     }
 }
 

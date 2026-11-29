@@ -5,7 +5,7 @@ Thư mục này chứa những gì cần để cài đặt EduViet trên một m
 | Thành phần | Nội dung |
 | --- | --- |
 | [`run-demo.ps1`](run-demo.ps1) | Script PowerShell: kiểm tra công cụ, đặt bí mật lần đầu, cài gói npm, mở API và web trong hai cửa sổ |
-| [`database/`](database/) | Script SQL Server: `full-schema.sql` (toàn bộ 67 bảng, sinh từ 15 migration), script migration từng bước (idempotent) và `schema.sql` (bản thiết kế ban đầu có chú thích) |
+| [`database/`](database/) | Script SQL Server: `full-schema.sql` (toàn bộ 67 bảng, sinh từ 16 migration), script migration từng bước (idempotent) và `schema.sql` (bản thiết kế ban đầu có chú thích) |
 | [`test-data/`](test-data/) | Mô tả dữ liệu thử: tài khoản, khóa học, mã giảm giá, và cách tạo lại dữ liệu khớp với kết quả báo cáo |
 
 Ứng dụng là website (API + giao diện web), không có tệp cài đặt `.exe`. Bộ cài .NET SDK, Node.js và SQL Server không lưu trong repository vì dung lượng lớn và có giấy phép riêng. Liên kết tải chính thức nằm ở [`../soft/`](../soft/README.md).
@@ -83,6 +83,7 @@ Chọn một trong hai cách tạo CSDL `OnlineLearningDb`:
   13. `database/migration-ClassSessionReminders.sql` (mốc đã gửi nhắc "sắp đến giờ học" của buổi học)
   14. `database/migration-AdBanners.sql` (banner quảng cáo: vị trí, ảnh, liên kết, lịch chạy, lượt hiển thị và nhấn)
   15. `database/migration-SupportChat.sql` (phiên chat tư vấn và tin nhắn)
+  16. `database/migration-LearnerPortfolio.sql` (hồ sơ năng lực: đường dẫn, công khai, nơi ở, kỹ năng, mục tiêu, GitHub)
 
   Các script migration đều idempotent, chạy lại không gây lỗi. Hoặc chạy một lần `database/full-schema.sql` trên CSDL trống để tạo đủ 67 bảng. `database/schema.sql` là bản thiết kế ban đầu (giai đoạn 1) có chú thích, dùng để đọc.
 

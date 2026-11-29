@@ -16,6 +16,17 @@ public class AppUser : IdentityUser<Guid>
     /// <summary>Người dùng tắt email nhắc nhở (nhắc học, nhắc giỏ hàng). Mặc định false = vẫn nhận.</summary>
     public bool ReminderEmailsDisabled { get; set; }
 
+    // ---------- Hồ sơ năng lực (học viên) ----------
+    /// <summary>Đường dẫn hồ sơ công khai: /ho-so/{ProfileSlug}.</summary>
+    public string? ProfileSlug { get; set; }
+    /// <summary>Cho phép người khác (nhà tuyển dụng...) xem hồ sơ năng lực. Mặc định riêng tư.</summary>
+    public bool IsProfilePublic { get; set; }
+    public string? Location { get; set; }
+    /// <summary>Kỹ năng tự khai, phân tách bằng dấu ";".</summary>
+    public string? Skills { get; set; }
+    public string? LearningGoals { get; set; }
+    public string? GitHubUrl { get; set; }
+
     // ---------- Hồ sơ giảng viên ----------
     /// <summary>Số năm kinh nghiệm làm nghề/giảng dạy do giảng viên khai.</summary>
     public int? YearsOfExperience { get; set; }

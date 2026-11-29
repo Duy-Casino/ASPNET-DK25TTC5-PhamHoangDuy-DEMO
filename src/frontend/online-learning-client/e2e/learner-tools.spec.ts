@@ -59,7 +59,7 @@ test.describe('Tiện ích người học', () => {
     await expect(mine.getByText('Đã giải đáp')).toBeVisible()
 
     // ---- Tắt email nhắc nhở ở hồ sơ cá nhân
-    await page.goto('/tai-khoan')
+    await page.goto('/tai-khoan?tab=bao-mat')
     const toggle = page.getByRole('checkbox', { name: 'Nhận email nhắc nhở' })
     await expect(toggle).toBeChecked()
     await toggle.click({ force: true })

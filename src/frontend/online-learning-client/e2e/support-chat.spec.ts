@@ -52,7 +52,7 @@ test.describe('Liên hệ và chat tư vấn', () => {
 
     // ---- Tư vấn viên kết thúc → khách thấy trạng thái đã kết thúc
     await admin.getByRole('button', { name: 'Kết thúc' }).click()
-    await expect(admin.getByText('Đã kết thúc cuộc trò chuyện')).toBeVisible()
+    await expect(admin.getByText('Đã kết thúc cuộc trò chuyện', { exact: true })).toBeVisible()
     await expect(page.getByText(/Cuộc trò chuyện đã kết thúc/)).toBeVisible({ timeout: 10_000 })
 
     await admin.goto('/quan-tri/cai-dat')

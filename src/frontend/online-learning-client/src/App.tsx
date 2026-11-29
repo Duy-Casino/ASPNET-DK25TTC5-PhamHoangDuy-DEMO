@@ -74,6 +74,8 @@ const AdminEnrollmentDetailPage = lazy(() => learningAdmin().then((m) => ({ defa
 const AdminSupportRequestsPage = lazy(() => learningAdmin().then((m) => ({ default: m.AdminSupportRequestsPage })))
 const AdminBundlesPage = lazy(() => import('./pages/admin/AdminBundlesPage'))
 const AdminAdsPage = lazy(() => import('./pages/admin/AdminAdsPage'))
+const MyPortfolioPage = lazy(() => import('./pages/profile/PortfolioPage'))
+const PublicPortfolioPage = lazy(() => import('./pages/profile/PortfolioPage').then((m) => ({ default: m.PublicPortfolioPage })))
 const NotificationsPage = lazy(() => import('./pages/account/NotificationsPage'))
 const AdminSupportChatPage = lazy(() => import('./pages/admin/AdminSupportChatPage'))
 const adminTools = () => import('./pages/admin/AdminToolsPages')
@@ -137,6 +139,7 @@ export default function App() {
           <Route path="xac-nhan-email" element={<ConfirmEmailPage />} />
           <Route path="xac-minh" element={<VerifyCertificatePage />} />
           <Route path="xac-minh/:code" element={<VerifyCertificatePage />} />
+          <Route path="ho-so/:slug" element={<PublicPortfolioPage />} />
           <Route path="gioi-thieu" element={<AboutPage />} />
           <Route path="lien-he" element={<ContactPage />} />
           <Route path="chinh-sach/:slug" element={<PolicyPage />} />
@@ -165,6 +168,7 @@ export default function App() {
           <Route path="diem-thuong" element={<RewardsPage />} />
           <Route path="yeu-thich" element={<WishlistPage />} />
           <Route path="thong-bao" element={<NotificationsPage />} />
+          <Route path="ho-so" element={<MyPortfolioPage />} />
           <Route path="tin-nhan" element={<MessagesPage area="student" />} />
           <Route path="tin-nhan/:id" element={<MessagesPage area="student" />} />
         </Route>

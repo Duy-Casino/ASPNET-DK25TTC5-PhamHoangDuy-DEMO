@@ -48,6 +48,7 @@ public static class DependencyInjection
         services.AddScoped<Features.Ads.IAdService, Features.Ads.AdService>();
         services.AddScoped<Features.Support.ISupportChatService, Features.Support.SupportChatService>();
         services.AddScoped<Features.Admin.IAdminPendingService, Features.Admin.AdminPendingService>();
+        services.AddScoped<Features.Profiles.ILearnerProfileService, Features.Profiles.LearnerProfileService>();
         services.AddScoped<Features.Growth.IGiftService, Features.Growth.GiftService>();
         services.AddScoped<Features.Growth.ICartReminderService, Features.Growth.CartReminderService>();
         services.AddScoped<Features.Learning.ILessonQaService, Features.Learning.LessonQaService>();

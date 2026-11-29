@@ -24,6 +24,7 @@
 - **Banner quảng cáo** cho nhãn hàng, đối tác ở 4 vị trí có giới hạn (dải lớn trang chủ, giữa trang, trong danh sách khóa học, cột hai bên màn hình rộng), luôn có nhãn "Quảng cáo", không xuất hiện ở trang học và thanh toán; Admin quản lý, xem lượt hiển thị, lượt nhấn, CTR. Migration thứ 14 `AdBanners` (65 bảng).
 - **Liên hệ và chat tư vấn**: cụm nút nổi gọi hotline, chat Zalo, chat Fanpage (Messenger) và chat trực tuyến trên web; chat realtime bằng SignalR giữa khách (không cần đăng nhập) và tư vấn viên, có báo đang nhập, tin chưa đọc, kết thúc và mở lại; Admin trả lời ở trang Chat tư vấn, đổi kênh liên hệ trong Cài đặt. Migration thứ 15 `SupportChat` (67 bảng).
 - **Thông báo realtime**: mọi thông báo được đẩy ngay qua SignalR khi vừa lưu; popup nhắc kèm nút "Xem", chuông rung, số chưa đọc trên tiêu đề tab, thông báo trình duyệt khi ở tab khác; chuông có ở trang học viên và quản trị, trang Thông báo riêng; Admin có huy hiệu số việc cần xử lý trên menu (khóa chờ duyệt, hoàn tiền, rút tiền, đăng ký giảng viên, đơn vị, hỗ trợ, chat tư vấn) cập nhật tức thì.
+- **Hồ sơ cá nhân và hồ sơ năng lực**: đổi ảnh đại diện nhanh, độ hoàn thiện hồ sơ; hồ sơ năng lực tổng hợp khóa đã hoàn thành, chứng chỉ có mã xác minh, giờ học, điểm kiểm tra, 12 thành tích tự tính, kỹ năng, hành trình học tập; chia sẻ công khai qua đường dẫn riêng cho nhà tuyển dụng hoặc giữ riêng tư. Migration thứ 16 `LearnerPortfolio`.
 - Kiểm thử: **backend 96/96, E2E 38/38** đạt.
 
 | Chỉ số | Cuối tuần 03 | Hiện tại (29/11) |
@@ -31,7 +32,7 @@
 | Test backend | 55 | 96 |
 | Kịch bản E2E | 27 | 38 |
 | Bảng dữ liệu | 44 | 64 |
-| Migration CSDL | 5 | 15 (thêm `SalesGrowth`, `LearnerTools`, `LearningSupport`, `AdminTools`, `LessonSubtitles`, `Organizations`, `CourseClasses`, `ClassSessionReminders`, `AdBanners`, `SupportChat`) |
+| Migration CSDL | 5 | 16 (thêm `SalesGrowth`, `LearnerTools`, `LearningSupport`, `AdminTools`, `LessonSubtitles`, `Organizations`, `CourseClasses`, `ClassSessionReminders`, `AdBanners`, `SupportChat`, `LearnerPortfolio`) |
 
 ## 2. Công việc theo ngày
 

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   Award, BarChart3, Gift, CreditCard, BookOpen, ClipboardList, FolderTree, IdCard, LayoutDashboard, LogOut, Menu, MessageSquare, MessagesSquare, Receipt, ShieldCheck, Tag, User, Users, X, type LucideIcon, Building2, CalendarClock, Wallet, Banknote, RotateCcw, Heart, Layers, MessageCircleQuestion, GraduationCap, LifeBuoy, Star, UserCheck, Megaphone, LineChart, History, Settings, Activity,
-Presentation, Headset, Bell, } from 'lucide-react'
+Presentation, Headset, Bell, Trophy, } from 'lucide-react'
 import { toast } from 'sonner'
 import { Avatar, Logo } from '../components/ui'
 import { useAuth } from '../hooks/useAuth'
@@ -32,6 +32,7 @@ const areas: Record<Area, { title: string; items: NavItem[] }> = {
     items: [
       { to: '/hoc-vien', label: 'Khóa học của tôi', icon: BookOpen, end: true },
       { to: '/hoc-vien/ket-qua', label: 'Kết quả kiểm tra', icon: ClipboardList },
+      { to: '/hoc-vien/ho-so', label: 'Hồ sơ năng lực', icon: Trophy },
       { to: '/hoc-vien/chung-chi', label: 'Chứng chỉ', icon: Award },
       { to: '/hoc-vien/diem-thuong', label: 'Điểm thưởng', icon: Gift },
       { to: '/hoc-vien/yeu-thich', label: 'Yêu thích', icon: Heart },
