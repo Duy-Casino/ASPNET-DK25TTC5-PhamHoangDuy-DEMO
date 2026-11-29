@@ -33,6 +33,8 @@ public static class SettingCatalog
         new("Classes:ReminderHoursBefore", "Lớp học theo lịch", "Nhắc lịch học trước buổi học (giờ)", "Gửi thông báo và email cho học viên của lớp", SettingType.Integer, 1, 168),
         new("Classes:SoonReminderMinutes", "Lớp học theo lịch", "Nhắc \"sắp đến giờ học\" trước buổi học (phút)", "Thông báo trong hệ thống kèm nút vào lớp", SettingType.Integer, 5, 240),
         new("Classes:AtRiskDays", "Lớp học theo lịch", "Cảnh báo lớp sắp hết hạn đăng ký mà chưa đủ tối thiểu (ngày)", "Hiện ở trang Lớp học của Admin", SettingType.Integer, 1, 30),
+        new("Ads:Enabled", "Quảng cáo", "Hiện banner quảng cáo trên trang", "Tắt để ẩn mọi banner; vẫn quản lý được ở trang Quảng cáo", SettingType.Boolean),
+        new("Ads:ShowSideRails", "Quảng cáo", "Hiện hai cột quảng cáo hai bên trang chủ", "Chỉ hiện trên màn hình rộng từ 1760px, không che nội dung", SettingType.Boolean),
         new("Invoice:SellerName", "Thông tin bên bán (biên nhận)", "Tên bên bán", null, SettingType.Text),
         new("Invoice:SellerAddress", "Thông tin bên bán (biên nhận)", "Địa chỉ", null, SettingType.Text),
         new("Invoice:SellerTaxCode", "Thông tin bên bán (biên nhận)", "Mã số thuế", "Để trống nếu chưa có", SettingType.Text),

@@ -114,6 +114,13 @@ public static class DbSeeder
             if (classCourses > 0) logger.LogInformation("Đã tạo {Count} khóa học theo lớp mẫu.", classCourses);
         }
 
+        if (!await db.AdBanners.AnyAsync(ct) && await db.Organizations.AnyAsync(ct))
+        {
+            SeedAds(db);
+            await db.SaveChangesAsync(ct);
+            logger.LogInformation("Đã tạo banner quảng cáo mẫu.");
+        }
+
         if (!await db.InstructorExperiences.AnyAsync(ct))
         {
             await SeedInstructorProfilesAsync(db, ct);
@@ -158,6 +165,35 @@ public static class DbSeeder
             if (table is not null && missing.Contains(table)) await db.Database.ExecuteSqlRawAsync(stmt, ct);
         }
         logger.LogInformation("DB demo: đã tạo thêm {Count} bảng mới: {Tables}", missing.Count, string.Join(", ", missing));
+    }
+
+    /// <summary>Banner quảng cáo mẫu của các đơn vị liên kết (ảnh SVG đóng gói cùng Frontend, liên kết trong trang).</summary>
+    private static void SeedAds(AppDbContext db)
+    {
+        void Add(string title, string advertiser, AdPlacement placement, string image, string alt, string link, int priority, long views, long clicks) =>
+            db.AdBanners.Add(new AdBanner
+            {
+                Title = title, Advertiser = advertiser, Placement = placement, ImageUrl = $"/banners/demo/{image}", AltText = alt, LinkUrl = link,
+                Priority = priority, IsActive = true, Impressions = views, Clicks = clicks,
+            });
+
+        Add("IELTS Speaking K15", "Trung tâm Anh ngữ Mekong", AdPlacement.HomeHero, "hero-mekong-ielts.svg",
+            "Luyện nói IELTS Speaking qua Zoom, lớp nhỏ tối đa 12 học viên, giảm 20% học phí lớp K15",
+            "/khoa-hoc/luyen-noi-ielts-speaking-lop-truc-tuyen-buoi-toi", 90, 1240, 58);
+        Add("Power BI cho dân văn phòng", "Trung tâm Tin học DataPro", AdPlacement.HomeHero, "hero-datapro-powerbi.svg",
+            "Khóa Power BI phân tích dữ liệu kinh doanh của Trung tâm Tin học DataPro, có chứng chỉ xác minh",
+            "/khoa-hoc/power-bi-phan-tich-du-lieu-kinh-doanh", 80, 980, 31);
+        Add("Combo tiết kiệm", "EduViet", AdPlacement.HomeHero, "hero-combo.svg",
+            "Combo khóa học tiết kiệm đến 35% theo lộ trình tin học văn phòng, tiếng Anh, kỹ năng làm việc", "/combo", 50, 860, 22);
+        Add("Workshop kế hoạch kinh doanh 2027", "Viện Doanh Trí", AdPlacement.HomeMiddle, "middle-doanhtri-workshop.svg",
+            "Workshop lập kế hoạch kinh doanh 2027 qua Microsoft Teams của Viện Doanh Trí",
+            "/khoa-hoc/workshop-lap-ke-hoach-kinh-doanh-nam-2027", 70, 640, 19);
+        Add("Luyện thi HSK", "Trung tâm Hoa ngữ Đông Phương", AdPlacement.CatalogInline, "catalog-hoangu-hsk.svg",
+            "Luyện thi HSK 3 – HSK 4 lộ trình 3 tháng tại Trung tâm Hoa ngữ Đông Phương", "/khoa-hoc/luyen-thi-hsk-3-hsk-4", 60, 1530, 27);
+        Add("Tin học văn phòng cấp tốc", "Trung tâm Tin học Sao Việt", AdPlacement.SideRail, "rail-saoviet.svg",
+            "Tin học văn phòng cấp tốc Word, Excel, PowerPoint của Trung tâm Tin học Sao Việt", "/don-vi/trung-tam-tin-hoc-sao-viet", 60, 410, 6);
+        Add("Tiếng Anh giao tiếp", "Trung tâm Anh ngữ Mekong", AdPlacement.SideRail, "rail-mekong.svg",
+            "Tiếng Anh giao tiếp cho người đi làm, lớp nhỏ 12 học viên của Trung tâm Anh ngữ Mekong", "/don-vi/trung-tam-anh-ngu-mekong", 50, 395, 4);
     }
 
     /// <summary>Hai combo mẫu (giá combo thấp hơn tổng giá gốc) và một khóa học flash sale kết thúc sau 3 ngày.</summary>

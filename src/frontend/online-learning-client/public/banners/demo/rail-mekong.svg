@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="600" viewBox="0 0 160 600" role="img" aria-label="Tiếng Anh giao tiếp đi làm">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b2a6b"/><stop offset="1" stop-color="#0e7490"/></linearGradient></defs>
+<rect width="160" height="600" fill="url(#g)"/><circle cx="130" cy="90" r="90" fill="#fff" fill-opacity=".07"/><circle cx="20" cy="470" r="80" fill="#fff" fill-opacity=".06"/>
+<g font-family="'Be Vietnam Pro','Segoe UI',Arial,sans-serif" fill="#fff" text-anchor="middle">
+<text x="80" y="46" font-size="11" font-weight="700" letter-spacing="1.5" fill="#ffd166">ANH NGỮ MEKONG</text><text x="80" y="110" font-size="22" font-weight="800">Tiếng Anh</text><text x="80" y="140" font-size="22" font-weight="800">giao tiếp</text><text x="80" y="170" font-size="22" font-weight="800">đi làm</text><text x="80" y="280" font-size="64" font-weight="800" fill="#ffd166">1:12</text>
+<text x="80" y="310" font-size="14" font-weight="600" fill-opacity=".9">sĩ số lớp nhỏ</text>
+<rect x="20" y="520" width="120" height="40" rx="20" fill="#ffd166"/><text x="80" y="546" font-size="15" font-weight="700" fill="#10213f">Giữ chỗ</text>
+</g></svg>

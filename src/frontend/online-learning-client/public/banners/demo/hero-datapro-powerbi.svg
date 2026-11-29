@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="240" viewBox="0 0 1280 240" role="img" aria-label="Power BI phân tích dữ liệu kinh doanh">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#064e4b"/><stop offset="1" stop-color="#0d9488"/></linearGradient>
+<radialGradient id="r" cx="0.85" cy="0.2" r="0.6"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+<rect width="1280" height="240" fill="url(#g)"/><rect width="1280" height="240" fill="url(#r)"/>
+<circle cx="1110" cy="120.0" r="148.8" fill="#fff" fill-opacity=".07"/><circle cx="1190" cy="36.0" r="67.2" fill="#fff" fill-opacity=".06"/>
+<g font-family="'Be Vietnam Pro','Segoe UI',Arial,sans-serif" fill="#fff">
+<text x="56" y="72.0" font-size="15" font-weight="700" letter-spacing="2" fill="#a7f3d0">TRUNG TÂM TIN HỌC DATAPRO</text>
+<text x="56" y="122.0" font-size="44" font-weight="800">Power BI phân tích dữ liệu kinh doanh</text>
+<text x="56" y="156.0" font-size="19" fill-opacity=".88">Dashboard thực tế cho dân văn phòng · Chứng chỉ có mã xác minh</text><rect x="56" y="178" width="191.0" height="40" rx="20" fill="#a7f3d0"/><text x="78" y="204" font-size="17" font-weight="700" fill="#10213f">Xem khóa học →</text><text x="1110" y="138.0" text-anchor="middle" font-size="82" font-weight="800" fill="#a7f3d0">BI</text><text x="1110" y="170.0" text-anchor="middle" font-size="16" font-weight="600" fill-opacity=".9">từ cơ bản đến báo cáo</text></g></svg>

@@ -29,6 +29,7 @@ public sealed class AdminAuditFilter(ILogger<AdminAuditFilter> logger) : IAsyncA
         ["AdminRevenue.Approve"] = "Duyệt yêu cầu hoàn tiền", ["AdminRevenue.Reject"] = "Từ chối yêu cầu hoàn tiền",
         ["AdminCertificates.Revoke"] = "Thu hồi chứng chỉ", ["AdminCertificates.Restore"] = "Khôi phục chứng chỉ", ["AdminCertificates.Backfill"] = "Cấp bù chứng chỉ",
         ["AdminBundles.Create"] = "Tạo combo", ["AdminBundles.Update"] = "Sửa combo", ["AdminBundles.Delete"] = "Xóa combo",
+        ["AdminAds.Create"] = "Tạo banner quảng cáo", ["AdminAds.Update"] = "Sửa banner quảng cáo", ["AdminAds.Delete"] = "Xóa banner quảng cáo",
         ["AdminLearning.GrantAttempts"] = "Cấp thêm lượt kiểm tra", ["AdminLearning.SetLesson"] = "Sửa hoàn thành bài học", ["AdminLearning.Reset"] = "Đặt lại tiến độ",
         ["AdminLearning.Recalculate"] = "Tính lại tiến độ", ["AdminLearning.Revoke"] = "Thu hồi quyền học", ["AdminLearning.Restore"] = "Khôi phục quyền học",
         ["AdminLearning.ManualEnroll"] = "Cấp quyền học thủ công", ["AdminLearning.Respond"] = "Phản hồi yêu cầu hỗ trợ",

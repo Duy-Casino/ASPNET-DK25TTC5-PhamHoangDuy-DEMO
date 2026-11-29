@@ -72,6 +72,12 @@ public enum CourseDeliveryMode { SelfPaced, LiveOnline, Blended, InPerson }
 public enum MeetingPlatform { Zoom, GoogleMeet, MicrosoftTeams, Other, InPerson }
 
 /// <summary>
+/// Vị trí banner quảng cáo. HomeHero: dải lớn sau "Khóa học nổi bật" (tối đa 3, xoay vòng). HomeMiddle: giữa trang chủ.
+/// CatalogInline: một dải trong danh sách khóa học (trang 1). SideRail: hai cột hai bên trang chủ, chỉ màn hình rất rộng.
+/// </summary>
+public enum AdPlacement { HomeHero, HomeMiddle, CatalogInline, SideRail }
+
+/// <summary>
 /// Open: đang tuyển sinh. Confirmed: đã đủ điều kiện mở lớp. Ongoing: đang học. Completed: đã kết thúc. Cancelled: đã hủy.
 /// </summary>
 public enum ClassStatus { Open, Confirmed, Ongoing, Completed, Cancelled }

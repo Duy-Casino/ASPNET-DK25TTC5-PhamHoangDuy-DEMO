@@ -73,6 +73,7 @@ const AdminLearningPage = lazy(() => learningAdmin().then((m) => ({ default: m.A
 const AdminEnrollmentDetailPage = lazy(() => learningAdmin().then((m) => ({ default: m.AdminEnrollmentDetailPage })))
 const AdminSupportRequestsPage = lazy(() => learningAdmin().then((m) => ({ default: m.AdminSupportRequestsPage })))
 const AdminBundlesPage = lazy(() => import('./pages/admin/AdminBundlesPage'))
+const AdminAdsPage = lazy(() => import('./pages/admin/AdminAdsPage'))
 const adminTools = () => import('./pages/admin/AdminToolsPages')
 const AdminReviewsPage = lazy(() => adminTools().then((m) => ({ default: m.AdminReviewsPage })))
 const AdminInstructorApplicationsPage = lazy(() => adminTools().then((m) => ({ default: m.AdminInstructorApplicationsPage })))
@@ -198,6 +199,7 @@ export default function App() {
           <Route path="hoan-tien" element={<AdminRefundRequestsPage />} />
           <Route path="chi-tra" element={<AdminPayoutsPage />} />
           <Route path="combo" element={<AdminBundlesPage />} />
+          <Route path="quang-cao" element={<AdminAdsPage />} />
           <Route path="hoc-tap" element={<AdminLearningPage />} />
           <Route path="hoc-tap/:id" element={<AdminEnrollmentDetailPage />} />
           <Route path="ho-tro-hoc-tap" element={<AdminSupportRequestsPage />} />

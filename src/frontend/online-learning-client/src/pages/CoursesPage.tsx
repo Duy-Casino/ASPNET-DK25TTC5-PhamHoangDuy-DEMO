@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { deliveryModeShort } from '../services/classApi'
 import type { DeliveryMode } from '../types/api'
 import { SlidersHorizontal, X } from 'lucide-react'
+import { WideAd, useAds } from '../components/ads/AdSlots'
 import { CourseGrid } from '../components/course/CourseCard'
 import { EmptyState, ErrorState, PageHeader, Pagination } from '../components/ui'
 import { useAsync } from '../hooks/useAsync'
@@ -52,6 +53,7 @@ export default function CoursesPage() {
   })
 
   const categories = useAsync(() => catalogService.categories(), [])
+  const ads = useAds()
 
   const query: CourseSearchParams = {
     keyword: keyword || undefined,
@@ -73,6 +75,8 @@ export default function CoursesPage() {
   }
 
   const result = useAsync(() => catalogService.search(query), [params.toString()], { retries: 2 })
+  const items = result.data?.items ?? []
+  const inlineAd = page === 1 && !result.loading ? ads?.catalogInline[0] : undefined
 
   const update = (changes: Record<string, string | null>) => {
     const next = new URLSearchParams(params)
@@ -207,7 +211,16 @@ export default function CoursesPage() {
             </EmptyState>
           ) : (
             <>
-              <CourseGrid courses={result.data?.items ?? []} loading={result.loading} skeletons={6} columns={3} />
+              {/* Trang 1 có từ 7 khóa trở lên: chèn một dải quảng cáo sau 6 khóa đầu (không chen giữa các thẻ khóa học) */}
+              {inlineAd && items.length > 6 ? (
+                <>
+                  <CourseGrid courses={items.slice(0, 6)} columns={3} />
+                  <WideAd ad={inlineAd} aspect="aspect-[4/1] sm:aspect-[8/1]" className="my-8" />
+                  <CourseGrid courses={items.slice(6)} columns={3} eagerCount={0} />
+                </>
+              ) : (
+                <CourseGrid courses={items} loading={result.loading} skeletons={6} columns={3} />
+              )}
               <div className="mt-12">
                 <Pagination page={page} totalPages={result.data?.totalPages ?? 1} onChange={(p) => { update({ page: String(p) }); window.scrollTo({ top: 0, behavior: 'smooth' }) }} />
               </div>

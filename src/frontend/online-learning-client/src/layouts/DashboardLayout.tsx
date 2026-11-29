@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   Award, BarChart3, Gift, CreditCard, BookOpen, ClipboardList, FolderTree, IdCard, LayoutDashboard, LogOut, Menu, MessageSquare, MessagesSquare, Receipt, ShieldCheck, Tag, User, Users, X, type LucideIcon, Building2, CalendarClock, Wallet, Banknote, RotateCcw, Heart, Layers, MessageCircleQuestion, GraduationCap, LifeBuoy, Star, UserCheck, Megaphone, LineChart, History, Settings, Activity,
-} from 'lucide-react'
+Presentation, } from 'lucide-react'
 import { toast } from 'sonner'
 import { Avatar, Logo } from '../components/ui'
 import { useAuth } from '../hooks/useAuth'
@@ -70,6 +70,7 @@ const areas: Record<Area, { title: string; items: NavItem[] }> = {
       { to: '/quan-tri/chi-tra', label: 'Chi trả giảng viên', icon: Banknote },
       { to: '/quan-tri/ma-giam-gia', label: 'Mã giảm giá', icon: Tag },
       { to: '/quan-tri/combo', label: 'Combo', icon: Layers },
+      { to: '/quan-tri/quang-cao', label: 'Quảng cáo', icon: Presentation },
       { to: '/quan-tri/diem-thuong', label: 'Điểm thưởng', icon: Gift },
       { to: '/quan-tri/thong-bao', label: 'Gửi thông báo', icon: Megaphone, group: 'Hệ thống' },
       { to: '/quan-tri/nhat-ky', label: 'Nhật ký quản trị', icon: History },

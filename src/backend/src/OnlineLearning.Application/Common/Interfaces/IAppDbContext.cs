@@ -47,6 +47,7 @@ public interface IAppDbContext
     DbSet<RefundRequest> RefundRequests { get; }
     DbSet<WishlistItem> WishlistItems { get; }
     DbSet<Bundle> Bundles { get; }
+    DbSet<AdBanner> AdBanners { get; }
     DbSet<BundleCourse> BundleCourses { get; }
     DbSet<CourseGift> CourseGifts { get; }
     DbSet<LessonQuestion> LessonQuestions { get; }

@@ -5,7 +5,7 @@ Thư mục này chứa những gì cần để cài đặt EduViet trên một m
 | Thành phần | Nội dung |
 | --- | --- |
 | [`run-demo.ps1`](run-demo.ps1) | Script PowerShell: kiểm tra công cụ, đặt bí mật lần đầu, cài gói npm, mở API và web trong hai cửa sổ |
-| [`database/`](database/) | Script SQL Server: `full-schema.sql` (toàn bộ 64 bảng, sinh từ 13 migration), script migration từng bước (idempotent) và `schema.sql` (bản thiết kế ban đầu có chú thích) |
+| [`database/`](database/) | Script SQL Server: `full-schema.sql` (toàn bộ 65 bảng, sinh từ 14 migration), script migration từng bước (idempotent) và `schema.sql` (bản thiết kế ban đầu có chú thích) |
 | [`test-data/`](test-data/) | Mô tả dữ liệu thử: tài khoản, khóa học, mã giảm giá, và cách tạo lại dữ liệu khớp với kết quả báo cáo |
 
 Ứng dụng là website (API + giao diện web), không có tệp cài đặt `.exe`. Bộ cài .NET SDK, Node.js và SQL Server không lưu trong repository vì dung lượng lớn và có giấy phép riêng. Liên kết tải chính thức nằm ở [`../soft/`](../soft/README.md).
@@ -81,8 +81,9 @@ Chọn một trong hai cách tạo CSDL `OnlineLearningDb`:
   11. `database/migration-Organizations.sql` (đơn vị liên kết, thành viên, lời mời; cột đơn vị trên khóa học, sổ thu nhập và yêu cầu rút tiền)
   12. `database/migration-CourseClasses.sql` (hình thức khóa học; lớp học, buổi học, điểm danh; cột lớp trên giỏ hàng, đơn hàng, ghi danh)
   13. `database/migration-ClassSessionReminders.sql` (mốc đã gửi nhắc "sắp đến giờ học" của buổi học)
+  14. `database/migration-AdBanners.sql` (banner quảng cáo: vị trí, ảnh, liên kết, lịch chạy, lượt hiển thị và nhấn)
 
-  Các script migration đều idempotent, chạy lại không gây lỗi. Hoặc chạy một lần `database/full-schema.sql` trên CSDL trống để tạo đủ 64 bảng. `database/schema.sql` là bản thiết kế ban đầu (giai đoạn 1) có chú thích, dùng để đọc.
+  Các script migration đều idempotent, chạy lại không gây lỗi. Hoặc chạy một lần `database/full-schema.sql` trên CSDL trống để tạo đủ 65 bảng. `database/schema.sql` là bản thiết kế ban đầu (giai đoạn 1) có chú thích, dùng để đọc.
 
 Sau đó đặt chuỗi kết nối và chạy API:
 

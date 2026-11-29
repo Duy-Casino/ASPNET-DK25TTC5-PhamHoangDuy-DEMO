@@ -4,6 +4,7 @@ import {
   ArrowRight, Award, BadgeCheck, BarChart3, BookOpen, Briefcase, Building2, CheckCircle2, ChevronRight, Code2, CreditCard, FileSpreadsheet, Languages, Lock,
   Megaphone, MessagesSquare, Palette, Play, PlayCircle, QrCode, Quote, Radio, RefreshCw, Search, ShieldCheck, Users, type LucideIcon,
 } from 'lucide-react'
+import { HomeHeroAds, SideRails, WideAd, useAds } from '../components/ads/AdSlots'
 import { CourseGrid } from '../components/course/CourseCard'
 import { ResponsiveImg, Avatar, DecorBlobs, ErrorState, RatingStars, SectionHeading, Skeleton } from '../components/ui'
 import { site } from '../config/site'
@@ -811,20 +812,24 @@ export default function HomePage() {
   })
   // Tự thử lại 2 lần khi API chưa sẵn sàng (vừa khởi động, mạng chập chờn) trước khi báo lỗi
   const { data, loading, error, reload } = useAsync(() => catalogService.home(), [], { retries: 2 })
+  const ads = useAds()
 
   return (
     <>
+      {ads && <SideRails ads={ads.sideRail} />}
       <Hero data={data} />
       {loading && <HomeSkeleton />}
       {error && <div className="container-page py-24"><ErrorState message={error} onRetry={reload} /></div>}
       {data && (
         <>
           <FeaturedCourses data={data} />
+          {ads && <HomeHeroAds ads={ads.homeHero} />}
           <UpcomingClasses data={data} />
           <Benefits data={data} />
           <CategoryTabs data={data} />
           <Journey />
           <Testimonials data={data} />
+          {ads && <WideAd ad={ads.homeMiddle[0]} aspect="aspect-[16/5] sm:aspect-[32/5]" dismissible className="container-page pb-20 md:pb-24" />}
           <Instructors data={data} />
           <CourseBlock id="newest-title" eyebrow="Mới cập nhật" title="Mới xuất bản" lead="Những khóa học vừa qua kiểm duyệt."
             courses={data.newest} link="/khoa-hoc?sort=newest" />
