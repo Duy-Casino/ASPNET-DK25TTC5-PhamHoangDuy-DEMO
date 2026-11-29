@@ -46,7 +46,20 @@ builder.Services
             NameClaimType = "name",
             RoleClaimType = "role",
         };
+        // SignalR (WebSocket) không gửi được header Authorization: nhận token qua query access_token cho đường dẫn /hubs
+        options.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = ctx =>
+            {
+                var token = ctx.Request.Query["access_token"];
+                if (!string.IsNullOrEmpty(token) && ctx.HttpContext.Request.Path.StartsWithSegments("/hubs")) ctx.Token = token;
+                return Task.CompletedTask;
+            },
+        };
     });
+// Cùng định dạng JSON với API (enum dạng chuỗi) để client dùng chung kiểu dữ liệu
+builder.Services.AddSignalR().AddJsonProtocol(o => o.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+builder.Services.AddScoped<OnlineLearning.Application.Features.Support.ISupportChatNotifier, OnlineLearning.API.Common.SignalRSupportChatNotifier>();
 builder.Services.AddAuthorization();
 
 // ---------- MVC, validation, lỗi ----------
@@ -73,6 +86,12 @@ builder.Services.AddRateLimiter(options =>
             : RateLimitPartition.GetFixedWindowLimiter(
                 http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = 60, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+    options.AddPolicy(RateLimitPolicies.Chat, http =>
+        rateLimitOff
+            ? RateLimitPartition.GetNoLimiter("off")
+            : RateLimitPartition.GetFixedWindowLimiter(
+                http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = 40, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
 });
 
 // ---------- CORS ----------
@@ -146,6 +165,7 @@ app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+app.MapHub<OnlineLearning.API.Common.SupportHub>(OnlineLearning.API.Common.SupportHub.Path);
 
 app.MapGet("/api/health", async (AppDbContext db) =>
 {

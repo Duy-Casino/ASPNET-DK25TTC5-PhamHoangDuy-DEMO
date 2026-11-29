@@ -7,4 +7,7 @@ public static class RateLimitPolicies
 
     /// <summary>Tạo giao dịch và IPN: 60 yêu cầu / phút / IP.</summary>
     public const string Payment = "payment";
+
+    /// <summary>Chat tư vấn phía khách (bắt đầu, gửi tin): 40 yêu cầu / phút / IP.</summary>
+    public const string Chat = "chat";
 }

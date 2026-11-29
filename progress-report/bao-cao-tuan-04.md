@@ -22,6 +22,7 @@
 - Dữ liệu mẫu thêm 4 đơn vị liên kết (tiếng Anh, tiếng Trung, quản trị doanh nghiệp, tin học) với 14 khóa học theo lĩnh vực.
 - Đa dạng **hình thức khóa học**: tự học, lớp trực tuyến (Zoom, Google Meet, Teams), kết hợp, học tại địa điểm. Khóa theo lớp có sĩ số giới hạn, số tối thiểu để mở lớp, tự mở hoặc hủy lớp khi đến hạn, lịch học có điểm danh; Admin quản lý lớp, xếp/chuyển lớp, chỉnh quy tắc lớp học. CSDL thêm 3 bảng (64 bảng), migration thứ 12 `CourseClasses`. Trang Lịch học của học viên có link phòng học, thêm vào lịch, thông báo của lớp, nhắn tin giảng viên, nhắc trước 24 giờ và trước 60 phút; giảng viên gửi thông báo cho cả lớp (migration thứ 13 `ClassSessionReminders`).
 - **Banner quảng cáo** cho nhãn hàng, đối tác ở 4 vị trí có giới hạn (dải lớn trang chủ, giữa trang, trong danh sách khóa học, cột hai bên màn hình rộng), luôn có nhãn "Quảng cáo", không xuất hiện ở trang học và thanh toán; Admin quản lý, xem lượt hiển thị, lượt nhấn, CTR. Migration thứ 14 `AdBanners` (65 bảng).
+- **Liên hệ và chat tư vấn**: cụm nút nổi gọi hotline, chat Zalo, chat Fanpage (Messenger) và chat trực tuyến trên web; chat realtime bằng SignalR giữa khách (không cần đăng nhập) và tư vấn viên, có báo đang nhập, tin chưa đọc, kết thúc và mở lại; Admin trả lời ở trang Chat tư vấn, đổi kênh liên hệ trong Cài đặt. Migration thứ 15 `SupportChat` (67 bảng).
 - Kiểm thử: **backend 96/96, E2E 38/38** đạt.
 
 | Chỉ số | Cuối tuần 03 | Hiện tại (29/11) |
@@ -29,7 +30,7 @@
 | Test backend | 55 | 96 |
 | Kịch bản E2E | 27 | 38 |
 | Bảng dữ liệu | 44 | 64 |
-| Migration CSDL | 5 | 14 (thêm `SalesGrowth`, `LearnerTools`, `LearningSupport`, `AdminTools`, `LessonSubtitles`, `Organizations`, `CourseClasses`, `ClassSessionReminders`, `AdBanners`) |
+| Migration CSDL | 5 | 15 (thêm `SalesGrowth`, `LearnerTools`, `LearningSupport`, `AdminTools`, `LessonSubtitles`, `Organizations`, `CourseClasses`, `ClassSessionReminders`, `AdBanners`, `SupportChat`) |
 
 ## 2. Công việc theo ngày
 

@@ -50,6 +50,7 @@ public static class DependencyInjection
         services.Configure<Application.Features.Learning.StudyReminderOptions>(configuration.GetSection(Application.Features.Learning.StudyReminderOptions.SectionName));
         services.Configure<Application.Features.Classes.ClassOptions>(configuration.GetSection(Application.Features.Classes.ClassOptions.SectionName));
         services.Configure<Application.Features.Ads.AdOptions>(configuration.GetSection(Application.Features.Ads.AdOptions.SectionName));
+        services.Configure<Application.Features.Support.SupportOptions>(configuration.GetSection(Application.Features.Support.SupportOptions.SectionName));
         services.Configure<Application.Features.Growth.CartReminderOptions>(configuration.GetSection(Application.Features.Growth.CartReminderOptions.SectionName));
         services.Configure<Application.Features.Orders.InvoiceOptions>(configuration.GetSection(Application.Features.Orders.InvoiceOptions.SectionName));
         services.Configure<SmtpOptions>(configuration.GetSection(SmtpOptions.SectionName));

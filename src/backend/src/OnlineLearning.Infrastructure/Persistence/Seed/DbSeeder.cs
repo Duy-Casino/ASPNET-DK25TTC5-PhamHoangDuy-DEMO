@@ -121,6 +121,13 @@ public static class DbSeeder
             logger.LogInformation("Đã tạo banner quảng cáo mẫu.");
         }
 
+        if (!await db.SupportChats.AnyAsync(ct))
+        {
+            SeedSupportChats(db);
+            await db.SaveChangesAsync(ct);
+            logger.LogInformation("Đã tạo cuộc trò chuyện tư vấn mẫu.");
+        }
+
         if (!await db.InstructorExperiences.AnyAsync(ct))
         {
             await SeedInstructorProfilesAsync(db, ct);
@@ -165,6 +172,38 @@ public static class DbSeeder
             if (table is not null && missing.Contains(table)) await db.Database.ExecuteSqlRawAsync(stmt, ct);
         }
         logger.LogInformation("DB demo: đã tạo thêm {Count} bảng mới: {Tables}", missing.Count, string.Join(", ", missing));
+    }
+
+    /// <summary>Hai cuộc trò chuyện tư vấn mẫu của khách chưa đăng nhập (một đang chờ trả lời, một đã kết thúc).</summary>
+    private static void SeedSupportChats(AppDbContext db)
+    {
+        var now = DateTime.UtcNow;
+        SupportChat Chat(string name, string? contact, string page, SupportChatStatus status, int minutesAgo, int unread, params (SupportSender Sender, string Body, int MinutesAgo)[] messages)
+        {
+            var chat = new SupportChat
+            {
+                Id = Guid.NewGuid(), VisitorKey = Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(24)).ToLowerInvariant(),
+                VisitorName = name, VisitorContact = contact, PageUrl = page, Status = status, CreatedAt = now.AddMinutes(-minutesAgo),
+                LastMessageAt = now.AddMinutes(-messages.Where(m => m.Sender != SupportSender.System).Min(m => m.MinutesAgo)),
+                LastMessagePreview = messages.Last(m => m.Sender != SupportSender.System).Body, UnreadByAgent = unread,
+                ClosedAt = status == SupportChatStatus.Closed ? now.AddMinutes(-messages.Min(m => m.MinutesAgo)) : null,
+            };
+            foreach (var (sender, body, ago) in messages)
+                chat.Messages.Add(new SupportChatMessage { ChatId = chat.Id, Sender = sender, Body = body, CreatedAt = now.AddMinutes(-ago) });
+            db.SupportChats.Add(chat);
+            return chat;
+        }
+
+        Chat("Chị Ngọc Hân", "0909 123 456", "/khoa-hoc/luyen-noi-ielts-speaking-lop-truc-tuyen-buoi-toi", SupportChatStatus.Open, 12, 2,
+            (SupportSender.Visitor, "Cho mình hỏi lớp IELTS Speaking K15 còn chỗ không ạ?", 12),
+            (SupportSender.System, "Cảm ơn bạn đã liên hệ EduViet! Tư vấn viên sẽ trả lời trong ít phút.", 12),
+            (SupportSender.Visitor, "Nếu bận buổi tối thứ 4 thì có xem lại bản ghi được không?", 10));
+        Chat("Anh Minh", null, "/khoa-hoc/excel-tu-co-ban-den-nang-cao", SupportChatStatus.Closed, 1500, 0,
+            (SupportSender.Visitor, "Khóa Excel có cấp chứng chỉ không bạn?", 1500),
+            (SupportSender.System, "Cảm ơn bạn đã liên hệ EduViet! Tư vấn viên sẽ trả lời trong ít phút.", 1500),
+            (SupportSender.Agent, "Dạ có ạ. Hoàn thành các bài bắt buộc và bài kiểm tra là anh nhận chứng chỉ PDF có mã xác minh.", 1495),
+            (SupportSender.Visitor, "Cảm ơn bạn nhé!", 1490),
+            (SupportSender.System, "Tư vấn viên đã kết thúc cuộc trò chuyện. Bạn vẫn có thể nhắn tiếp nếu cần hỗ trợ thêm.", 1485));
     }
 
     /// <summary>Banner quảng cáo mẫu của các đơn vị liên kết (ảnh SVG đóng gói cùng Frontend, liên kết trong trang).</summary>

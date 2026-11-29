@@ -42,6 +42,7 @@ export interface PublicSettings {
   refundRequestDays: number; refundMaxProgressPercent: number; instructorSharePercent: number
   sellerName: string; sellerEmail: string | null; sellerPhone: string | null; sellerAddress: string | null
   googleClientId: string | null
+  support?: { hotline: string | null; zalo: string | null; facebookPage: string | null; liveChatEnabled: boolean; workingHours: string | null } | null
 }
 
 export interface ReportCourse {

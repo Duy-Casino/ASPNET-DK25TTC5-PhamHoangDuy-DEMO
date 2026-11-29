@@ -34,6 +34,8 @@ export default defineConfig({
       // Gọi /api/* từ client sẽ được chuyển tới ASP.NET Core API khi chạy dev
       '/uploads': { target: process.env.API_PROXY_TARGET ?? 'http://localhost:5080', changeOrigin: true },
       '/sitemap.xml': { target: process.env.API_PROXY_TARGET ?? 'http://localhost:5080', changeOrigin: true },
+      // Kênh realtime chat tư vấn (SignalR, WebSocket)
+      '/hubs': { target: process.env.API_PROXY_TARGET ?? 'http://localhost:5080', changeOrigin: true, ws: true },
       '/api': {
         target: process.env.API_PROXY_TARGET ?? 'http://localhost:5080',
         changeOrigin: true,

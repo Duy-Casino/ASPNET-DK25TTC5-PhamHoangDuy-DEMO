@@ -48,6 +48,8 @@ public interface IAppDbContext
     DbSet<WishlistItem> WishlistItems { get; }
     DbSet<Bundle> Bundles { get; }
     DbSet<AdBanner> AdBanners { get; }
+    DbSet<SupportChat> SupportChats { get; }
+    DbSet<SupportChatMessage> SupportChatMessages { get; }
     DbSet<BundleCourse> BundleCourses { get; }
     DbSet<CourseGift> CourseGifts { get; }
     DbSet<LessonQuestion> LessonQuestions { get; }

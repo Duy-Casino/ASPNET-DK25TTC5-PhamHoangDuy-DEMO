@@ -33,6 +33,12 @@ public static class SettingCatalog
         new("Classes:ReminderHoursBefore", "Lớp học theo lịch", "Nhắc lịch học trước buổi học (giờ)", "Gửi thông báo và email cho học viên của lớp", SettingType.Integer, 1, 168),
         new("Classes:SoonReminderMinutes", "Lớp học theo lịch", "Nhắc \"sắp đến giờ học\" trước buổi học (phút)", "Thông báo trong hệ thống kèm nút vào lớp", SettingType.Integer, 5, 240),
         new("Classes:AtRiskDays", "Lớp học theo lịch", "Cảnh báo lớp sắp hết hạn đăng ký mà chưa đủ tối thiểu (ngày)", "Hiện ở trang Lớp học của Admin", SettingType.Integer, 1, 30),
+        new("Support:LiveChatEnabled", "Liên hệ và chat tư vấn", "Bật chat tư vấn trực tuyến trên web", "Tắt thì nút chat ẩn, vẫn giữ hotline, Zalo, Fanpage", SettingType.Boolean),
+        new("Support:Hotline", "Liên hệ và chat tư vấn", "Số hotline", "Để trống để ẩn nút gọi", SettingType.Text),
+        new("Support:Zalo", "Liên hệ và chat tư vấn", "Zalo (số điện thoại hoặc ID Official Account)", "Mở https://zalo.me/...; để trống để ẩn", SettingType.Text),
+        new("Support:FacebookPage", "Liên hệ và chat tư vấn", "Fanpage Facebook (tên hoặc ID trang)", "Mở Messenger https://m.me/...; để trống để ẩn", SettingType.Text),
+        new("Support:WorkingHours", "Liên hệ và chat tư vấn", "Giờ làm việc của tư vấn viên", null, SettingType.Text),
+        new("Support:WelcomeMessage", "Liên hệ và chat tư vấn", "Tin nhắn chào tự động", "Gửi ngay khi khách bắt đầu chat", SettingType.Text),
         new("Ads:Enabled", "Quảng cáo", "Hiện banner quảng cáo trên trang", "Tắt để ẩn mọi banner; vẫn quản lý được ở trang Quảng cáo", SettingType.Boolean),
         new("Ads:ShowSideRails", "Quảng cáo", "Hiện hai cột quảng cáo hai bên trang chủ", "Chỉ hiện trên màn hình rộng từ 1760px, không che nội dung", SettingType.Boolean),
         new("Invoice:SellerName", "Thông tin bên bán (biên nhận)", "Tên bên bán", null, SettingType.Text),
@@ -53,7 +59,10 @@ public sealed record SettingDto(string Key, string Group, string Label, string? 
     string? Value, bool IsOverridden, DateTime? UpdatedAt);
 public sealed record SaveSettingsRequest(IReadOnlyDictionary<string, string?> Values);
 public sealed record PublicSettingsDto(int RefundRequestDays, decimal RefundMaxProgressPercent, decimal InstructorSharePercent,
-    string SellerName, string? SellerEmail, string? SellerPhone, string? SellerAddress, string? GoogleClientId = null);
+    string SellerName, string? SellerEmail, string? SellerPhone, string? SellerAddress, string? GoogleClientId = null, SupportContactDto? Support = null);
+
+/// <summary>Kênh liên hệ hiện ở cụm nút nổi trên web.</summary>
+public sealed record SupportContactDto(string? Hotline, string? Zalo, string? FacebookPage, bool LiveChatEnabled, string? WorkingHours);
 
 /// <summary>Đọc giá trị cấu hình hiện hành và áp dụng giá trị mới vào cấu hình đang chạy (triển khai ở Infrastructure).</summary>
 public interface IRuntimeSettings
@@ -133,7 +142,10 @@ public sealed class SettingsService(IAppDbContext db, IRuntimeSettings runtime, 
         decimal D(string k, decimal d) => decimal.TryParse(runtime.Get(k), NumberStyles.Number, CultureInfo.InvariantCulture, out var v) ? v : d;
         return new PublicSettingsDto(I("Revenue:RefundRequestDays", 7), D("Revenue:RefundMaxProgressPercent", 20), D("Revenue:InstructorSharePercent", 70),
             runtime.Get("Invoice:SellerName") ?? "EduViet", runtime.Get("Invoice:SellerEmail"), runtime.Get("Invoice:SellerPhone"), runtime.Get("Invoice:SellerAddress"),
-            runtime.Get("Authentication:Google:ClientId") is { Length: > 0 } gid ? gid : null);
+            runtime.Get("Authentication:Google:ClientId") is { Length: > 0 } gid ? gid : null,
+            new SupportContactDto(Text("Support:Hotline"), Text("Support:Zalo"), Text("Support:FacebookPage"),
+                !string.Equals(runtime.Get("Support:LiveChatEnabled"), "false", StringComparison.OrdinalIgnoreCase), Text("Support:WorkingHours")));
+        string? Text(string k) => runtime.Get(k) is { Length: > 0 } v ? v.Trim() : null;
     }
 }
 

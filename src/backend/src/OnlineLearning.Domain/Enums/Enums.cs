@@ -77,6 +77,12 @@ public enum MeetingPlatform { Zoom, GoogleMeet, MicrosoftTeams, Other, InPerson 
 /// </summary>
 public enum AdPlacement { HomeHero, HomeMiddle, CatalogInline, SideRail }
 
+/// <summary>Phiên chat tư vấn: Open đang mở, Closed đã kết thúc.</summary>
+public enum SupportChatStatus { Open, Closed }
+
+/// <summary>Người gửi tin trong chat tư vấn.</summary>
+public enum SupportSender { Visitor, Agent, System }
+
 /// <summary>
 /// Open: đang tuyển sinh. Confirmed: đã đủ điều kiện mở lớp. Ongoing: đang học. Completed: đã kết thúc. Cancelled: đã hủy.
 /// </summary>

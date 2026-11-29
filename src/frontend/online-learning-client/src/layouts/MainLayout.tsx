@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type ReactNode, type RefObject } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { ContactDock } from '../components/support/ContactDock'
 import {
   ArrowRight, Bell, BookOpen, Building2, ChevronDown, GraduationCap, Home, LogOut, Mail, MapPin, Menu, Phone, Search, ShieldCheck, ShoppingCart, X, Layers,
 } from 'lucide-react'
@@ -619,6 +620,7 @@ export default function MainLayout() {
         <Outlet />
       </main>
       <Footer />
+      <ContactDock />
     </div>
   )
 }
