@@ -30,6 +30,8 @@ public interface IClassService
 {
     // ----- Công khai và mua hàng -----
     Task<IReadOnlyList<ClassSummaryDto>> ListForCourseAsync(Guid courseId, CancellationToken ct = default);
+    /// <summary>Lớp sắp khai giảng còn nhận đăng ký và còn chỗ (khóa đã xuất bản), mỗi khóa lấy lớp gần nhất.</summary>
+    Task<IReadOnlyList<ClassSummaryDto>> ListUpcomingAsync(int take, CancellationToken ct = default);
     /// <summary>Kiểm tra lựa chọn lớp khi thêm giỏ/đặt hàng: khóa theo lớp bắt buộc chọn lớp còn nhận đăng ký và còn chỗ.</summary>
     Task<Error?> ValidateSelectionAsync(IReadOnlyCollection<(Course Course, Guid? ClassId)> lines, CancellationToken ct = default);
     /// <summary>Sau khi ghi danh: lớp đủ số tối thiểu thì tự xác nhận mở lớp.</summary>
@@ -122,6 +124,16 @@ public sealed class ClassService(
         // Lớp chưa kết thúc và chưa hủy
         return await SummariesAsync(db.CourseClasses.Where(c => c.CourseId == courseId && c.Status != ClassStatus.Cancelled
             && c.Status != ClassStatus.Completed && c.EndDate >= now), ct);
+    }
+
+    public async Task<IReadOnlyList<ClassSummaryDto>> ListUpcomingAsync(int take, CancellationToken ct = default)
+    {
+        var now = clock.UtcNow;
+        var candidates = await SummariesAsync(db.CourseClasses.Where(c => (c.Status == ClassStatus.Open || c.Status == ClassStatus.Confirmed)
+            && c.RegistrationDeadline > now && c.Course.Status == CourseStatus.Published && !c.Course.IsDeleted
+            && c.Course.DeliveryMode != CourseDeliveryMode.SelfPaced), ct);
+        return candidates.Where(c => c.IsRegistrationOpen).GroupBy(c => c.CourseId).Select(g => g.First())
+            .OrderBy(c => c.StartDate).Take(take).ToList();
     }
 
     public async Task<Error?> ValidateSelectionAsync(IReadOnlyCollection<(Course Course, Guid? ClassId)> lines, CancellationToken ct = default)

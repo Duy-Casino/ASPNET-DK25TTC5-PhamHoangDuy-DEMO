@@ -137,7 +137,13 @@ public sealed class CatalogService(IAppDbContext db, IFileStorage storage, Class
             await Published.Select(c => c.InstructorId).Distinct().CountAsync(ct),
             await db.Certificates.CountAsync(c => !c.IsRevoked, ct));
 
-        return new HomeDto(featured, newest, bestSelling, categories, await GetFeaturedInstructorsAsync(6, ct), testimonials, stats);
+        var upcomingClasses = await classes.ListUpcomingAsync(4, ct);
+        var courseIds = upcomingClasses.Select(c => c.CourseId).ToList();
+        var upcomingCourses = await Published.Where(c => courseIds.Contains(c.Id)).Select(ToSummary).ToDictionaryAsync(c => c.Id, ct);
+        var upcoming = upcomingClasses.Where(c => upcomingCourses.ContainsKey(c.CourseId))
+            .Select(c => new UpcomingClassDto(c, upcomingCourses[c.CourseId])).ToList();
+
+        return new HomeDto(featured, newest, bestSelling, categories, await GetFeaturedInstructorsAsync(6, ct), testimonials, stats, upcoming);
     }
 
     public async Task<PagedResult<CourseSummaryDto>> SearchAsync(CourseSearchQuery q, CancellationToken ct = default)
@@ -163,6 +169,7 @@ public sealed class CatalogService(IAppDbContext db, IFileStorage storage, Class
             query = query.Where(c => c.Organization != null && c.Organization.Slug == org && c.Organization.Status == OrganizationStatus.Active);
         }
         if (q.Mode is { } mode) query = query.Where(c => c.DeliveryMode == mode);
+        if (q.ByClass == true) query = query.Where(c => c.DeliveryMode != CourseDeliveryMode.SelfPaced);
         if (q.Level is { } level) query = query.Where(c => c.Level == level);
         if (q.InstructorId is { } iid) query = query.Where(c => c.InstructorId == iid);
         if (q.MinRating is { } minRating) query = query.Where(c => c.AverageRating >= minRating);

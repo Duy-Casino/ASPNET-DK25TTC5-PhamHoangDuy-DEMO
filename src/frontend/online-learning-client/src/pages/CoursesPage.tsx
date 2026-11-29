@@ -36,7 +36,8 @@ export default function CoursesPage() {
   const keyword = params.get('keyword') ?? ''
   const category = params.get('category') ?? ''
   const organization = params.get('don-vi') ?? ''
-  const mode = (params.get('mode') ?? '') as DeliveryMode | ''
+  // mode=lop: mọi khóa học theo lớp (lớp trực tuyến, kết hợp, học tại địa điểm)
+  const mode = (params.get('mode') ?? '') as DeliveryMode | 'lop' | ''
   const level = (params.get('level') ?? '') as CourseLevel | ''
   const sort = (params.get('sort') ?? 'newest') as NonNullable<CourseSearchParams['sort']>
   const minRating = params.get('minRating') ?? ''
@@ -56,7 +57,8 @@ export default function CoursesPage() {
     keyword: keyword || undefined,
     category: category || undefined,
     organization: organization || undefined,
-    mode: mode || undefined,
+    mode: mode && mode !== 'lop' ? mode : undefined,
+    byClass: mode === 'lop' ? true : undefined,
     level: level || undefined,
     sort,
     minRating: minRating ? Number(minRating) : undefined,
@@ -105,6 +107,7 @@ export default function CoursesPage() {
         <legend className="mb-3 font-bold">Hình thức học</legend>
         <div className="flex flex-col gap-1">
           <FilterOption checked={!mode} onChange={() => update({ mode: null })} name="mode">Mọi hình thức</FilterOption>
+          <FilterOption checked={mode === 'lop'} onChange={() => update({ mode: 'lop' })} name="mode">Mọi khóa học theo lớp</FilterOption>
           {(Object.keys(deliveryModeShort) as DeliveryMode[]).map((m) => (
             <FilterOption key={m} checked={mode === m} onChange={() => update({ mode: m })} name="mode">{deliveryModeShort[m]}</FilterOption>
           ))}

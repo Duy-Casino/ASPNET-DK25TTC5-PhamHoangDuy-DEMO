@@ -212,6 +212,8 @@ export interface HomeData {
   featuredInstructors: InstructorProfile[]
   testimonials: Testimonial[]
   stats: { totalCourses: number; totalStudents: number; totalInstructors: number; totalCertificates: number }
+  /** Lớp sắp khai giảng còn chỗ, mỗi khóa một lớp gần nhất */
+  upcomingClasses?: { class: ClassSummary; course: CourseSummary }[]
 }
 
 export interface CurriculumLesson {

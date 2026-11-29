@@ -18,6 +18,16 @@ test.describe('Trang công khai', () => {
     await expect(second).toHaveAttribute('aria-selected', 'true')
     await expect(page.getByRole('tabpanel').getByRole('heading', { level: 3 })).toHaveText(secondName)
 
+    // Lớp sắp khai giảng: thẻ có số chỗ còn lại; "Xem tất cả lớp" lọc mọi khóa học theo lớp
+    const upcoming = page.getByRole('region', { name: 'Lớp sắp khai giảng' })
+    await expect(upcoming.getByText(/Còn \d+\/\d+ chỗ/).first()).toBeVisible()
+    await upcoming.getByRole('link', { name: 'Xem tất cả lớp' }).click()
+    await expect(page).toHaveURL(/mode=lop/)
+    await expect(page.getByLabel('Mọi khóa học theo lớp').first()).toBeChecked()
+    await expect(page.getByText('Kết hợp', { exact: true }).first()).toBeVisible()
+    await expect(page.getByText('Lớp trực tuyến', { exact: true }).first()).toBeVisible()
+    await page.goto('/')
+
     // Menu "Khóa học" trên header liệt kê lĩnh vực
     await page.getByRole('navigation', { name: 'Chính' }).getByRole('button', { name: 'Khóa học' }).click()
     await page.locator('#courses-menu').getByRole('link', { name: /Lập trình/ }).click()

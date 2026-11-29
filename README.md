@@ -299,6 +299,7 @@ Mỗi khi hoàn thành một tính năng, thêm một dòng vào bảng này và
 | 29/11/2026 | Hình thức khóa học (tự học, lớp trực tuyến, kết hợp, học tại địa điểm) và lớp học: giới hạn sĩ số, tối thiểu để mở lớp, tự mở/hủy lớp đến hạn, chọn lớp khi mua, lịch học và vào lớp (Zoom, Google Meet, Teams) có điểm danh, chuyển lớp, nhắc lịch; quản lý lớp cho giảng viên; trang Lớp học, xếp/chuyển lớp, cài đặt quy tắc lớp cho Admin; 4 khóa theo lớp mẫu. Thêm 3 bảng (64 bảng), migration `CourseClasses` | 96/96 backend, 38/38 E2E |
 | 29/11/2026 | Trang Lịch học đầy đủ cho học viên đã đăng ký lớp: link phòng học, mã phòng, mật khẩu, đếm ngược buổi tới, thêm vào Google Calendar/tải .ics, thông báo của lớp, nhắn tin giảng viên và liên hệ đơn vị, thông tin khóa học, đơn hàng và chính sách; nhắc "sắp đến giờ học" trước 60 phút; giảng viên gửi thông báo cho lớp. Migration `ClassSessionReminders` | 96/96 backend, 38/38 E2E |
 | 29/11/2026 | Thiết kế lại giao diện theo hướng A (mockup tạo bằng Higgsfield Ideogram 4.0): trang chủ có ô tìm kiếm, dải lĩnh vực, mục "Khóa học nổi bật" và "Lớp sắp khai giảng"; thẻ khóa học có huy hiệu Bán chạy, Giảm %, hình thức học; trang chi tiết có nền mới và khung mua nổi bật hơn | 96/96 backend, 38/38 E2E |
+| 29/11/2026 | Trang chủ: mục "Lớp sắp khai giảng" lấy từ API trang chủ (mỗi khóa một lớp còn chỗ, hiện "Còn x/y chỗ"); bộ lọc "Mọi khóa học theo lớp" (`mode=lop`, API `byClass=true`) gồm lớp trực tuyến, kết hợp, học tại địa điểm | 96/96 backend, 38/38 E2E |
 
 ## 10. Hạn chế và việc còn lại
 

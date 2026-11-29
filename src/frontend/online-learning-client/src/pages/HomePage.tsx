@@ -11,7 +11,7 @@ import { useAsync } from '../hooks/useAsync'
 import { useSeo } from '../hooks/useSeo'
 import { useReveal } from '../hooks/useReveal'
 import { catalogService } from '../services/api'
-import { deliveryModeShort } from '../services/classApi'
+import { platformLabel } from '../services/classApi'
 import type { CourseSummary, HomeData } from '../types/api'
 import { formatDayMonth, formatNumber, formatPrice } from '../utils/format'
 
@@ -202,8 +202,8 @@ function Hero({ data }: { data: HomeData | null }) {
             <Link to="/khoa-hoc" className="btn-primary min-h-12 px-6 text-base">
               Khám phá khóa học <ArrowRight className="size-5" aria-hidden="true" />
             </Link>
-            <Link to="/khoa-hoc?mode=LiveOnline" className="btn-outline min-h-12 bg-white px-6 text-base">
-              <Radio className="size-5" aria-hidden="true" /> Lớp trực tuyến
+            <Link to="/khoa-hoc?mode=lop" className="btn-outline min-h-12 bg-white px-6 text-base">
+              <Radio className="size-5" aria-hidden="true" /> Lớp học theo lịch
             </Link>
           </div>
           <HeroFacts data={data} />
@@ -232,37 +232,41 @@ function FeaturedCourses({ data }: { data: HomeData }) {
   )
 }
 
-/** "Lớp sắp khai giảng": khóa theo lớp có lớp còn nhận đăng ký, sắp theo ngày khai giảng. */
-function UpcomingClasses() {
+/** "Lớp sắp khai giảng": lớp còn nhận đăng ký và còn chỗ (API trang chủ trả sẵn), xếp theo ngày khai giảng. */
+function UpcomingClasses({ data }: { data: HomeData }) {
   const ref = useReveal<HTMLElement>()
-  const { data } = useAsync(() => catalogService.search({ pageSize: 60, sort: 'newest' }), [])
-  const list = (data?.items ?? [])
-    .filter((c) => c.deliveryMode && c.deliveryMode !== 'SelfPaced' && c.nextClassStartsAt)
-    .sort((a, b) => a.nextClassStartsAt!.localeCompare(b.nextClassStartsAt!))
-    .slice(0, 4)
+  const list = data.upcomingClasses ?? []
   if (list.length === 0) return null
   return (
     <section ref={ref} className="bg-surface-2 py-16 md:py-20" aria-labelledby="upcoming-title">
       <div className="container-page">
-        <SectionHeading id="upcoming-title" eyebrow="Đăng ký giữ chỗ" title="Lớp sắp khai giảng" lead="Lớp học trực tuyến giới hạn sĩ số, có giảng viên đứng lớp và điểm danh từng buổi."
-          action={<Link to="/khoa-hoc?mode=LiveOnline" className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-brand-700 hover:underline">Xem tất cả lớp <ArrowRight className="size-4" aria-hidden="true" /></Link>} />
+        <SectionHeading id="upcoming-title" eyebrow="Đăng ký giữ chỗ" title="Lớp sắp khai giảng" lead="Lớp học giới hạn sĩ số, có giảng viên đứng lớp và điểm danh từng buổi."
+          action={<Link to="/khoa-hoc?mode=lop" className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-brand-700 hover:underline">Xem tất cả lớp <ArrowRight className="size-4" aria-hidden="true" /></Link>} />
         <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-          {list.map((c) => {
-            const d = new Date(c.nextClassStartsAt!)
+          {list.map(({ class: k, course: c }) => {
+            const taken = Math.round(((k.capacity - k.seatsLeft) / k.capacity) * 100)
             return (
-              <li key={c.id} className="flex" data-reveal>
-                <Link to={`/khoa-hoc/${c.slug}`} className="group card card-hover flex w-full flex-col gap-4 p-5">
-                  <div className="flex items-start gap-4">
+              <li key={k.id} className="flex min-w-0" data-reveal>
+                <Link to={`/khoa-hoc/${c.slug}`} className="group card card-hover flex w-full min-w-0 flex-col gap-4 p-5">
+                  <div className="flex items-start justify-between gap-3">
                     <span className="flex w-16 shrink-0 flex-col items-center rounded-xl bg-brand-50 py-2 text-brand-700">
                       <span className="text-xs font-semibold">Khai giảng</span>
-                      <span className="font-display text-xl font-bold tabular-nums">{formatDayMonth(d)}</span>
+                      <span className="font-display text-xl font-bold tabular-nums">{formatDayMonth(k.startDate)}</span>
                     </span>
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-50 px-2.5 py-1 text-xs font-semibold text-accent-700">
-                      <Radio className="size-3.5" aria-hidden="true" />{deliveryModeShort[c.deliveryMode!]}
+                      <Radio className="size-3.5" aria-hidden="true" />{k.platform === 'InPerson' ? 'Học trực tiếp' : platformLabel[k.platform]}
                     </span>
                   </div>
-                  <h3 className="line-clamp-2 font-semibold leading-snug group-hover:text-brand-700">{c.title}</h3>
-                  <p className="-mt-2 truncate text-sm text-ink-soft">{c.organization?.name ?? c.instructor.fullName}</p>
+                  <div className="flex flex-col gap-1">
+                    <h3 className="line-clamp-2 font-semibold leading-snug group-hover:text-brand-700">{c.title}</h3>
+                    <p className="truncate text-sm text-ink-soft">{k.name} · {c.organization?.name ?? c.instructor.fullName}</p>
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <span className="block h-1.5 overflow-hidden rounded-full bg-surface-3" aria-hidden="true">
+                      <span className={`block h-full rounded-full ${k.seatsLeft <= 3 ? 'bg-danger' : 'bg-brand-600'}`} style={{ width: `${taken}%` }} />
+                    </span>
+                    <span className={`text-sm font-semibold ${k.seatsLeft <= 3 ? 'text-danger' : 'text-ink-soft'}`}>Còn {k.seatsLeft}/{k.capacity} chỗ</span>
+                  </div>
                   <div className="mt-auto flex items-center justify-between border-t border-line/70 pt-3">
                     <span className="text-lg font-bold text-brand-700">{formatPrice(c.effectivePrice)}</span>
                     <span className="inline-flex items-center gap-1 text-sm font-semibold text-ink-soft group-hover:text-brand-700">Chọn lớp <ChevronRight className="size-4" aria-hidden="true" /></span>
@@ -778,7 +782,7 @@ export default function HomePage() {
       {data && (
         <>
           <FeaturedCourses data={data} />
-          <UpcomingClasses />
+          <UpcomingClasses data={data} />
           <Benefits data={data} />
           <CategoryTabs data={data} />
           <Journey />

@@ -24,6 +24,8 @@ public sealed class CourseSearchQuery : PagedQuery
     /// <summary>Slug đơn vị phát hành.</summary>
     public string? Organization { get; set; }
     public CourseDeliveryMode? Mode { get; set; }
+    /// <summary>true: chỉ khóa học theo lớp (lớp trực tuyến, kết hợp, học tại địa điểm).</summary>
+    public bool? ByClass { get; set; }
     public CourseLevel? Level { get; set; }
     public decimal? MinPrice { get; set; }
     public decimal? MaxPrice { get; set; }
@@ -68,7 +70,11 @@ public sealed record HomeDto(
     IReadOnlyList<HomeCategoryDto> Categories,
     IReadOnlyList<InstructorProfileDto> FeaturedInstructors,
     IReadOnlyList<TestimonialDto> Testimonials,
-    HomeStatsDto Stats);
+    HomeStatsDto Stats,
+    IReadOnlyList<UpcomingClassDto>? UpcomingClasses = null);
+
+/// <summary>Lớp sắp khai giảng ở trang chủ: thông tin lớp (số chỗ còn lại) kèm khóa học.</summary>
+public sealed record UpcomingClassDto(Classes.ClassSummaryDto Class, CourseSummaryDto Course);
 
 public sealed record HomeStatsDto(int TotalCourses, int TotalStudents, int TotalInstructors, int TotalCertificates);
 

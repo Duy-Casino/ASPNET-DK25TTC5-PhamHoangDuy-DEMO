@@ -46,6 +46,8 @@ export interface CourseSearchParams {
   /** Slug đơn vị phát hành */
   organization?: string
   mode?: 'SelfPaced' | 'LiveOnline' | 'Blended' | 'InPerson'
+  /** Chỉ khóa học theo lớp (mọi hình thức có lớp) */
+  byClass?: boolean
 }
 
 export const catalogService = {

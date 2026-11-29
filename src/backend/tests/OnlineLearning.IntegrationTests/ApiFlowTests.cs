@@ -21,6 +21,26 @@ public sealed class CatalogTests(TestApp app)
         Assert.True(home.GetProperty("featuredInstructors").GetArrayLength() > 0);
         Assert.True(home.GetProperty("testimonials").GetArrayLength() > 0);
         Assert.True(home.GetProperty("stats").GetProperty("totalCourses").GetInt32() >= 10);
+
+        // Lớp sắp khai giảng: mỗi khóa một lớp, còn chỗ, xếp theo ngày khai giảng
+        var upcoming = home.GetProperty("upcomingClasses").EnumerateArray().ToList();
+        Assert.InRange(upcoming.Count, 1, 4);
+        Assert.All(upcoming, u =>
+        {
+            Assert.NotEqual("SelfPaced", u.GetProperty("course").GetProperty("deliveryMode").GetString());
+            Assert.True(u.GetProperty("class").GetProperty("seatsLeft").GetInt32() > 0);
+            Assert.True(u.GetProperty("class").GetProperty("isRegistrationOpen").GetBoolean());
+        });
+        var starts = upcoming.Select(u => u.GetProperty("class").GetProperty("startDate").GetDateTime()).ToList();
+        Assert.Equal(starts.OrderBy(d => d), starts);
+        Assert.Equal(upcoming.Count, upcoming.Select(u => u.GetProperty("course").GetProperty("id").GetString()).Distinct().Count());
+
+        // Bộ lọc "khóa theo lớp" gồm mọi hình thức có lớp, không có khóa tự học
+        var byClass = await (await app.Anonymous().GetAsync("/api/courses?byClass=true&pageSize=50")).OkJsonAsync();
+        var modes = byClass.GetProperty("items").EnumerateArray().Select(c => c.GetProperty("deliveryMode").GetString()).ToList();
+        Assert.True(modes.Count >= 4);
+        Assert.DoesNotContain("SelfPaced", modes);
+        Assert.True(modes.Distinct().Count() >= 2);
     }
 
     [Fact]
