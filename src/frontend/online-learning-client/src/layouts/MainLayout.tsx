@@ -402,7 +402,7 @@ function Header() {
 
   return (
     <header className={`sticky top-0 z-40 bg-white/90 backdrop-blur-md transition-shadow duration-300 ${scrolled ? 'shadow-(--shadow-soft)' : 'border-b border-line/70'}`}>
-      <div className="container-page flex h-[72px] items-center gap-6">
+      <div className="container-page flex h-[72px] items-center gap-2 sm:gap-6">
         <Logo />
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Chính">
           <NavLink to="/" end className={({ isActive }) => navItem(isActive)}>
@@ -425,7 +425,7 @@ function Header() {
           )}
         </nav>
 
-        <div className="ml-auto flex items-center gap-1 sm:gap-2">
+        <div className="ml-auto flex items-center gap-0 sm:gap-2">
           <button type="button" className={iconBtn} aria-label={searchOpen ? 'Đóng tìm kiếm' : 'Mở tìm kiếm'} aria-expanded={searchOpen} aria-controls="search-panel"
             onClick={() => setSearchOpen((o) => !o)}>
             {searchOpen ? <X className="size-5" aria-hidden="true" /> : <Search className="size-5" aria-hidden="true" />}

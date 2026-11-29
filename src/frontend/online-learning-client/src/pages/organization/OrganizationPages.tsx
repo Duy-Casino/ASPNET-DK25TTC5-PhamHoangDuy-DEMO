@@ -46,8 +46,8 @@ export function OrganizationsPage() {
         description="Trung tâm, trường học và doanh nghiệp phát hành khóa học trên EduViet. Học viên học trực tuyến với giảng viên của đơn vị, nhận chứng chỉ có mã xác minh."
         actions={<Link to="/dang-ky-don-vi" className="btn-primary"><Building2 className="size-4" aria-hidden="true" />Đăng ký đơn vị liên kết</Link>} />
       <div className="container-page py-12">
-        <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end">
-          <div className="relative flex-1">
+        <div className="mb-8 flex flex-col gap-4 xl:flex-row xl:items-end">
+          <div className="relative w-full xl:max-w-md">
             <Field label="Tìm đơn vị" type="search" value={keyword} placeholder="Tên trung tâm, trường, tỉnh/thành…"
               onChange={(e) => { setKeyword(e.target.value); setPage(1) }} />
             <Search className="pointer-events-none absolute right-4 bottom-3.5 size-5 text-ink-muted" aria-hidden="true" />

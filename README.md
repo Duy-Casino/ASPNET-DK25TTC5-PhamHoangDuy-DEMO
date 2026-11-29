@@ -167,7 +167,7 @@ Hướng dẫn đầy đủ, kể cả cài .NET không cần quyền Admin: [t�
 
 ## 4. Tài khoản và dữ liệu mẫu
 
-Dữ liệu mẫu có 10 khóa học, khoảng 40 đơn hàng, đánh giá, 3 mã giảm giá, 3 giảng viên (ảnh đại diện minh họa, người không có thật) và quy tắc điểm thưởng mặc định.
+Dữ liệu mẫu có 24 khóa học đã xuất bản (và 1 khóa chờ duyệt), khoảng 90 đơn hàng, đánh giá, 3 mã giảm giá, 3 giảng viên tự bán (ảnh đại diện minh họa, người không có thật), quy tắc điểm thưởng mặc định và **5 đơn vị liên kết** với 16 khóa học theo lĩnh vực: Trung tâm Tin học DataPro (dữ liệu, marketing), Trung tâm Anh ngữ Mekong (IELTS, giao tiếp, phát âm), Trung tâm Hoa ngữ Đông Phương (HSK, tiếng Trung thương mại), Viện Doanh Trí (quản trị, lãnh đạo, tài chính, bán hàng B2B), Trung tâm Tin học Sao Việt (Word, PowerPoint, chứng chỉ Ứng dụng CNTT, Google Sheets). Tên, người, địa chỉ, logo của các đơn vị đều là minh họa.
 
 | Vai trò | Email | Mật khẩu |
 | --- | --- | --- |
@@ -175,6 +175,8 @@ Dữ liệu mẫu có 10 khóa học, khoảng 40 đơn hàng, đánh giá, 3 m�
 | Giảng viên | `giangvien@eduviet.local` | như trên |
 | Học viên | `hocvien@eduviet.local` | như trên |
 | Chủ đơn vị liên kết (Trung tâm Tin học DataPro) | `trungtam.datapro@eduviet.local` | như trên |
+| Chủ đơn vị: Anh ngữ Mekong / Hoa ngữ Đông Phương / Viện Doanh Trí / Tin học Sao Việt | `anhngu.mekong@`, `hoangu.dongphuong@`, `vien.doanhtri@`, `tinhoc.saoviet@` (đuôi `eduviet.local`) | như trên |
+| Quản lý đơn vị (Viện Doanh Trí) | `khoa.taichinh@eduviet.local` | như trên |
 
 Thanh toán thử: ở trang thanh toán, chọn **Kênh thử nghiệm**. Đơn được xác nhận tự động và không thu tiền thật.
 
@@ -197,7 +199,7 @@ Luồng vận hành bán hàng: học viên mua khóa → mở đơn hàng, tả
 
 | Tầng | Công cụ | Kết quả gần nhất |
 | --- | --- | --- |
-| Backend tích hợp | xUnit + WebApplicationFactory + SQLite in-memory | **87/87 đạt** |
+| Backend tích hợp | xUnit + WebApplicationFactory + SQLite in-memory | **91/91 đạt** |
 | End-to-end | Playwright (Chrome), 30 kịch bản desktop + 7 kịch bản điện thoại | **37/37 đạt** |
 | Build | `dotnet build`, `npm run build` | Đạt |
 
@@ -292,6 +294,7 @@ Mỗi khi hoàn thành một tính năng, thêm một dòng vào bảng này và
 | 27/11/2026 | Tiện ích người học và giảng viên: tốc độ phát được nhớ, phím tắt, tự chuyển bài, phụ đề `.vtt`/`.srt`, tìm bài trong mục lục, lọc và luyện lại câu sai, gợi ý khi gõ tìm kiếm, đăng nhập bằng Google, trang Học viên của giảng viên lọc học viên hết lượt/bỏ dở và cấp thêm lượt. Thêm cột `Lessons.SubtitlePublicId`, migration `LessonSubtitles` | 81/81 backend, 34/34 E2E |
 | 29/11/2026 | Đơn vị liên kết (trung tâm, trường, doanh nghiệp) bán khóa học: đăng ký và Admin duyệt, tỷ lệ chia doanh thu riêng, mời thành viên bằng email, khóa học mang tên đơn vị, sổ thu nhập và rút tiền của đơn vị, khu vực quản lý đơn vị, trang công khai; dữ liệu mẫu "Trung tâm Tin học DataPro". Thêm 3 bảng (61 bảng), migration `Organizations` | 85/85 backend, 36/36 E2E |
 | 29/11/2026 | Đồng bộ thông tin đơn vị giữa trang người dùng và Admin: Admin xem chi tiết, sửa hồ sơ và đường dẫn, chuyển quyền Chủ đơn vị, lọc theo loại; tên đơn vị ở Duyệt khóa học, Người dùng, Báo cáo; tải logo và ảnh bìa; ghi chú doanh thu cho giảng viên; lọc khóa học theo đơn vị, gợi ý tìm kiếm, sitemap | 87/87 backend, 37/37 E2E |
+| 29/11/2026 | Dữ liệu mẫu thêm 4 đơn vị liên kết (Anh ngữ Mekong, Hoa ngữ Đông Phương, Viện Doanh Trí, Tin học Sao Việt) với 14 khóa học theo lĩnh vực, giảng viên, học viên, đánh giá và sổ thu nhập của đơn vị; tự thêm vào DB demo đã có. Sửa tràn ngang trên điện thoại (khối đánh giá trang chủ, thanh đầu trang khi đã đăng nhập) | 91/91 backend, 37/37 E2E |
 
 ## 10. Hạn chế và việc còn lại
 

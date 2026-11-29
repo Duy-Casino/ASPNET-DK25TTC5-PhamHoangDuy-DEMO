@@ -102,6 +102,13 @@ public static class DbSeeder
             logger.LogInformation("Đã ghi sổ thu nhập giảng viên cho các đơn mẫu.");
         }
 
+        // Đơn vị liên kết mẫu theo lĩnh vực (thêm được vào DB demo đã có)
+        if (await db.Courses.AnyAsync(ct))
+        {
+            var added = await SeedPartnersAsync(db, userManager, demoPassword, config, logger, ct);
+            if (added > 0) logger.LogInformation("Đã tạo {Count} đơn vị liên kết mẫu kèm khóa học.", added);
+        }
+
         if (!await db.InstructorExperiences.AnyAsync(ct))
         {
             await SeedInstructorProfilesAsync(db, ct);
@@ -511,67 +518,7 @@ public static class DbSeeder
 
         foreach (var s in SampleData.Courses)
         {
-            var slug = SlugHelper.Slugify(s.Title);
-            var course = new Course
-            {
-                Title = s.Title,
-                Slug = slug,
-                CategoryId = categories[s.CategorySlug].Id,
-                InstructorId = users[s.InstructorEmail].Id,
-                ShortDescription = s.ShortDescription,
-                Description = $"<p>{s.ShortDescription}</p><p>Khóa học được thiết kế theo lộ trình từ dễ đến khó, " +
-                              "mỗi chương đều có bài tập thực hành và tài liệu tải về.</p>",
-                Outcomes = JsonSerializer.Serialize(s.Outcomes),
-                Requirements = JsonSerializer.Serialize(s.Requirements),
-                ThumbnailUrl = $"https://picsum.photos/seed/{slug}/800/450",
-                PreviewVideoUrl = SampleData.SampleVideo,
-                Level = s.Level,
-                Price = s.Price,
-                DiscountPrice = s.DiscountPrice,
-                IsFeatured = s.Featured,
-                Status = CourseStatus.Published,
-                SubmittedAt = now.AddDays(-200 + index * 15),
-                PublishedAt = now.AddDays(-198 + index * 15),
-                CreatedAt = now.AddDays(-210 + index * 15),
-            };
-
-            var sectionOrder = 0;
-            foreach (var (sectionTitle, lessons) in s.Sections)
-            {
-                var section = new CourseSection { Title = sectionTitle, SortOrder = sectionOrder };
-                var lessonOrder = 0;
-                foreach (var lessonTitle in lessons)
-                {
-                    var lesson = new Lesson
-                    {
-                        Title = lessonTitle,
-                        Type = LessonType.Video,
-                        VideoUrl = SampleData.SampleVideo,
-                        DurationSeconds = 420 + (lessonOrder * 137 + sectionOrder * 211) % 900,
-                        Content = $"<p>Ghi chú bài học: {lessonTitle}.</p>",
-                        SortOrder = lessonOrder,
-                        IsPreview = sectionOrder == 0 && lessonOrder < 2,
-                        IsRequired = true,
-                    };
-                    if (lessonOrder == 0)
-                    {
-                        lesson.Resources.Add(new LessonResource
-                        {
-                            FileName = $"tai-lieu-{SlugHelper.Slugify(sectionTitle)}.pdf",
-                            FileUrl = "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
-                            ContentType = "application/pdf",
-                            FileSize = 13264,
-                        });
-                    }
-                    section.Lessons.Add(lesson);
-                    lessonOrder++;
-                }
-                course.Sections.Add(section);
-                sectionOrder++;
-            }
-
-            course.TotalLessons = course.Sections.Sum(x => x.Lessons.Count);
-            course.TotalDurationSeconds = course.Sections.Sum(x => x.Lessons.Sum(l => l.DurationSeconds));
+            var course = BuildCourse(s, categories[s.CategorySlug].Id, users[s.InstructorEmail].Id, now, index);
             db.Courses.Add(course);
             index++;
         }
@@ -604,6 +551,196 @@ public static class DbSeeder
         db.Courses.Add(pending);
 
         await db.SaveChangesAsync(ct);
+    }
+
+    /// <summary>Dựng khóa học đã xuất bản từ dữ liệu mẫu: chương, bài video mẫu, tài liệu ở bài đầu mỗi chương.</summary>
+    private static Course BuildCourse(SampleData.CourseSeed s, Guid categoryId, Guid instructorId, DateTime now, int index)
+    {
+        var slug = SlugHelper.Slugify(s.Title);
+        var course = new Course
+        {
+            Title = s.Title,
+            Slug = slug,
+            CategoryId = categoryId,
+            InstructorId = instructorId,
+            ShortDescription = s.ShortDescription,
+            Description = $"<p>{s.ShortDescription}</p><p>Khóa học được thiết kế theo lộ trình từ dễ đến khó, " +
+                          "mỗi chương đều có bài tập thực hành và tài liệu tải về.</p>",
+            Outcomes = JsonSerializer.Serialize(s.Outcomes),
+            Requirements = JsonSerializer.Serialize(s.Requirements),
+            ThumbnailUrl = $"https://picsum.photos/seed/{slug}/800/450",
+            PreviewVideoUrl = SampleData.SampleVideo,
+            Level = s.Level,
+            Price = s.Price,
+            DiscountPrice = s.DiscountPrice,
+            IsFeatured = s.Featured,
+            Status = CourseStatus.Published,
+            SubmittedAt = now.AddDays(-200 + index * 15),
+            PublishedAt = now.AddDays(-198 + index * 15),
+            CreatedAt = now.AddDays(-210 + index * 15),
+        };
+
+        var sectionOrder = 0;
+        foreach (var (sectionTitle, lessons) in s.Sections)
+        {
+            var section = new CourseSection { Title = sectionTitle, SortOrder = sectionOrder };
+            var lessonOrder = 0;
+            foreach (var lessonTitle in lessons)
+            {
+                var lesson = new Lesson
+                {
+                    Title = lessonTitle,
+                    Type = LessonType.Video,
+                    VideoUrl = SampleData.SampleVideo,
+                    DurationSeconds = 420 + (lessonOrder * 137 + sectionOrder * 211) % 900,
+                    Content = $"<p>Ghi chú bài học: {lessonTitle}.</p>",
+                    SortOrder = lessonOrder,
+                    IsPreview = sectionOrder == 0 && lessonOrder < 2,
+                    IsRequired = true,
+                };
+                if (lessonOrder == 0)
+                {
+                    lesson.Resources.Add(new LessonResource
+                    {
+                        FileName = $"tai-lieu-{SlugHelper.Slugify(sectionTitle)}.pdf",
+                        FileUrl = "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
+                        ContentType = "application/pdf",
+                        FileSize = 13264,
+                    });
+                }
+                section.Lessons.Add(lesson);
+                lessonOrder++;
+            }
+            course.Sections.Add(section);
+            sectionOrder++;
+        }
+
+        course.TotalLessons = course.Sections.Sum(x => x.Lessons.Count);
+        course.TotalDurationSeconds = course.Sections.Sum(x => x.Lessons.Sum(l => l.DurationSeconds));
+        return course;
+    }
+
+    /// <summary>
+    /// Tạo các đơn vị trong <see cref="PartnerData"/> chưa có (theo slug): tài khoản thành viên, đơn vị, khóa học,
+    /// đơn hàng đã thanh toán của học viên mẫu, ghi danh, đánh giá và dòng thu nhập ghi vào sổ của đơn vị.
+    /// </summary>
+    private static async Task<int> SeedPartnersAsync(AppDbContext db, UserManager<AppUser> userManager, string password,
+        IConfiguration config, ILogger logger, CancellationToken ct)
+    {
+        var existing = await db.Organizations.Select(o => o.Slug).ToListAsync(ct);
+        var todo = PartnerData.Partners.Where(p => !existing.Contains(p.Slug)).ToList();
+        if (todo.Count == 0) return 0;
+
+        var categories = await db.Categories.ToDictionaryAsync(c => c.Slug, ct);
+        // Học viên mẫu (trừ hocvien@ để không đổi số liệu tài khoản demo chính)
+        var studentEmails = SampleData.Students.Select(s => s.Email).Where(e => e != "hocvien@eduviet.local").ToList();
+        var students = await db.Users.Where(u => studentEmails.Contains(u.Email!)).ToListAsync(ct);
+        var holdDays = config.GetValue("Revenue:HoldDays", 7);
+        var defaultShare = config.GetValue("Revenue:OrganizationSharePercent", 75m);
+        var now = DateTime.UtcNow;
+        var seq = await db.Orders.CountAsync(ct);
+        var created = 0;
+
+        foreach (var (p, pi) in todo.Select((p, i) => (p, i)))
+        {
+            var users = new Dictionary<string, AppUser>();
+            foreach (var m in p.Members)
+            {
+                var u = await EnsureUserAsync(userManager, m.Email, m.FullName, password, [Roles.Instructor, Roles.Student], logger);
+                if (u is null) continue;
+                if (u.Headline is null) { u.Headline = m.Headline; u.Bio = m.Bio; await userManager.UpdateAsync(u); }
+                users[m.Email] = u;
+            }
+            var owner = p.Members.First(m => m.Role == OrganizationRole.Owner);
+            if (!users.ContainsKey(owner.Email)) continue;
+
+            var approvedAt = now.AddDays(-150 + pi * 20);
+            var org = new Organization
+            {
+                Name = p.Name, Slug = p.Slug, Type = p.Type, Status = OrganizationStatus.Active, RevenueSharePercent = p.SharePercent,
+                ShortDescription = p.ShortDescription, Description = p.Description, LogoUrl = p.LogoUrl, Website = p.Website,
+                ContactEmail = p.ContactEmail, ContactPhone = p.ContactPhone, Address = p.Address, TaxCode = p.TaxCode,
+                OwnerId = users[owner.Email].Id, ApprovedAt = approvedAt, ProcessedAt = approvedAt, CreatedAt = approvedAt.AddDays(-3),
+            };
+            db.Organizations.Add(org);
+            foreach (var m in p.Members.Where(m => users.ContainsKey(m.Email)))
+                db.OrganizationMembers.Add(new OrganizationMember { Organization = org, UserId = users[m.Email].Id, Role = m.Role, Title = m.Title, CreatedAt = approvedAt });
+
+            var share = p.SharePercent ?? defaultShare;
+            foreach (var (s, ci) in p.Courses.Select((s, i) => (s, i)))
+            {
+                if (!users.TryGetValue(s.InstructorEmail, out var teacher)) continue;
+                var slug = SlugHelper.Slugify(s.Title);
+                if (await db.Courses.AnyAsync(c => c.Slug == slug, ct)) continue;
+                var course = BuildCourse(s, categories[s.CategorySlug].Id, teacher.Id, now, 0);
+                course.Organization = org;
+                course.CreatedAt = approvedAt.AddDays(2 + ci);
+                course.SubmittedAt = approvedAt.AddDays(5 + ci);
+                course.PublishedAt = approvedAt.AddDays(7 + ci);
+                course.Description = $"<p>{s.ShortDescription}</p><p>Khóa học do {p.Name} biên soạn theo chương trình đào tạo của đơn vị, " +
+                                     "mỗi chương có bài tập thực hành và tài liệu tải về.</p>";
+                db.Courses.Add(course);
+
+                // 2–5 học viên đã mua, rải đều sau ngày xuất bản
+                var buyers = students.Skip((pi + ci) % 3).Take(2 + (pi + ci) % 4).ToList();
+                var ratings = new List<int>();
+                foreach (var (student, bi) in buyers.Select((x, i) => (x, i)))
+                {
+                    var span = Math.Max(10, (int)(now - course.PublishedAt!.Value).TotalDays - 2);
+                    var paidAt = course.PublishedAt.Value.AddDays(1 + (seq * 37 + bi * 11) % span);
+                    var price = course.EffectivePrice;
+                    var item = new OrderItem
+                    {
+                        CourseId = course.Id, Course = course, CourseTitle = course.Title, InstructorId = teacher.Id,
+                        OriginalPrice = course.Price, Price = price, DiscountAllocated = 0, FinalPrice = price,
+                    };
+                    var order = new Order
+                    {
+                        OrderCode = $"EDV{paidAt:yyMMdd}P{seq:D5}", UserId = student.Id, SubTotal = price, DiscountAmount = 0, TotalAmount = price,
+                        Status = OrderStatus.Paid, CreatedAt = paidAt.AddMinutes(-3), ExpiresAt = paidAt.AddMinutes(27), PaidAt = paidAt,
+                        Items = { item },
+                        Payments =
+                        {
+                            new Payment
+                            {
+                                Provider = PaymentProvider.VNPay, Amount = price, Status = PaymentStatus.Success, TransactionRef = $"SEEDP{seq:D6}",
+                                ProviderTransactionId = $"1500{seq:D6}", BankCode = "NCB", ResponseCode = "00", PaidAt = paidAt, CreatedAt = paidAt.AddMinutes(-2),
+                            },
+                        },
+                    };
+                    db.Orders.Add(order);
+                    db.Enrollments.Add(new Enrollment { UserId = student.Id, Course = course, Order = order, EnrolledAt = paidAt, Status = EnrollmentStatus.Active });
+                    course.EnrollmentCount++;
+                    foreach (var row in Application.Features.Revenue.EarningLedger.BuildSales(order, paidAt, share, holdDays))
+                    {
+                        row.Order = order;
+                        row.OrderItem = item;
+                        row.CourseId = course.Id;
+                        row.OrganizationId = null;
+                        row.Organization = org;
+                        row.SharePercent = share;
+                        row.Amount = Math.Round(row.GrossAmount * share / 100m, 0, MidpointRounding.AwayFromZero);
+                        db.InstructorEarnings.Add(row);
+                    }
+                    if (bi < 4)
+                    {
+                        var (comment, rating) = SampleData.ReviewTexts[(pi + ci + bi) % SampleData.ReviewTexts.Length];
+                        db.Reviews.Add(new Review
+                        {
+                            Course = course, UserId = student.Id, Rating = rating, Comment = comment, CreatedAt = paidAt.AddDays(4),
+                            InstructorReply = bi == 0 ? $"Cảm ơn bạn đã học cùng {p.Name}!" : null, RepliedAt = bi == 0 ? paidAt.AddDays(5) : null,
+                        });
+                        ratings.Add(rating);
+                    }
+                    seq++;
+                }
+                course.ReviewCount = ratings.Count;
+                course.AverageRating = ratings.Count == 0 ? 0 : Math.Round((decimal)ratings.Average(), 2);
+            }
+            await db.SaveChangesAsync(ct);
+            created++;
+        }
+        return created;
     }
 
     private static async Task SeedOrdersAndReviewsAsync(AppDbContext db, CancellationToken ct)

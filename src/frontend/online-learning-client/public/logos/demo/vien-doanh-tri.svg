@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Logo Viện Doanh Trí (minh họa)">
+  <rect width="120" height="120" rx="28" fill="#1e293b"/>
+  <path d="M30 86 V54 L60 34 L90 54 V86" stroke="#fbbf24" stroke-width="6" fill="none" stroke-linejoin="round"/>
+  <rect x="44" y="60" width="10" height="26" rx="2" fill="#fbbf24"/>
+  <rect x="66" y="52" width="10" height="34" rx="2" fill="#fde68a"/>
+</svg>

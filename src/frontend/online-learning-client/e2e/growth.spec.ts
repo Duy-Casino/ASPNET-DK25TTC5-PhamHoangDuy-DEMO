@@ -17,7 +17,8 @@ test.describe('Tăng doanh số', () => {
     await registerStudent(page, 'Người Mua Tặng')
 
     // ---- Yêu thích: bấm trái tim trên thẻ khóa học → có trong trang Yêu thích
-    await page.goto('/khoa-hoc')
+    // Danh mục có thêm khóa của các đơn vị mẫu: lọc theo từ khóa để thẻ khóa học chắc chắn nằm ở trang đầu
+    await page.goto('/khoa-hoc?keyword=SQL%20Server')
     await page.getByRole('button', { name: 'Thêm "SQL Server cho lập trình viên" vào yêu thích' }).click()
     await expect(page.getByRole('button', { name: 'Bỏ "SQL Server cho lập trình viên" khỏi yêu thích' })).toHaveAttribute('aria-pressed', 'true')
     await expect(page.getByText('Đã thêm "SQL Server cho lập trình viên" vào yêu thích')).toBeVisible()   // đã lưu ở máy chủ

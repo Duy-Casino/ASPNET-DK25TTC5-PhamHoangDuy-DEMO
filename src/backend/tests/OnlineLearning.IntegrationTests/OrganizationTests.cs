@@ -322,4 +322,23 @@ public sealed class OrganizationTests(TestApp app)
         Assert.Equal(2, notes.Count);
         Assert.All(notes, n => Assert.Equal("Trung tâm Tin học DataPro", n.GetProperty("organizationName").GetString()));
     }
+
+    [Theory]
+    [InlineData("trung-tam-anh-ngu-mekong", "IELTS 6.5 cấp tốc trong 3 tháng", 3)]
+    [InlineData("trung-tam-hoa-ngu-dong-phuong", "Tiếng Trung sơ cấp HSK 1–2", 3)]
+    [InlineData("vien-doanh-tri", "Quản trị doanh nghiệp vừa và nhỏ", 4)]
+    [InlineData("trung-tam-tin-hoc-sao-viet", "Luyện thi chứng chỉ Ứng dụng CNTT cơ bản", 4)]
+    public async Task Seeded_partner_organizations_have_courses_students_reviews_and_ledger(string slug, string course, int courseCount)
+    {
+        var detail = await (await app.Anonymous().GetAsync($"/api/organizations/{slug}")).OkJsonAsync();
+        var courses = detail.GetProperty("courses").EnumerateArray().ToList();
+        Assert.Equal(courseCount, courses.Count);
+        Assert.Contains(courses, c => c.GetProperty("title").GetString() == course);
+        Assert.True(detail.GetProperty("studentCount").GetInt32() > 0);
+        Assert.True(detail.GetProperty("reviewCount").GetInt32() > 0);
+        Assert.NotEmpty(detail.GetProperty("instructors").EnumerateArray());
+        var orgId = detail.GetProperty("id").GetGuid();
+        Assert.True(app.Db(db => db.InstructorEarnings.Any(e => e.OrganizationId == orgId && e.Amount > 0)));
+        Assert.True(app.Db(db => db.OrganizationMembers.Count(m => m.OrganizationId == orgId) >= 2));
+    }
 }

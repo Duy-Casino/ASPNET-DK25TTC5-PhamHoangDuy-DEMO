@@ -19,11 +19,12 @@
 - Bổ sung **tiện ích người học và giảng viên**: tốc độ phát được nhớ, phím tắt, tự chuyển bài, phụ đề `.vtt`/`.srt`, tìm bài trong mục lục, lọc và luyện lại câu sai, gợi ý khi gõ tìm kiếm, đăng nhập bằng Google; giảng viên lọc học viên hết lượt/bỏ dở và cấp thêm lượt. CSDL thêm 1 cột, migration thứ 10 `LessonSubtitles`.
 - Mở rộng kênh bán: **đơn vị liên kết** (trung tâm đào tạo, trường học, doanh nghiệp) đăng ký bán khóa học, quản lý đội ngũ giảng viên, nhận doanh thu vào sổ riêng và rút tiền. CSDL thêm 3 bảng (61 bảng), migration thứ 11 `Organizations`.
 - Rà soát đồng bộ thông tin đơn vị giữa trang người dùng và Admin, sửa 9 chỗ thiếu (Admin xem/sửa hồ sơ, chuyển quyền Chủ đơn vị, tên đơn vị ở Duyệt khóa học/Người dùng/Báo cáo, tải logo và ảnh bìa, ghi chú doanh thu giảng viên, lọc khóa học theo đơn vị, gợi ý tìm kiếm, sitemap).
-- Kiểm thử: **backend 87/87, E2E 37/37** đạt.
+- Dữ liệu mẫu thêm 4 đơn vị liên kết (tiếng Anh, tiếng Trung, quản trị doanh nghiệp, tin học) với 14 khóa học theo lĩnh vực.
+- Kiểm thử: **backend 91/91, E2E 37/37** đạt.
 
 | Chỉ số | Cuối tuần 03 | Hiện tại (29/11) |
 | --- | --- | --- |
-| Test backend | 55 | 87 |
+| Test backend | 55 | 91 |
 | Kịch bản E2E | 27 | 37 |
 | Bảng dữ liệu | 44 | 61 |
 | Migration CSDL | 5 | 11 (thêm `SalesGrowth`, `LearnerTools`, `LearningSupport`, `AdminTools`, `LessonSubtitles`, `Organizations`) |
@@ -122,7 +123,7 @@ Trước đây chỉ giảng viên cá nhân tự bán khóa học. Nay trung t�
 | Khóa học của đơn vị | Giảng viên chọn "Đơn vị phát hành" trong trang soạn khóa học; khóa mang tên đơn vị trên thẻ khóa học và trang chi tiết. Giảng viên không tự gỡ khóa khỏi đơn vị được (doanh thu đang thuộc đơn vị); Chủ đơn vị/Quản lý gỡ được |
 | Doanh thu | Khi đơn được thanh toán, dòng thu nhập của khóa thuộc đơn vị ghi vào **sổ riêng của đơn vị** theo tỷ lệ của đơn vị (ảnh chụp tại thời điểm bán), không tính vào số dư cá nhân giảng viên. Chủ đơn vị rút tiền như giảng viên (giữ 7 ngày, tối thiểu 100.000đ, một yêu cầu chờ xử lý); Admin thấy tên đơn vị trong trang Chi trả và Doanh thu. Hoàn tiền trừ lại vào sổ của đơn vị |
 | Khu vực quản lý | `/quan-ly-don-vi/:id`: tổng quan (doanh số, có thể rút, học viên, biểu đồ 6 tháng, khóa nổi bật), khóa học, thành viên và lời mời, doanh thu, hồ sơ đơn vị. Tab "Đơn vị" xuất hiện trong thanh bên khi người dùng là Chủ đơn vị/Quản lý |
-| Trang công khai | `/don-vi` (tìm theo tên, lọc theo loại đơn vị) và `/don-vi/:slug` (ảnh bìa, giới thiệu, đội ngũ giảng viên, khóa học, liên hệ); `/khoa-hoc?don-vi=...` lọc khóa học của một đơn vị; gợi ý tìm kiếm và sitemap có đơn vị. Dữ liệu mẫu: "Trung tâm Tin học DataPro" với 2 khóa học của giảng viên Phạm Quang Huy |
+| Trang công khai | `/don-vi` (tìm theo tên, lọc theo loại đơn vị) và `/don-vi/:slug` (ảnh bìa, giới thiệu, đội ngũ giảng viên, khóa học, liên hệ); `/khoa-hoc?don-vi=...` lọc khóa học của một đơn vị; gợi ý tìm kiếm và sitemap có đơn vị. Dữ liệu mẫu: 5 đơn vị (Tin học DataPro, Anh ngữ Mekong, Hoa ngữ Đông Phương, Viện Doanh Trí, Tin học Sao Việt) với 16 khóa học theo lĩnh vực, có học viên, đánh giá và sổ thu nhập; tự thêm vào DB demo đã có |
 | Quản trị đơn vị | Admin mở "Chi tiết" để xem hồ sơ đầy đủ (giới thiệu, website, logo, ảnh bìa, người và thời điểm xử lý), thành viên, khóa học, doanh số và số dư; sửa hồ sơ và đường dẫn trang đơn vị; chuyển quyền Chủ đơn vị khi đổi người đại diện (chủ cũ thành Quản lý); lọc theo loại. Duyệt khóa học, Người dùng, Báo cáo (bảng doanh số theo đơn vị, cột đơn vị trong CSV) đều hiện đơn vị. Trang Doanh thu của giảng viên ghi rõ khóa nào đang thuộc đơn vị và doanh số qua đơn vị |
 
 ## 4. Các điều chỉnh trong tuần

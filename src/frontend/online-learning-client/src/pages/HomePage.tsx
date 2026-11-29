@@ -509,7 +509,7 @@ function Testimonials({ data }: { data: HomeData }) {
       <SectionHeading id="quote-title" align="center" eyebrow="Đánh giá" title="Học viên nói gì về EduViet" lead="Đánh giá thật từ học viên đã mua và học khóa học." />
       <ul className="grid gap-6 md:grid-cols-3">
         {items.map((t) => (
-          <li key={t.id} data-reveal>
+          <li key={t.id} data-reveal className="min-w-0">
             <figure className="card card-hover flex h-full flex-col gap-4 p-7">
               <Quote className="size-8 text-mint-500" aria-hidden="true" />
               <RatingStars value={t.rating} size={16} showValue={false} />
@@ -539,7 +539,7 @@ function Instructors({ data }: { data: HomeData }) {
         {data.featuredInstructors.slice(0, 6).map((ins, i) => {
           const tone = ['bg-brand-50', 'bg-accent-50', 'bg-mint-50'][i % 3]
           return (
-            <li key={ins.id} data-reveal>
+            <li key={ins.id} data-reveal className="min-w-0">
               <Link to={`/giang-vien/${ins.id}`} className="group card card-hover flex h-full flex-col overflow-hidden text-center">
                 {/* Dải màu phía trên, ảnh đại diện lớn đè lên mép */}
                 <span className={`relative block h-24 overflow-hidden ${tone}`} aria-hidden="true">
