@@ -245,4 +245,81 @@ public sealed class OrganizationTests(TestApp app)
             .First(c => c.GetProperty("slug").GetString() == "excel-tu-co-ban-den-nang-cao");
         Assert.Equal(JsonValueKind.Null, other.GetProperty("organization").ValueKind);
     }
+
+    [Fact]
+    public async Task Admin_views_full_detail_edits_profile_and_transfers_owner()
+    {
+        var (orgId, owner, ownerId, _) = await ActiveOrgAsync();
+        var admin = await AdminAsync();
+        var detail = await (await admin.GetAsync($"/api/admin/organizations/{orgId}")).OkJsonAsync();
+        Assert.Equal("<p>Trung tâm thử nghiệm</p>", detail.GetProperty("description").GetString());
+        Assert.Equal("https://example.vn", detail.GetProperty("summary").GetProperty("website").GetString());
+        Assert.Equal("Quản trị viên", detail.GetProperty("processedByName").GetString());
+        Assert.Single(detail.GetProperty("members").EnumerateArray());
+
+        // Lọc theo loại đơn vị
+        var centers = await (await admin.GetAsync("/api/admin/organizations?type=TrainingCenter&pageSize=100")).OkJsonAsync();
+        Assert.All(centers.GetProperty("items").EnumerateArray(), o => Assert.Equal("TrainingCenter", o.GetProperty("type").GetString()));
+        var schools = await (await admin.GetAsync("/api/admin/organizations?type=School&pageSize=100")).OkJsonAsync();
+        Assert.DoesNotContain(schools.GetProperty("items").EnumerateArray(), o => o.GetProperty("id").GetGuid() == orgId);
+
+        // Admin sửa hồ sơ và đường dẫn; đường dẫn trùng bị từ chối
+        var profile = new { name = "Trung tâm Đã Sửa Tên", type = "Enterprise", shortDescription = "Sửa bởi Admin", description = (string?)null, logoUrl = (string?)null,
+            coverUrl = (string?)null, website = (string?)null, contactEmail = "moi@example.vn", contactPhone = (string?)null, address = "Cần Thơ", taxCode = "1800000002" };
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PutAsJsonAsync($"/api/admin/organizations/{orgId}", new { profile, slug = "Có Dấu" })).StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, (await admin.PutAsJsonAsync($"/api/admin/organizations/{orgId}", new { profile, slug = "trung-tam-tin-hoc-datapro" })).StatusCode);
+        var slug = $"trung-tam-sua-{Guid.NewGuid():N}"[..24];
+        (await admin.PutAsJsonAsync($"/api/admin/organizations/{orgId}", new { profile, slug })).EnsureSuccessStatusCode();
+        var pub = await (await app.Anonymous().GetAsync($"/api/organizations/{slug}")).OkJsonAsync();
+        Assert.Equal("Trung tâm Đã Sửa Tên", pub.GetProperty("name").GetString());
+        Assert.Equal("Enterprise", pub.GetProperty("type").GetString());
+        Assert.True(app.Db(db => db.Notifications.Any(n => n.UserId == ownerId && n.Link == $"/quan-ly-don-vi/{orgId}/ho-so")));
+
+        // Chuyển Chủ đơn vị: chủ cũ thành Quản lý, chủ mới có vai trò Giảng viên
+        var (_, newOwnerId, newOwnerEmail) = await NewUserAsync("Người Đại Diện Mới");
+        Assert.Equal(HttpStatusCode.NotFound, (await admin.PostAsJsonAsync($"/api/admin/organizations/{orgId}/owner", new { email = "khong-co@test.local", reason = "Đổi người đại diện" })).StatusCode);
+        (await admin.PostAsJsonAsync($"/api/admin/organizations/{orgId}/owner", new { email = newOwnerEmail, reason = "Theo quyết định thay người đại diện" })).EnsureSuccessStatusCode();
+        Assert.Equal(newOwnerId, app.Db(db => db.Organizations.First(o => o.Id == orgId).OwnerId));
+        Assert.Equal(OrganizationRole.Manager, app.Db(db => db.OrganizationMembers.First(m => m.OrganizationId == orgId && m.UserId == ownerId).Role));
+        Assert.True(app.Db(db => db.UserRoles.Any(ur => ur.UserId == newOwnerId && db.Roles.Any(r => r.Id == ur.RoleId && r.Name == Roles.Instructor))));
+        // Chủ cũ (nay là Quản lý) không còn rút tiền được
+        Assert.Equal(HttpStatusCode.Forbidden, (await owner.PostAsJsonAsync($"/api/organizations/{orgId}/manage/payouts",
+            new { amount = 100_000, bankName = "VCB", bankAccountNumber = "0123456789", bankAccountName = "A", note = (string?)null })).StatusCode);
+    }
+
+    [Fact]
+    public async Task Organization_shows_in_admin_courses_users_reports_search_sitemap_and_instructor_earnings()
+    {
+        var admin = await AdminAsync();
+        var courses = await (await admin.GetAsync("/api/admin/courses?keyword=Power%20BI&pageSize=50")).OkJsonAsync();
+        Assert.Equal("Trung tâm Tin học DataPro", courses.GetProperty("items").EnumerateArray()
+            .First(c => c.GetProperty("slug").GetString() == "power-bi-phan-tich-du-lieu-kinh-doanh").GetProperty("organizationName").GetString());
+
+        var users = await (await admin.GetAsync("/api/admin/users?keyword=phamquang&pageSize=10")).OkJsonAsync();
+        var huy = users.GetProperty("items").EnumerateArray().First();
+        var membership = huy.GetProperty("organizations").EnumerateArray().Single();
+        Assert.Equal("Trung tâm Tin học DataPro", membership.GetProperty("name").GetString());
+        Assert.Equal("Instructor", membership.GetProperty("role").GetString());
+
+        var report = await (await admin.GetAsync("/api/admin/reports?from=2020-01-01")).OkJsonAsync();
+        var orgRow = report.GetProperty("topOrganizations").EnumerateArray().FirstOrDefault(o => o.GetProperty("name").GetString() == "Trung tâm Tin học DataPro");
+        if (orgRow.ValueKind == JsonValueKind.Object) Assert.True(orgRow.GetProperty("revenue").GetDecimal() > 0);
+        var bi = report.GetProperty("topCourses").EnumerateArray().FirstOrDefault(c => c.GetProperty("title").GetString() == "Power BI phân tích dữ liệu kinh doanh");
+        if (bi.ValueKind == JsonValueKind.Object) Assert.Equal("Trung tâm Tin học DataPro", bi.GetProperty("organizationName").GetString());
+
+        // Lọc khóa học theo đơn vị, gợi ý tìm kiếm có đơn vị, sitemap có trang đơn vị
+        var byOrg = await (await app.Anonymous().GetAsync("/api/courses?organization=trung-tam-tin-hoc-datapro&pageSize=50")).OkJsonAsync();
+        Assert.Equal(2, byOrg.GetProperty("totalCount").GetInt32());
+        var suggest = await (await app.Anonymous().GetAsync("/api/courses/suggest?q=DataPro")).OkJsonAsync();
+        Assert.Equal("trung-tam-tin-hoc-datapro", suggest.GetProperty("organizations")[0].GetProperty("slug").GetString());
+        var sitemap = await app.Anonymous().GetStringAsync("/sitemap.xml");
+        Assert.Contains("/don-vi/trung-tam-tin-hoc-datapro", sitemap);
+
+        // Trang doanh thu cá nhân của giảng viên giải thích khóa đang thuộc đơn vị
+        var instructor = await app.LoginAsync("phamquang.data@eduviet.local");
+        var summary = await (await instructor.GetAsync("/api/instructor/earnings/summary")).OkJsonAsync();
+        var notes = summary.GetProperty("organizationCourses").EnumerateArray().ToList();
+        Assert.Equal(2, notes.Count);
+        Assert.All(notes, n => Assert.Equal("Trung tâm Tin học DataPro", n.GetProperty("organizationName").GetString()));
+    }
 }

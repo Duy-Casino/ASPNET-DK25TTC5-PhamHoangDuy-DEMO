@@ -69,8 +69,19 @@ public sealed record AdminOrganizationDto(Guid Id, string Name, string Slug, Org
 public sealed class AdminOrganizationQuery : PagedQuery
 {
     public OrganizationStatus? Status { get; set; }
+    public OrganizationType? Type { get; set; }
     public string? Keyword { get; set; }
 }
+
+/// <summary>Toàn bộ hồ sơ để Admin xác minh: thông tin, thành viên, khóa học, số dư.</summary>
+public sealed record AdminOrganizationDetailDto(AdminOrganizationDto Summary, string? Description, string? LogoUrl, string? CoverUrl,
+    DateTime? ProcessedAt, string? ProcessedByName, decimal Earned, decimal WithdrawableAmount, decimal PaidOutAmount,
+    IReadOnlyList<OrganizationMemberDto> Members, IReadOnlyList<PendingInvitationDto> Invitations, IReadOnlyList<OrganizationCourseDto> Courses);
+
+/// <summary>Admin sửa hồ sơ đơn vị (kể cả đường dẫn trang đơn vị).</summary>
+public sealed record AdminUpdateOrganizationRequest(SaveOrganizationRequest Profile, string Slug);
+/// <summary>Chuyển quyền Chủ đơn vị cho tài khoản có email này; chủ cũ trở thành Quản lý.</summary>
+public sealed record TransferOwnerRequest(string Email, string Reason);
 
 public sealed record ApproveOrganizationRequest(decimal? RevenueSharePercent, string? AdminNote);
 public sealed record OrganizationNoteRequest(string AdminNote);
@@ -99,6 +110,25 @@ public sealed class SaveOrganizationRequestValidator : AbstractValidator<SaveOrg
     private static bool BeHttpUrlOrPath(string? v) => string.IsNullOrWhiteSpace(v)
         || (v.StartsWith("/uploads/", StringComparison.Ordinal) && !v.Contains("..", StringComparison.Ordinal))
         || (v.StartsWith("/logos/demo/", StringComparison.Ordinal) && !v.Contains("..", StringComparison.Ordinal)) || BeHttpUrl(v);
+}
+
+public sealed class AdminUpdateOrganizationRequestValidator : AbstractValidator<AdminUpdateOrganizationRequest>
+{
+    public AdminUpdateOrganizationRequestValidator()
+    {
+        RuleFor(x => x.Profile).NotNull().SetValidator(new SaveOrganizationRequestValidator());
+        RuleFor(x => x.Slug).NotEmpty().Matches("^[a-z0-9]+(-[a-z0-9]+)*$").WithMessage("Đường dẫn chỉ gồm chữ thường không dấu, số và dấu gạch ngang.")
+            .Length(3, 220).WithMessage("Đường dẫn dài 3–220 ký tự.");
+    }
+}
+
+public sealed class TransferOwnerRequestValidator : AbstractValidator<TransferOwnerRequest>
+{
+    public TransferOwnerRequestValidator()
+    {
+        RuleFor(x => x.Email).NotEmpty().EmailAddress().WithMessage("Email không hợp lệ.");
+        RuleFor(x => x.Reason).Must(r => r is not null && r.Trim().Length >= 5).WithMessage("Bắt buộc ghi lý do (ít nhất 5 ký tự).").MaximumLength(500);
+    }
 }
 
 public sealed class InviteMemberRequestValidator : AbstractValidator<InviteMemberRequest>

@@ -43,6 +43,8 @@ export interface CourseSearchParams {
   page?: number
   pageSize?: number
   instructorId?: string
+  /** Slug đơn vị phát hành */
+  organization?: string
 }
 
 export const catalogService = {
@@ -61,6 +63,7 @@ export interface SearchSuggestions {
   courses: { id: string; title: string; slug: string; thumbnailUrl: string | null; instructorName: string }[]
   instructors: { id: string; fullName: string; avatarUrl: string | null; headline: string | null; courseCount: number }[]
   categories: { name: string; slug: string }[]
+  organizations?: { name: string; slug: string; logoUrl: string | null; type: string; courseCount: number }[]
 }
 
 export const reviewService = {

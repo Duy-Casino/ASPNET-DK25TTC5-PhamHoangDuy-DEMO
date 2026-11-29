@@ -12,6 +12,8 @@ export interface EarningsSummary {
   sharePercent: number; holdDays: number; minPayoutAmount: number
   totalEarned: number; pendingAmount: number; availableAmount: number; paidOutAmount: number; inProcessAmount: number
   withdrawableAmount: number; salesCount: number; refundCount: number; hasOpenPayout: boolean; lastBank: PayoutBank | null
+  /** Khóa học của giảng viên đang thuộc đơn vị liên kết (doanh thu ghi vào sổ của đơn vị) */
+  organizationCourses?: { courseId: string; courseTitle: string; organizationName: string; organizationGross: number }[] | null
 }
 
 export interface Earning {

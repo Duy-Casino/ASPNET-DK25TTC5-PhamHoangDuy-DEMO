@@ -74,6 +74,21 @@ export function EarningsView({ svc, who = 'Bạn', canWithdraw = true, note }: {
         </div>
       )}
 
+      {s && s.organizationCourses && s.organizationCourses.length > 0 && (
+        <div className="rounded-(--radius-card) bg-brand-50 p-4" role="note">
+          <p className="font-semibold text-brand-800">{s.organizationCourses.length} khóa học của bạn đang phát hành dưới tên đơn vị liên kết</p>
+          <p className="mt-1 text-sm text-ink-soft">Doanh thu các khóa này ghi vào sổ của đơn vị nên không cộng vào thu nhập cá nhân ở đây; đơn vị chi trả lại cho bạn theo thỏa thuận nội bộ.</p>
+          <ul className="mt-3 flex flex-col gap-1 text-sm">
+            {s.organizationCourses.map((c) => (
+              <li key={c.courseId} className="flex flex-wrap justify-between gap-2">
+                <span><b>{c.courseTitle}</b> · {c.organizationName}</span>
+                <span className="text-ink-soft tabular-nums">Doanh số qua đơn vị: {money(c.organizationGross)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       <Panel title="Yêu cầu rút tiền">
         {payouts.error ? <ErrorState message={payouts.error} onRetry={payouts.reload} /> : payouts.loading ? <Skeleton className="h-24" /> :
           payouts.data?.items.length === 0 ? <p className="text-ink-soft">Chưa có yêu cầu rút tiền nào.</p> : (

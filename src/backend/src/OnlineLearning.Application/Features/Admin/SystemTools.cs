@@ -135,10 +135,13 @@ public sealed class SettingsService(IAppDbContext db, IRuntimeSettings runtime, 
 public sealed record ReportTotalsDto(decimal Revenue, int PaidOrders, decimal RefundedAmount, int RefundedOrders, int NewUsers, int Enrollments, int Completions);
 public sealed record ReportMonthDto(string Month, decimal Revenue, int Orders, int Enrollments);
 public sealed record ReportCourseDto(Guid CourseId, string Title, string InstructorName, int Sales, decimal Revenue, int Enrollments,
-    decimal CompletionRate, decimal AverageRating, int Refunds);
+    decimal CompletionRate, decimal AverageRating, int Refunds, string? OrganizationName = null);
+/// <summary>Doanh số theo đơn vị liên kết trong kỳ, tính từ sổ thu nhập (đã trừ hoàn tiền).</summary>
+public sealed record ReportOrganizationDto(Guid OrganizationId, string Name, int Sales, decimal Revenue, decimal Earned, int Courses);
 public sealed record ReportInstructorDto(Guid InstructorId, string Name, int Sales, decimal Revenue, int Students, int Courses);
 public sealed record AnalyticsReportDto(DateOnly From, DateOnly To, ReportTotalsDto Totals, IReadOnlyList<ReportMonthDto> Monthly,
-    IReadOnlyList<ReportCourseDto> TopCourses, IReadOnlyList<ReportInstructorDto> TopInstructors);
+    IReadOnlyList<ReportCourseDto> TopCourses, IReadOnlyList<ReportInstructorDto> TopInstructors,
+    IReadOnlyList<ReportOrganizationDto>? TopOrganizations = null);
 public sealed record LessonStatDto(Guid LessonId, string SectionTitle, string Title, bool IsRequired, int CompletedCount, decimal CompletedPercent);
 public sealed record CourseLessonStatsDto(Guid CourseId, string Title, int ActiveLearners, IReadOnlyList<LessonStatDto> Lessons);
 
@@ -198,14 +201,14 @@ public sealed class ReportService(IAppDbContext db, IDateTimeProvider clock) : I
         var courses = await db.Courses.AsNoTracking().Where(c => courseIds.Contains(c.Id))
             .Select(c => new
             {
-                c.Id, c.Title, Instructor = c.Instructor.FullName, c.AverageRating,
+                c.Id, c.Title, Instructor = c.Instructor.FullName, c.AverageRating, Org = c.Organization != null ? c.Organization.Name : null,
                 Enrolled = c.Enrollments.Count(e => e.Status != EnrollmentStatus.Revoked),
                 Completed = c.Enrollments.Count(e => e.Status == EnrollmentStatus.Completed),
             }).ToListAsync(ct);
         var topCourses = courses.Select(c => new ReportCourseDto(c.Id, c.Title, c.Instructor,
                 sold.Count(i => i.CourseId == c.Id), sold.Where(i => i.CourseId == c.Id).Sum(i => i.FinalPrice), c.Enrolled,
                 c.Enrolled == 0 ? 0 : Math.Round(c.Completed * 100m / c.Enrolled, 1), c.AverageRating,
-                items.Count(i => i.CourseId == c.Id && refundedIds.Contains(i.OrderId))))
+                items.Count(i => i.CourseId == c.Id && refundedIds.Contains(i.OrderId)), c.Org))
             .OrderByDescending(c => c.Revenue).ThenByDescending(c => c.Sales).Take(20).ToList();
 
         var instructorIds = sold.Select(i => i.InstructorId).Distinct().ToList();
@@ -216,16 +219,25 @@ public sealed class ReportService(IAppDbContext db, IDateTimeProvider clock) : I
                 sold.Where(i => i.InstructorId == u.Id).Sum(i => i.FinalPrice), u.Students, u.Courses))
             .OrderByDescending(x => x.Revenue).Take(10).ToList();
 
-        return new AnalyticsReportDto(from, to, totals, months, topCourses, topInstructors);
+        var orgLedger = await db.InstructorEarnings.AsNoTracking()
+            .Where(e => e.OrganizationId != null && e.CreatedAt >= start && e.CreatedAt < end)
+            .Select(e => new { OrgId = e.OrganizationId!.Value, Name = e.Organization!.Name, e.Type, e.CourseId, e.GrossAmount, e.Amount }).ToListAsync(ct);
+        var topOrganizations = orgLedger.GroupBy(e => new { e.OrgId, e.Name })
+            .Select(g => new ReportOrganizationDto(g.Key.OrgId, g.Key.Name,
+                g.Count(e => e.Type == EarningType.Sale) - g.Count(e => e.Type == EarningType.Refund),
+                g.Sum(e => e.GrossAmount), g.Sum(e => e.Amount), g.Select(e => e.CourseId).Distinct().Count()))
+            .OrderByDescending(o => o.Revenue).Take(10).ToList();
+
+        return new AnalyticsReportDto(from, to, totals, months, topCourses, topInstructors, topOrganizations);
     }
 
     public async Task<byte[]> ExportCoursesCsvAsync(ReportQuery q, CancellationToken ct = default)
     {
         var r = await GetAsync(q, ct);
         var sb = new StringBuilder($"Báo cáo khóa học từ {r.From:dd/MM/yyyy} đến {r.To:dd/MM/yyyy}\n");
-        sb.AppendLine("Khóa học,Giảng viên,Lượt bán,Doanh thu,Học viên,Tỷ lệ hoàn thành (%),Đánh giá TB,Hoàn tiền");
+        sb.AppendLine("Khóa học,Giảng viên,Đơn vị phát hành,Lượt bán,Doanh thu,Học viên,Tỷ lệ hoàn thành (%),Đánh giá TB,Hoàn tiền");
         foreach (var c in r.TopCourses)
-            sb.Append(CsvExport.Field(c.Title)).Append(',').Append(CsvExport.Field(c.InstructorName)).Append(',').Append(c.Sales).Append(',')
+            sb.Append(CsvExport.Field(c.Title)).Append(',').Append(CsvExport.Field(c.InstructorName)).Append(',').Append(CsvExport.Field(c.OrganizationName)).Append(',').Append(c.Sales).Append(',')
               .Append(CsvExport.Money(c.Revenue)).Append(',').Append(c.Enrollments).Append(',').Append(c.CompletionRate.ToString(CultureInfo.InvariantCulture)).Append(',')
               .Append(c.AverageRating.ToString("0.0", CultureInfo.InvariantCulture)).Append(',').Append(c.Refunds).AppendLine();
         return CsvExport.ToBytes(sb);

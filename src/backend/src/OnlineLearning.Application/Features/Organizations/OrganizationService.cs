@@ -52,6 +52,9 @@ public interface IOrganizationService
     Task<Result> SuspendAsync(Guid adminId, Guid organizationId, string note, CancellationToken ct = default);
     Task<Result> ReactivateAsync(Guid adminId, Guid organizationId, CancellationToken ct = default);
     Task<Result> SetShareAsync(Guid adminId, Guid organizationId, decimal? sharePercent, CancellationToken ct = default);
+    Task<Result<AdminOrganizationDetailDto>> GetAdminDetailAsync(Guid organizationId, CancellationToken ct = default);
+    Task<Result> AdminUpdateAsync(Guid adminId, Guid organizationId, AdminUpdateOrganizationRequest request, CancellationToken ct = default);
+    Task<Result> TransferOwnerAsync(Guid adminId, Guid organizationId, TransferOwnerRequest request, CancellationToken ct = default);
 }
 
 public sealed class OrganizationService(
@@ -512,6 +515,7 @@ public sealed class OrganizationService(
     {
         var query = db.Organizations.AsNoTracking().AsQueryable();
         if (q.Status is { } s) query = query.Where(o => o.Status == s);
+        if (q.Type is { } t) query = query.Where(o => o.Type == t);
         if (!string.IsNullOrWhiteSpace(q.Keyword))
         {
             var kw = q.Keyword.Trim();
@@ -614,6 +618,76 @@ public sealed class OrganizationService(
             $"Từ nay {org.Name} hưởng {ShareOf(sharePercent):0.##}% doanh thu các đơn bán mới; đơn đã bán giữ tỷ lệ cũ.", NotificationType.System, $"/quan-ly-don-vi/{org.Id}/doanh-thu");
         await db.SaveChangesAsync(ct);
         logger.LogInformation("Admin {AdminId} đặt tỷ lệ {Share} cho đơn vị {OrgId}", adminId, sharePercent, organizationId);
+        return Result.Success();
+    }
+
+    public async Task<Result<AdminOrganizationDetailDto>> GetAdminDetailAsync(Guid organizationId, CancellationToken ct = default)
+    {
+        var o = await db.Organizations.AsNoTracking().FirstOrDefaultAsync(x => x.Id == organizationId, ct);
+        if (o is null) return NotFoundOrg;
+        var gross = await db.InstructorEarnings.AsNoTracking().Where(e => e.OrganizationId == organizationId).SumAsync(e => (decimal?)e.GrossAmount, ct) ?? 0;
+        var summaryRow = await db.Organizations.AsNoTracking().Where(x => x.Id == organizationId)
+            .Select(x => new AdminOrganizationDto(x.Id, x.Name, x.Slug, x.Type, x.Status, x.OwnerId, x.Owner.FullName, x.Owner.Email ?? "",
+                x.ContactEmail, x.ContactPhone, x.TaxCode, x.Address, x.Website, x.ShortDescription, x.Members.Count, x.Courses.Count(c => !c.IsDeleted),
+                gross, 0, x.RevenueSharePercent, x.AdminNote, x.CreatedAt, x.ApprovedAt))
+            .FirstAsync(ct) with { SharePercent = ShareOf(o.RevenueSharePercent) };
+        var processedBy = o.ProcessedById is { } pid ? await db.Users.Where(u => u.Id == pid).Select(u => u.FullName).FirstOrDefaultAsync(ct) : null;
+        var members = await db.OrganizationMembers.AsNoTracking().Where(m => m.OrganizationId == organizationId)
+            .OrderBy(m => m.Role).ThenBy(m => m.User.FullName)
+            .Select(m => new OrganizationMemberDto(m.UserId, m.User.FullName, m.User.Email ?? "", m.User.AvatarUrl, m.Role, m.Title, m.CreatedAt,
+                db.Courses.Count(c => c.OrganizationId == organizationId && c.InstructorId == m.UserId && !c.IsDeleted)))
+            .ToListAsync(ct);
+        var invites = await OpenInvitations(clock.UtcNow).AsNoTracking().Where(i => i.OrganizationId == organizationId)
+            .Select(i => new PendingInvitationDto(i.Id, i.Email, i.Role, i.CreatedAt, i.ExpiresAt)).ToListAsync(ct);
+        var money = await revenue.GetOrganizationSummaryAsync(organizationId, ct);
+        return new AdminOrganizationDetailDto(summaryRow, o.Description, o.LogoUrl, o.CoverUrl, o.ProcessedAt, processedBy,
+            money.TotalEarned, money.WithdrawableAmount, money.PaidOutAmount, members, invites, await LoadCoursesAsync(organizationId, ct));
+    }
+
+    public async Task<Result> AdminUpdateAsync(Guid adminId, Guid organizationId, AdminUpdateOrganizationRequest r, CancellationToken ct = default)
+    {
+        var org = await db.Organizations.FirstOrDefaultAsync(o => o.Id == organizationId, ct);
+        if (org is null) return Result.Failure(NotFoundOrg);
+        var slug = r.Slug.Trim().ToLowerInvariant();
+        if (await db.Organizations.AnyAsync(o => o.Slug == slug && o.Id != organizationId, ct))
+            return Result.Failure(Error.Conflict("Đường dẫn này đã được đơn vị khác dùng."));
+        Apply(org, r.Profile);
+        org.Slug = slug;
+        notifications.Add(org.OwnerId, "EduViet đã cập nhật hồ sơ đơn vị", $"Quản trị viên vừa chỉnh sửa hồ sơ \"{org.Name}\". Kiểm tra lại trong trang Hồ sơ đơn vị.",
+            NotificationType.System, $"/quan-ly-don-vi/{org.Id}/ho-so");
+        await db.SaveChangesAsync(ct);
+        logger.LogInformation("Admin {AdminId} sửa hồ sơ đơn vị {OrgId}", adminId, organizationId);
+        return Result.Success();
+    }
+
+    public async Task<Result> TransferOwnerAsync(Guid adminId, Guid organizationId, TransferOwnerRequest r, CancellationToken ct = default)
+    {
+        var org = await db.Organizations.FirstOrDefaultAsync(o => o.Id == organizationId, ct);
+        if (org is null) return Result.Failure(NotFoundOrg);
+        var email = r.Email.Trim();
+        var user = await userManager.FindByEmailAsync(email);
+        if (user is null) return Result.Failure(Error.NotFound("Không có tài khoản nào dùng email này. Người đại diện mới cần đăng ký tài khoản trước."));
+        if (user.Id == org.OwnerId) return Result.Failure(Error.Conflict("Người này đang là Chủ đơn vị."));
+        if (!user.IsActive) return Result.Failure(Error.Conflict("Tài khoản này đang bị khóa."));
+
+        var members = await db.OrganizationMembers.Where(m => m.OrganizationId == organizationId && (m.UserId == user.Id || m.UserId == org.OwnerId)).ToListAsync(ct);
+        var oldOwner = members.FirstOrDefault(m => m.UserId == org.OwnerId);
+        if (oldOwner is not null) oldOwner.Role = OrganizationRole.Manager;
+        var newMember = members.FirstOrDefault(m => m.UserId == user.Id);
+        if (newMember is null) db.OrganizationMembers.Add(new OrganizationMember { OrganizationId = organizationId, UserId = user.Id, Role = OrganizationRole.Owner, Title = "Người đại diện" });
+        else newMember.Role = OrganizationRole.Owner;
+        var previousOwnerId = org.OwnerId;
+        org.OwnerId = user.Id;
+        if (!await userManager.IsInRoleAsync(user, Roles.Instructor))
+        {
+            await userManager.AddToRoleAsync(user, Roles.Instructor);
+            await userManager.UpdateSecurityStampAsync(user);
+        }
+        notifications.Add(user.Id, $"Bạn là Chủ đơn vị {org.Name}", $"EduViet đã chuyển quyền người đại diện cho bạn: {r.Reason.Trim()}", NotificationType.System, $"/quan-ly-don-vi/{org.Id}");
+        notifications.Add(previousOwnerId, $"Chuyển quyền Chủ đơn vị {org.Name}", $"Quyền người đại diện đã chuyển cho {user.FullName}; bạn trở thành Quản lý. Lý do: {r.Reason.Trim()}",
+            NotificationType.System, $"/quan-ly-don-vi/{org.Id}");
+        await db.SaveChangesAsync(ct);
+        logger.LogInformation("Admin {AdminId} chuyển Chủ đơn vị {OrgId} từ {Old} sang {New}", adminId, organizationId, previousOwnerId, user.Id);
         return Result.Success();
     }
 }

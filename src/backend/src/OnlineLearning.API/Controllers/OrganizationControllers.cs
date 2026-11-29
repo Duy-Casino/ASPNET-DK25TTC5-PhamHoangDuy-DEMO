@@ -166,6 +166,17 @@ public sealed class AdminOrganizationsController(IOrganizationService service) :
     [HttpPost("{id:guid}/reactivate")]
     public async Task<IActionResult> Reactivate(Guid id, CancellationToken ct) => FromResult(await service.ReactivateAsync(User.GetUserId(), id, ct));
 
+    [HttpGet("{id:guid}")]
+    public async Task<IActionResult> Detail(Guid id, CancellationToken ct) => FromResult(await service.GetAdminDetailAsync(id, ct));
+
+    [HttpPut("{id:guid}")]
+    public async Task<IActionResult> Update(Guid id, AdminUpdateOrganizationRequest request, CancellationToken ct) =>
+        FromResult(await service.AdminUpdateAsync(User.GetUserId(), id, request, ct));
+
+    [HttpPost("{id:guid}/owner")]
+    public async Task<IActionResult> TransferOwner(Guid id, TransferOwnerRequest request, CancellationToken ct) =>
+        FromResult(await service.TransferOwnerAsync(User.GetUserId(), id, request, ct));
+
     [HttpPut("{id:guid}/share")]
     public async Task<IActionResult> SetShare(Guid id, SetOrganizationShareRequest request, CancellationToken ct) =>
         FromResult(await service.SetShareAsync(User.GetUserId(), id, request.RevenueSharePercent, ct));

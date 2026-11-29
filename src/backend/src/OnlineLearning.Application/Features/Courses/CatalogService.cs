@@ -26,7 +26,9 @@ public sealed record SitemapEntryDto(string Path, DateTime? LastModified);
 public sealed record SuggestCourseDto(Guid Id, string Title, string Slug, string? ThumbnailUrl, string InstructorName);
 public sealed record SuggestInstructorDto(Guid Id, string FullName, string? AvatarUrl, string? Headline, int CourseCount);
 public sealed record SuggestCategoryDto(string Name, string Slug);
-public sealed record SearchSuggestionsDto(IReadOnlyList<SuggestCourseDto> Courses, IReadOnlyList<SuggestInstructorDto> Instructors, IReadOnlyList<SuggestCategoryDto> Categories);
+public sealed record SuggestOrganizationDto(string Name, string Slug, string? LogoUrl, OrganizationType Type, int CourseCount);
+public sealed record SearchSuggestionsDto(IReadOnlyList<SuggestCourseDto> Courses, IReadOnlyList<SuggestInstructorDto> Instructors, IReadOnlyList<SuggestCategoryDto> Categories,
+    IReadOnlyList<SuggestOrganizationDto>? Organizations = null);
 
 public sealed class CatalogService(IAppDbContext db, IFileStorage storage) : ICatalogService
 {
@@ -39,13 +41,21 @@ public sealed class CatalogService(IAppDbContext db, IFileStorage storage) : ICa
         entries.AddRange(courses
             .GroupBy(c => c.InstructorId)
             .Select(g => new SitemapEntryDto($"/giang-vien/{g.Key}", g.Max(c => c.Modified))));
+        // Đơn vị liên kết đang hoạt động
+        var orgs = await db.Organizations.AsNoTracking().Where(o => o.Status == OrganizationStatus.Active)
+            .Select(o => new { o.Slug, Modified = o.UpdatedAt ?? o.ApprovedAt ?? o.CreatedAt }).ToListAsync(ct);
+        if (orgs.Count > 0)
+        {
+            entries.Add(new SitemapEntryDto("/don-vi", orgs.Max(o => o.Modified)));
+            entries.AddRange(orgs.Select(o => new SitemapEntryDto($"/don-vi/{o.Slug}", o.Modified)));
+        }
         return entries;
     }
 
     public async Task<SearchSuggestionsDto> SuggestAsync(string? keyword, CancellationToken ct = default)
     {
         var kw = keyword?.Trim() ?? "";
-        if (kw.Length < 2) return new SearchSuggestionsDto([], [], []);
+        if (kw.Length < 2) return new SearchSuggestionsDto([], [], [], []);
         if (kw.Length > 100) kw = kw[..100];
 
         // Khớp đầu tiêu đề xếp trước, sau đó theo độ phổ biến
@@ -67,7 +77,12 @@ public sealed class CatalogService(IAppDbContext db, IFileStorage storage) : ICa
             .OrderBy(c => c.Name).Take(3)
             .Select(c => new SuggestCategoryDto(c.Name, c.Slug))
             .ToListAsync(ct);
-        return new SearchSuggestionsDto(courses, instructors, categories);
+        var organizations = await db.Organizations.AsNoTracking()
+            .Where(o => o.Status == OrganizationStatus.Active && o.Name.Contains(kw))
+            .OrderByDescending(o => o.Name.StartsWith(kw)).ThenBy(o => o.Name).Take(3)
+            .Select(o => new SuggestOrganizationDto(o.Name, o.Slug, o.LogoUrl, o.Type, o.Courses.Count(c => c.Status == CourseStatus.Published && !c.IsDeleted)))
+            .ToListAsync(ct);
+        return new SearchSuggestionsDto(courses, instructors, categories, organizations);
     }
 
     /// <summary>Thẻ khóa học tại thời điểm hiện tại: khuyến mãi đã hết hạn thì trả giá gốc và DiscountPrice = null.</summary>
@@ -139,6 +154,11 @@ public sealed class CatalogService(IAppDbContext db, IFileStorage storage) : ICa
             query = query.Where(c => c.Category.Slug == slug || (c.Category.Parent != null && c.Category.Parent.Slug == slug));
         }
 
+        if (!string.IsNullOrWhiteSpace(q.Organization))
+        {
+            var org = q.Organization.Trim();
+            query = query.Where(c => c.Organization != null && c.Organization.Slug == org && c.Organization.Status == OrganizationStatus.Active);
+        }
         if (q.Level is { } level) query = query.Where(c => c.Level == level);
         if (q.InstructorId is { } iid) query = query.Where(c => c.InstructorId == iid);
         if (q.MinRating is { } minRating) query = query.Where(c => c.AverageRating >= minRating);

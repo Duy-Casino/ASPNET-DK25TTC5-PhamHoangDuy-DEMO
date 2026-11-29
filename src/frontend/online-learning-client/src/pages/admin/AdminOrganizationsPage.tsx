@@ -1,14 +1,15 @@
 import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { DataTable, Modal, PageHeader, Panel, SelectField } from '../../components/dashboard'
 import { EmptyState, ErrorState, Field, Pagination, Skeleton, Spinner, TextArea } from '../../components/ui'
 import { useAsync, useDebounce, useDocumentTitle } from '../../hooks/useAsync'
 import { getErrorMessage } from '../../services/apiClient'
 import {
-  adminOrganizationService, orgStatusLabel, orgStatusStyle, orgTypeLabel, type AdminOrganization, type OrganizationStatus,
+  adminOrganizationService, orgStatusLabel, orgStatusStyle, orgTypeLabel, type AdminOrganization, type OrganizationStatus, type OrganizationType,
 } from '../../services/organizationApi'
 import { formatDate, formatNumber, formatPrice } from '../../utils/format'
+import { OrganizationDetailModal } from './AdminOrganizationDetail'
 
 type Action = 'approve' | 'reject' | 'suspend' | 'share'
 
@@ -16,10 +17,14 @@ type Action = 'approve' | 'reject' | 'suspend' | 'share'
 export default function AdminOrganizationsPage() {
   useDocumentTitle('Đơn vị liên kết')
   const [status, setStatus] = useState<OrganizationStatus | ''>('')
+  const [type, setType] = useState<OrganizationType | ''>('')
+  const [params, setParams] = useSearchParams()
+  const detailId = params.get('id')
+  const openDetail = (id: string | null) => setParams(id ? { id } : {}, { replace: true })
   const [keyword, setKeyword] = useState('')
   const [page, setPage] = useState(1)
   const q = useDebounce(keyword)
-  const { data, loading, error, reload } = useAsync(() => adminOrganizationService.list({ status, keyword: q || undefined, page }), [status, q, page])
+  const { data, loading, error, reload } = useAsync(() => adminOrganizationService.list({ status, type, keyword: q || undefined, page }), [status, type, q, page])
   const [action, setAction] = useState<{ type: Action; org: AdminOrganization } | null>(null)
 
   const reactivate = async (o: AdminOrganization) => {
@@ -36,11 +41,15 @@ export default function AdminOrganizationsPage() {
     <div className="flex flex-col gap-8">
       <PageHeader title="Đơn vị liên kết" description="Trung tâm, trường học, doanh nghiệp bán khóa học trên EduViet. Xác minh pháp nhân trước khi duyệt; doanh thu khóa học của đơn vị ghi vào sổ riêng của đơn vị." />
       <Panel>
-        <div className="mb-6 grid gap-4 sm:grid-cols-2">
+        <div className="mb-6 grid gap-4 sm:grid-cols-3">
           <Field label="Tìm đơn vị" type="search" value={keyword} placeholder="Tên, email, mã số thuế, người đại diện" onChange={(e) => { setKeyword(e.target.value); setPage(1) }} />
           <SelectField label="Trạng thái" value={status} onChange={(v) => { setStatus(v as OrganizationStatus | ''); setPage(1) }}>
             <option value="">Tất cả</option>
             {(Object.keys(orgStatusLabel) as OrganizationStatus[]).map((s) => <option key={s} value={s}>{orgStatusLabel[s]}</option>)}
+          </SelectField>
+          <SelectField label="Loại đơn vị" value={type} onChange={(v) => { setType(v as OrganizationType | ''); setPage(1) }}>
+            <option value="">Tất cả loại</option>
+            {(Object.keys(orgTypeLabel) as OrganizationType[]).map((t) => <option key={t} value={t}>{orgTypeLabel[t]}</option>)}
           </SelectField>
         </div>
         {error ? <ErrorState message={error} onRetry={reload} /> : loading && !data ? <Skeleton className="h-48" /> : data?.items.length === 0 ? (
@@ -51,7 +60,7 @@ export default function AdminOrganizationsPage() {
               {data?.items.map((o) => (
                 <tr key={o.id}>
                   <td className="max-w-xs">
-                    <p className="font-semibold">{o.status === 'Active' ? <Link to={`/don-vi/${o.slug}`} className="hover:underline">{o.name}</Link> : o.name}</p>
+                    <button type="button" className="text-left font-semibold text-brand-700 hover:underline" onClick={() => openDetail(o.id)}>{o.name}</button>
                     <p className="text-xs text-ink-muted">{orgTypeLabel[o.type]} · đăng ký {formatDate(o.createdAt)}</p>
                     {o.shortDescription && <p className="mt-1 line-clamp-2 text-sm text-ink-soft">{o.shortDescription}</p>}
                   </td>
@@ -69,6 +78,7 @@ export default function AdminOrganizationsPage() {
                   </td>
                   <td>
                     <div className="flex flex-wrap justify-end gap-2">
+                      <button type="button" className="btn-ghost min-h-9 px-3 text-sm" onClick={() => openDetail(o.id)}>Chi tiết</button>
                       {o.status === 'Pending' && <>
                         <button type="button" className="btn-primary min-h-9 px-3 text-sm" onClick={() => setAction({ type: 'approve', org: o })}>Duyệt</button>
                         <button type="button" className="btn-ghost min-h-9 px-3 text-sm text-danger" onClick={() => setAction({ type: 'reject', org: o })}>Từ chối</button>
@@ -88,6 +98,7 @@ export default function AdminOrganizationsPage() {
         )}
       </Panel>
       {action && <ActionModal {...action} onClose={() => setAction(null)} onDone={() => { setAction(null); reload() }} />}
+      {detailId && <OrganizationDetailModal id={detailId} onClose={() => openDetail(null)} onChanged={reload} />}
     </div>
   )
 }

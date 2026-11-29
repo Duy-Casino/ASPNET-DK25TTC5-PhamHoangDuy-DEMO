@@ -20,6 +20,8 @@ public sealed class CourseSearchQuery : PagedQuery
 {
     public string? Keyword { get; set; }
     public string? Category { get; set; }
+    /// <summary>Slug đơn vị phát hành.</summary>
+    public string? Organization { get; set; }
     public CourseLevel? Level { get; set; }
     public decimal? MinPrice { get; set; }
     public decimal? MaxPrice { get; set; }
@@ -117,7 +119,7 @@ public sealed class AdminCourseQuery : PagedQuery
 public sealed record AdminCourseListItemDto(
     Guid Id, string Title, string Slug, string? ThumbnailUrl, CourseStatus Status, string InstructorName, string CategoryName,
     decimal Price, decimal? DiscountPrice, bool IsFeatured, bool IsDeleted, int EnrollmentCount, int TotalLessons,
-    DateTime CreatedAt, DateTime? SubmittedAt, DateTime? PublishedAt);
+    DateTime CreatedAt, DateTime? SubmittedAt, DateTime? PublishedAt, string? OrganizationName = null);
 
 public sealed record RejectCourseRequest(string Reason);
 public sealed record SetFeaturedRequest(bool IsFeatured);

@@ -46,7 +46,7 @@ export interface PublicSettings {
 
 export interface ReportCourse {
   courseId: string; title: string; instructorName: string; sales: number; revenue: number; enrollments: number
-  completionRate: number; averageRating: number; refunds: number
+  completionRate: number; averageRating: number; refunds: number; organizationName?: string | null
 }
 export interface AnalyticsReport {
   from: string; to: string
@@ -54,6 +54,7 @@ export interface AnalyticsReport {
   monthly: { month: string; revenue: number; orders: number; enrollments: number }[]
   topCourses: ReportCourse[]
   topInstructors: { instructorId: string; name: string; sales: number; revenue: number; students: number; courses: number }[]
+  topOrganizations?: { organizationId: string; name: string; sales: number; revenue: number; earned: number; courses: number }[]
 }
 export interface CourseLessonStats {
   courseId: string; title: string; activeLearners: number

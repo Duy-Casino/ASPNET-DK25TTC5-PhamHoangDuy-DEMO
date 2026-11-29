@@ -68,6 +68,12 @@ export interface AdminOrganization {
   createdAt: string; approvedAt: string | null
 }
 
+export interface AdminOrganizationDetail {
+  summary: AdminOrganization; description: string | null; logoUrl: string | null; coverUrl: string | null
+  processedAt: string | null; processedByName: string | null; earned: number; withdrawableAmount: number; paidOutAmount: number
+  members: OrganizationMember[]; invitations: OrganizationMembers['invitations']; courses: OrganizationCourse[]
+}
+
 const clean = (o: Record<string, unknown>) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== '' && v !== undefined && v !== null))
 
 export const organizationService = {
@@ -115,8 +121,11 @@ export const orgEarnings = (orgId: string): EarningsApi => {
 }
 
 export const adminOrganizationService = {
-  list: (q: { status?: OrganizationStatus | ''; keyword?: string; page?: number }) =>
+  list: (q: { status?: OrganizationStatus | ''; type?: OrganizationType | ''; keyword?: string; page?: number }) =>
     apiClient.get<PagedResult<AdminOrganization>>('/api/admin/organizations', { params: clean({ ...q, pageSize: 15 }) }).then((r) => r.data),
+  detail: (id: string) => apiClient.get<AdminOrganizationDetail>(`/api/admin/organizations/${id}`).then((r) => r.data),
+  update: (id: string, profile: OrganizationInput, slug: string) => apiClient.put(`/api/admin/organizations/${id}`, { profile, slug }),
+  transferOwner: (id: string, email: string, reason: string) => apiClient.post(`/api/admin/organizations/${id}/owner`, { email, reason }),
   approve: (id: string, revenueSharePercent: number | null, adminNote: string | null) =>
     apiClient.post(`/api/admin/organizations/${id}/approve`, { revenueSharePercent, adminNote }),
   reject: (id: string, adminNote: string) => apiClient.post(`/api/admin/organizations/${id}/reject`, { adminNote }),

@@ -53,6 +53,7 @@ function SearchBox({ onDone, autoFocus = false }: { onDone?: () => void; autoFoc
         setItems([
           ...r.courses.map((c) => ({ key: `c-${c.id}`, label: c.title, sub: c.instructorName, to: `/khoa-hoc/${c.slug}`, group: 'Khóa học', image: c.thumbnailUrl })),
           ...r.instructors.map((u) => ({ key: `i-${u.id}`, label: u.fullName, sub: `${u.courseCount} khóa học${u.headline ? ` · ${u.headline}` : ''}`, to: `/giang-vien/${u.id}`, group: 'Giảng viên', image: u.avatarUrl, round: true })),
+          ...(r.organizations ?? []).map((o) => ({ key: `o-${o.slug}`, label: o.name, sub: `${o.courseCount} khóa học`, to: `/don-vi/${o.slug}`, group: 'Đơn vị đào tạo', image: o.logoUrl })),
           ...r.categories.map((c) => ({ key: `g-${c.slug}`, label: c.name, to: `/khoa-hoc?category=${encodeURIComponent(c.slug)}`, group: 'Danh mục' })),
         ])
         setActive(-1)

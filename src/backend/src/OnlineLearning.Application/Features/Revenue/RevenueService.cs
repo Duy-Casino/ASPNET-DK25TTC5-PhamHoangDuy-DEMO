@@ -36,7 +36,11 @@ public sealed class RevenueOptions
 public sealed record EarningsSummaryDto(
     decimal SharePercent, int HoldDays, decimal MinPayoutAmount,
     decimal TotalEarned, decimal PendingAmount, decimal AvailableAmount, decimal PaidOutAmount, decimal InProcessAmount,
-    decimal WithdrawableAmount, int SalesCount, int RefundCount, bool HasOpenPayout, PayoutBankDto? LastBank);
+    decimal WithdrawableAmount, int SalesCount, int RefundCount, bool HasOpenPayout, PayoutBankDto? LastBank,
+    IReadOnlyList<OrganizationCourseNoteDto>? OrganizationCourses = null);
+
+/// <summary>Khóa học của giảng viên đang thuộc đơn vị: doanh thu ghi vào sổ của đơn vị (giải thích trên trang Doanh thu cá nhân).</summary>
+public sealed record OrganizationCourseNoteDto(Guid CourseId, string CourseTitle, string OrganizationName, decimal OrganizationGross);
 
 public sealed record PayoutBankDto(string BankName, string BankAccountNumber, string BankAccountName);
 
@@ -259,9 +263,20 @@ public sealed class RevenueService(
             .OrderByDescending(p => p.CreatedAt)
             .Select(p => new PayoutBankDto(p.BankName, p.BankAccountNumber, p.BankAccountName)).FirstOrDefaultAsync(ct);
 
+        List<OrganizationCourseNoteDto>? orgCourses = null;
+        if (orgId is null)
+        {
+            var mine = await db.Courses.AsNoTracking().Where(c => c.InstructorId == instructorId && c.OrganizationId != null && !c.IsDeleted)
+                .Select(c => new { c.Id, c.Title, Org = c.Organization!.Name }).ToListAsync(ct);
+            var ids = mine.Select(c => c.Id).ToList();
+            var gross = await db.InstructorEarnings.AsNoTracking().Where(e => e.InstructorId == instructorId && e.OrganizationId != null && ids.Contains(e.CourseId))
+                .GroupBy(e => e.CourseId).Select(g => new { g.Key, Gross = g.Sum(x => x.GrossAmount) }).ToDictionaryAsync(x => x.Key, x => x.Gross, ct);
+            orgCourses = mine.Select(c => new OrganizationCourseNoteDto(c.Id, c.Title, c.Org, gross.GetValueOrDefault(c.Id))).ToList();
+        }
+
         return new EarningsSummaryDto(await SharePercentOfAsync(orgId, ct), O.HoldDays, O.MinPayoutAmount,
             t.Total, t.Total - t.Available, t.Available, paidOut, inProcess, Withdrawable(t.Available, paidOut, inProcess),
-            t.Sales, t.Refunds, inProcess > 0, lastBank);
+            t.Sales, t.Refunds, inProcess > 0, lastBank, orgCourses);
     }
 
     private Task<PagedResult<EarningDto>> EarningsAsync(Guid instructorId, Guid? orgId, EarningQuery q, CancellationToken ct)

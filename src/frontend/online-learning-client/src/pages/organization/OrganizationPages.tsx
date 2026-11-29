@@ -4,6 +4,7 @@ import DOMPurify from 'dompurify'
 import { BadgeCheck, Building2, Globe, Mail, MapPin, Phone, Search, Users, Wallet, BookOpen, Mails } from 'lucide-react'
 import { toast } from 'sonner'
 import { CourseCard } from '../../components/course/CourseCard'
+import { FileUpload } from '../../components/upload/FileUpload'
 import { Avatar, EmptyState, ErrorState, Field, PageHeader, Pagination, RatingStars, Skeleton, Spinner, TextArea } from '../../components/ui'
 import { useAsync, useDebounce, useDocumentTitle } from '../../hooks/useAsync'
 import { useAuth } from '../../hooks/useAuth'
@@ -115,9 +116,10 @@ export function OrganizationDetailPage() {
   return (
     <>
       <section className="border-b border-line bg-surface-2">
-        <div className="container-page flex flex-col gap-6 py-12 md:flex-row md:items-center">
-          <OrgLogo name={o.name} src={o.logoUrl} size={96} />
-          <div className="min-w-0 flex-1">
+        {o.coverUrl && <img src={o.coverUrl} alt="" className="h-40 w-full object-cover sm:h-56" />}
+        <div className={`container-page flex flex-col gap-6 md:flex-row md:items-center ${o.coverUrl ? 'pt-0 pb-12' : 'py-12'}`}>
+          <div className={o.coverUrl ? '-mt-12 rounded-3xl bg-white p-1.5 shadow-(--shadow-soft)' : ''}><OrgLogo name={o.name} src={o.logoUrl} size={96} /></div>
+          <div className={`min-w-0 flex-1 ${o.coverUrl ? 'md:pt-6' : ''}`}>
             <nav className="text-sm text-ink-muted" aria-label="Breadcrumb"><Link to="/don-vi" className="hover:underline">Đơn vị đào tạo</Link> / {orgTypeLabel[o.type]}</nav>
             <h1 className="mt-1 flex flex-wrap items-center gap-2 text-title font-semibold">
               {o.name}
@@ -137,7 +139,10 @@ export function OrganizationDetailPage() {
       <div className="container-page grid gap-12 py-12 lg:grid-cols-[1fr_320px] lg:items-start">
         <div className="flex flex-col gap-12">
           <section aria-labelledby="org-courses">
-            <h2 id="org-courses" className="text-2xl font-semibold">Khóa học của {o.name}</h2>
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <h2 id="org-courses" className="text-2xl font-semibold">Khóa học của {o.name}</h2>
+              {o.courses.length > 0 && <Link to={`/khoa-hoc?don-vi=${o.slug}`} className="text-sm font-semibold text-brand-700 hover:underline">Lọc và sắp xếp khóa học của đơn vị</Link>}
+            </div>
             {o.courses.length === 0
               ? <p className="mt-4 text-ink-soft">Đơn vị đang chuẩn bị khóa học đầu tiên.</p>
               : <ul className="mt-6 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">{o.courses.map((c) => <li key={c.id}><CourseCard course={c} /></li>)}</ul>}
@@ -240,7 +245,32 @@ export function OrganizationForm({ initial, submitLabel, onSubmit }: {
         <Field label="Website (không bắt buộc)" type="url" placeholder="https://" value={f.website ?? ''} error={errors.website} onChange={set('website')} />
       </div>
       <Field label="Địa chỉ" maxLength={300} value={f.address ?? ''} onChange={set('address')} />
-      <Field label="Đường dẫn logo (không bắt buộc)" type="url" placeholder="https://" value={f.logoUrl ?? ''} error={errors.logoUrl} onChange={set('logoUrl')} />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <fieldset className="flex flex-col gap-3 rounded-(--radius-card) bg-surface-2 p-4">
+          <legend className="sr-only">Logo</legend>
+          <span className="font-semibold">Logo</span>
+          <div className="flex items-center gap-3">
+            <OrgLogo name={f.name || 'Đơn vị'} src={v(f.logoUrl) || null} size={64} />
+            <div className="flex flex-col gap-1">
+              <FileUpload kind="image" label={v(f.logoUrl) ? 'Đổi logo' : 'Tải logo lên'} onUploaded={(r) => r.url && setF((x) => ({ ...x, logoUrl: r.url }))} />
+              {v(f.logoUrl) && <button type="button" className="w-fit text-sm text-danger underline" onClick={() => setF((x) => ({ ...x, logoUrl: '' }))}>Gỡ logo</button>}
+            </div>
+          </div>
+          {errors.logoUrl && <p className="text-sm text-danger">{errors.logoUrl}</p>}
+        </fieldset>
+        <fieldset className="flex flex-col gap-3 rounded-(--radius-card) bg-surface-2 p-4">
+          <legend className="sr-only">Ảnh bìa</legend>
+          <span className="font-semibold">Ảnh bìa trang đơn vị</span>
+          {v(f.coverUrl)
+            ? <img src={v(f.coverUrl)} alt="Ảnh bìa đã chọn" className="aspect-[4/1] w-full rounded-lg object-cover" />
+            : <span className="flex aspect-[4/1] w-full items-center justify-center rounded-lg bg-surface-3 text-sm text-ink-muted">Chưa có ảnh bìa (khuyên dùng 1600×400)</span>}
+          <div className="flex flex-wrap items-center gap-3">
+            <FileUpload kind="image" label={v(f.coverUrl) ? 'Đổi ảnh bìa' : 'Tải ảnh bìa lên'} onUploaded={(r) => r.url && setF((x) => ({ ...x, coverUrl: r.url }))} />
+            {v(f.coverUrl) && <button type="button" className="text-sm text-danger underline" onClick={() => setF((x) => ({ ...x, coverUrl: '' }))}>Gỡ ảnh bìa</button>}
+          </div>
+          {errors.coverUrl && <p className="text-sm text-danger">{errors.coverUrl}</p>}
+        </fieldset>
+      </div>
       <button type="submit" className="btn-primary self-start" disabled={saving}>{saving && <Spinner className="size-4" />}{submitLabel}</button>
     </form>
   )

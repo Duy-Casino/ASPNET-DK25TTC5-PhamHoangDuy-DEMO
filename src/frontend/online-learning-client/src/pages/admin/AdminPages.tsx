@@ -94,7 +94,7 @@ export function AdminCoursesPage() {
                       </div>
                     </div>
                   </td>
-                  <td>{c.instructorName}</td>
+                  <td>{c.instructorName}{c.organizationName && <span className="mt-0.5 block text-xs font-semibold text-brand-700">{c.organizationName}</span>}</td>
                   <td><StatusBadge status={c.status} /></td>
                   <td className="text-right tabular-nums">{formatPrice(c.discountPrice ?? c.price)}</td>
                   <td className="text-right tabular-nums">{c.enrollmentCount}</td>
@@ -186,7 +186,14 @@ export function AdminUsersPage() {
                       <div><p className="font-semibold">{u.fullName}</p><p className="text-ink-muted">{u.email}</p></div>
                     </div>
                   </td>
-                  <td>{u.roles.map((r) => roleNames[r] ?? r).join(', ')}</td>
+                  <td>
+                    {u.roles.map((r) => roleNames[r] ?? r).join(', ')}
+                    {u.organizations?.map((o) => (
+                      <Link key={o.id} to={`/quan-tri/don-vi?id=${o.id}`} className="mt-0.5 block text-xs font-semibold text-brand-700 hover:underline">
+                        {o.role === 'Owner' ? 'Chủ đơn vị' : o.role === 'Manager' ? 'Quản lý' : 'Giảng viên'} · {o.name}
+                      </Link>
+                    ))}
+                  </td>
                   <td className="text-right tabular-nums">{u.enrollmentCount}</td>
                   <td className="text-right tabular-nums">{u.courseCount}</td>
                   <td className="text-ink-soft">{formatDate(u.createdAt)}</td>

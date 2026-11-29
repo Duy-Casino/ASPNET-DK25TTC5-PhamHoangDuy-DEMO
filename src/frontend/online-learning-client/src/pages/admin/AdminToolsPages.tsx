@@ -442,7 +442,7 @@ export function AdminReportsPage() {
               <DataTable minWidth={980} head={<><th>Khóa học</th><th className="text-right">Đơn bán</th><th className="text-right">Doanh thu</th><th className="text-right">Ghi danh</th><th className="w-40">Hoàn thành</th><th className="text-right">Đánh giá</th><th className="text-right">Hoàn tiền</th><th /></>}>
                 {data.topCourses.map((c) => (
                   <tr key={c.courseId}>
-                    <td className="max-w-xs"><p className="font-medium">{c.title}</p><p className="text-xs text-ink-muted">{c.instructorName}</p></td>
+                    <td className="max-w-xs"><p className="font-medium">{c.title}</p><p className="text-xs text-ink-muted">{c.instructorName}{c.organizationName && <> · <span className="font-semibold text-brand-700">{c.organizationName}</span></>}</p></td>
                     <td className="text-right tabular-nums">{formatNumber(c.sales)}</td>
                     <td className="text-right font-semibold tabular-nums">{money(c.revenue)}</td>
                     <td className="text-right tabular-nums">{formatNumber(c.enrollments)}</td>
@@ -450,6 +450,21 @@ export function AdminReportsPage() {
                     <td className="text-right tabular-nums">{c.averageRating ? c.averageRating.toFixed(1) : '—'}</td>
                     <td className={`text-right tabular-nums ${c.refunds ? 'text-danger' : ''}`}>{c.refunds}</td>
                     <td><button type="button" className="btn-soft min-h-9 px-3" onClick={() => setLessonsOf(c)}>Bài học</button></td>
+                  </tr>
+                ))}
+              </DataTable>
+            )}
+          </Panel>
+          <Panel title="Đơn vị liên kết">
+            {!data.topOrganizations?.length ? <EmptyState title="Chưa có doanh số của đơn vị trong khoảng này" /> : (
+              <DataTable minWidth={640} head={<><th>Đơn vị</th><th className="text-right">Khóa học</th><th className="text-right">Đơn bán</th><th className="text-right">Doanh số</th><th className="text-right">Đơn vị nhận</th></>}>
+                {data.topOrganizations.map((o) => (
+                  <tr key={o.organizationId}>
+                    <td className="font-medium"><Link to={`/quan-tri/don-vi?id=${o.organizationId}`} className="hover:text-brand-700">{o.name}</Link></td>
+                    <td className="text-right tabular-nums">{o.courses}</td>
+                    <td className="text-right tabular-nums">{formatNumber(o.sales)}</td>
+                    <td className="text-right font-semibold tabular-nums">{money(o.revenue)}</td>
+                    <td className="text-right tabular-nums">{money(o.earned)}</td>
                   </tr>
                 ))}
               </DataTable>

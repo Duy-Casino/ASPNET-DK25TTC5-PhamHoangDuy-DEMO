@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { SlidersHorizontal, X } from 'lucide-react'
 import { CourseGrid } from '../components/course/CourseCard'
 import { EmptyState, ErrorState, PageHeader, Pagination } from '../components/ui'
@@ -33,6 +33,7 @@ export default function CoursesPage() {
 
   const keyword = params.get('keyword') ?? ''
   const category = params.get('category') ?? ''
+  const organization = params.get('don-vi') ?? ''
   const level = (params.get('level') ?? '') as CourseLevel | ''
   const sort = (params.get('sort') ?? 'newest') as NonNullable<CourseSearchParams['sort']>
   const minRating = params.get('minRating') ?? ''
@@ -51,6 +52,7 @@ export default function CoursesPage() {
   const query: CourseSearchParams = {
     keyword: keyword || undefined,
     category: category || undefined,
+    organization: organization || undefined,
     level: level || undefined,
     sort,
     minRating: minRating ? Number(minRating) : undefined,
@@ -80,7 +82,7 @@ export default function CoursesPage() {
     update(key === 'free' ? { free: 'true', price: null } : { free: null, price: key || null })
 
   const activeCategory = categories.data?.flatMap((c) => [c, ...c.children]).find((c) => c.slug === category)
-  const hasFilters = !!(category || level || minRating || price || keyword)
+  const hasFilters = !!(category || level || minRating || price || keyword || organization)
 
   const filters = (
     <div className="flex flex-col gap-8">
@@ -148,6 +150,13 @@ export default function CoursesPage() {
         </div>
       </div>
 
+      {organization && (
+        <p className="mt-4 flex flex-wrap items-center gap-2 text-sm" role="status">
+          Đang xem khóa học của đơn vị
+          <Link to={`/don-vi/${organization}`} className="font-semibold text-brand-700 hover:underline">{result.data?.items[0]?.organization?.name ?? organization}</Link>
+          <button type="button" className="btn-ghost min-h-8 px-2 text-sm" onClick={() => update({ 'don-vi': null })}><X className="size-4" aria-hidden="true" />Bỏ lọc đơn vị</button>
+        </p>
+      )}
       {hasFilters && (
         <button type="button" onClick={() => setParams(new URLSearchParams())} className="btn-ghost mt-4 px-3 text-brand-700">
           <X className="size-4" aria-hidden="true" /> Xóa bộ lọc

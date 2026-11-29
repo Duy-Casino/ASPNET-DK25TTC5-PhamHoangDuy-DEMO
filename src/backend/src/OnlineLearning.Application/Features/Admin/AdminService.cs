@@ -25,7 +25,10 @@ public sealed class AdminUserQuery : PagedQuery
 
 public sealed record AdminUserDto(Guid Id, string Email, string FullName, string? AvatarUrl, string? PhoneNumber,
     bool IsActive, bool EmailConfirmed, IReadOnlyList<string> Roles, int EnrollmentCount, int CourseCount, DateTime CreatedAt,
-    bool IsVerifiedInstructor);
+    bool IsVerifiedInstructor, IReadOnlyList<UserOrganizationDto>? Organizations = null);
+
+/// <summary>Đơn vị liên kết mà người dùng là thành viên (hiện trong trang Người dùng của Admin).</summary>
+public sealed record UserOrganizationDto(Guid Id, string Name, OrganizationRole Role, OrganizationStatus Status);
 
 public sealed record SetRolesRequest(IReadOnlyList<string> Roles);
 public sealed record SetActiveRequest(bool IsActive);
@@ -125,9 +128,12 @@ public sealed class AdminService(IAppDbContext db, UserManager<AppUser> userMana
                            where userIds.Contains(ur.UserId)
                            select new { ur.UserId, r.Name }).ToListAsync(ct);
 
+        var memberships = await db.OrganizationMembers.AsNoTracking().Where(m => userIds.Contains(m.UserId))
+            .Select(m => new { m.UserId, Org = new UserOrganizationDto(m.OrganizationId, m.Organization.Name, m.Role, m.Organization.Status) }).ToListAsync(ct);
         var items = page.Items.Select(u => new AdminUserDto(u.Id, u.Email, u.FullName, u.AvatarUrl, u.PhoneNumber, u.IsActive,
             u.EmailConfirmed, roles.Where(r => r.UserId == u.Id).Select(r => r.Name!).OrderBy(n => n).ToList(),
-            u.Enrollments, u.Courses, u.CreatedAt, u.IsVerifiedInstructor)).ToList();
+            u.Enrollments, u.Courses, u.CreatedAt, u.IsVerifiedInstructor,
+            memberships.Where(m => m.UserId == u.Id).Select(m => m.Org).ToList())).ToList();
 
         return new PagedResult<AdminUserDto>(items, page.Page, page.PageSize, page.TotalCount);
     }
