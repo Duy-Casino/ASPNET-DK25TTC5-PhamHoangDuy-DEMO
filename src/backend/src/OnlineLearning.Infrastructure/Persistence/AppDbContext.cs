@@ -54,6 +54,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, INotificationP
     public DbSet<AdBanner> AdBanners => Set<AdBanner>();
     public DbSet<SupportChat> SupportChats => Set<SupportChat>();
     public DbSet<SupportChatMessage> SupportChatMessages => Set<SupportChatMessage>();
+    public DbSet<ContentReport> ContentReports => Set<ContentReport>();
+    public DbSet<SitePage> SitePages => Set<SitePage>();
     public DbSet<BundleCourse> BundleCourses => Set<BundleCourse>();
     public DbSet<CourseGift> CourseGifts => Set<CourseGift>();
     public DbSet<LessonQuestion> LessonQuestions => Set<LessonQuestion>();
@@ -120,6 +122,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, INotificationP
         configurationBuilder.Properties<AdPlacement>().HaveConversion<string>().HaveMaxLength(20);
         configurationBuilder.Properties<SupportChatStatus>().HaveConversion<string>().HaveMaxLength(20);
         configurationBuilder.Properties<SupportSender>().HaveConversion<string>().HaveMaxLength(20);
+        configurationBuilder.Properties<ReportTarget>().HaveConversion<string>().HaveMaxLength(20);
+        configurationBuilder.Properties<ReportStatus>().HaveConversion<string>().HaveMaxLength(20);
         configurationBuilder.Properties<ClassStatus>().HaveConversion<string>().HaveMaxLength(20);
         configurationBuilder.Properties<CourseStatus>().HaveConversion<string>().HaveMaxLength(20);
         configurationBuilder.Properties<LessonType>().HaveConversion<string>().HaveMaxLength(20);

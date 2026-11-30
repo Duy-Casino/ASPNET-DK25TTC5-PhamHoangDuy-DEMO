@@ -27,10 +27,12 @@ public sealed record PortfolioDto(Guid UserId, string FullName, string? AvatarUr
     IReadOnlyList<string> Skills, string? LearningGoals, string? WebsiteUrl, string? LinkedInUrl, string? GitHubUrl, string? FacebookUrl,
     DateTime MemberSince, string? Slug, bool IsPublic, bool IsOwner, PortfolioStatsDto Stats, IReadOnlyList<AchievementDto> Achievements,
     IReadOnlyList<PortfolioCourseDto> CompletedCourses, IReadOnlyList<PortfolioCourseDto> InProgressCourses, IReadOnlyList<SkillAreaDto> SkillAreas,
-    IReadOnlyList<TimelineItemDto> Timeline);
+    IReadOnlyList<TimelineItemDto> Timeline, bool HiddenByAdmin = false, string? HiddenReason = null);
 
 public sealed record ProfileSettingsDto(string? Slug, string SuggestedSlug, bool IsPublic, string? Location, IReadOnlyList<string> Skills,
-    string? LearningGoals, string? WebsiteUrl, string? LinkedInUrl, string? GitHubUrl, string? FacebookUrl);
+    string? LearningGoals, string? WebsiteUrl, string? LinkedInUrl, string? GitHubUrl, string? FacebookUrl, bool HiddenByAdmin = false, string? HiddenReason = null);
+
+public sealed record SetProfileHiddenRequest(bool Hidden, string? Reason);
 
 public sealed record SaveProfileSettingsRequest(string? Slug, bool IsPublic, string? Location, IReadOnlyList<string>? Skills, string? LearningGoals,
     string? WebsiteUrl, string? LinkedInUrl, string? GitHubUrl, string? FacebookUrl);
@@ -66,9 +68,12 @@ public interface ILearnerProfileService
     Task<Result<ProfileSettingsDto>> GetSettingsAsync(Guid userId, CancellationToken ct = default);
     Task<Result<ProfileSettingsDto>> SaveSettingsAsync(Guid userId, SaveProfileSettingsRequest request, CancellationToken ct = default);
     Task<bool> IsSlugAvailableAsync(string slug, Guid userId, CancellationToken ct = default);
+    /// <summary>Admin xem hồ sơ năng lực của bất kỳ người dùng (kể cả riêng tư, khóa đang học).</summary>
+    Task<Result<PortfolioDto>> GetForAdminAsync(Guid userId, CancellationToken ct = default);
+    Task<Result> SetHiddenByAdminAsync(Guid userId, SetProfileHiddenRequest request, CancellationToken ct = default);
 }
 
-public sealed class LearnerProfileService(IAppDbContext db) : ILearnerProfileService
+public sealed class LearnerProfileService(IAppDbContext db, Notifications.INotificationService notifications) : ILearnerProfileService
 {
     private static readonly Error NotFound = Error.NotFound("Hồ sơ không tồn tại hoặc đang ở chế độ riêng tư.");
 
@@ -89,14 +94,15 @@ public sealed class LearnerProfileService(IAppDbContext db) : ILearnerProfileSer
     public async Task<Result<PortfolioDto>> GetBySlugAsync(string slug, Guid? viewerId, CancellationToken ct = default)
     {
         var key = slug.Trim().ToLowerInvariant();
-        var user = await db.Users.AsNoTracking().Where(u => u.ProfileSlug == key && u.IsActive).Select(u => new { u.Id, u.IsProfilePublic }).FirstOrDefaultAsync(ct);
+        var user = await db.Users.AsNoTracking().Where(u => u.ProfileSlug == key && u.IsActive)
+            .Select(u => new { u.Id, u.IsProfilePublic, u.ProfileHiddenByAdmin }).FirstOrDefaultAsync(ct);
         if (user is null) return NotFound;
         var owner = viewerId == user.Id;
-        if (!user.IsProfilePublic && !owner) return NotFound;
+        if ((!user.IsProfilePublic || user.ProfileHiddenByAdmin) && !owner) return NotFound;
         return await BuildAsync(user.Id, owner, ct) is { } p ? p : NotFound;
     }
 
-    private async Task<PortfolioDto?> BuildAsync(Guid userId, bool isOwner, CancellationToken ct)
+    private async Task<PortfolioDto?> BuildAsync(Guid userId, bool isOwner, CancellationToken ct, bool includePrivate = false)
     {
         var u = await db.Users.AsNoTracking().FirstOrDefaultAsync(x => x.Id == userId, ct);
         if (u is null) return null;
@@ -184,7 +190,8 @@ public sealed class LearnerProfileService(IAppDbContext db) : ILearnerProfileSer
 
         return new PortfolioDto(u.Id, u.FullName, u.AvatarUrl, u.Headline, u.Bio, u.Location, SplitSkills(u.Skills), u.LearningGoals,
             u.WebsiteUrl, u.LinkedInUrl, u.GitHubUrl, u.FacebookUrl, u.CreatedAt, u.ProfileSlug, u.IsProfilePublic, isOwner, stats, achievements,
-            completed, isOwner ? inProgress : [], areas, timeline.OrderByDescending(t => t.At).Take(20).ToList());
+            completed, isOwner || includePrivate ? inProgress : [], areas, timeline.OrderByDescending(t => t.At).Take(20).ToList(),
+            u.ProfileHiddenByAdmin, isOwner || includePrivate ? u.ProfileHiddenReason : null);
     }
 
     public async Task<Result<ProfileSettingsDto>> GetSettingsAsync(Guid userId, CancellationToken ct = default)
@@ -192,7 +199,25 @@ public sealed class LearnerProfileService(IAppDbContext db) : ILearnerProfileSer
         var u = await db.Users.AsNoTracking().FirstOrDefaultAsync(x => x.Id == userId, ct);
         if (u is null) return Error.NotFound("Không tìm thấy người dùng.");
         return new ProfileSettingsDto(u.ProfileSlug, u.ProfileSlug ?? Suggest(u.FullName, u.Id), u.IsProfilePublic, u.Location, SplitSkills(u.Skills),
-            u.LearningGoals, u.WebsiteUrl, u.LinkedInUrl, u.GitHubUrl, u.FacebookUrl);
+            u.LearningGoals, u.WebsiteUrl, u.LinkedInUrl, u.GitHubUrl, u.FacebookUrl, u.ProfileHiddenByAdmin, u.ProfileHiddenReason);
+    }
+
+    public async Task<Result<PortfolioDto>> GetForAdminAsync(Guid userId, CancellationToken ct = default) =>
+        await BuildAsync(userId, isOwner: false, ct, includePrivate: true) is { } p ? p : Error.NotFound("Không tìm thấy người dùng.");
+
+    public async Task<Result> SetHiddenByAdminAsync(Guid userId, SetProfileHiddenRequest r, CancellationToken ct = default)
+    {
+        var u = await db.Users.FirstOrDefaultAsync(x => x.Id == userId, ct);
+        if (u is null) return Result.Failure(Error.NotFound("Không tìm thấy người dùng."));
+        if (r.Hidden && string.IsNullOrWhiteSpace(r.Reason)) return Result.Failure(Error.Validation("Ghi lý do ẩn hồ sơ để người dùng biết cần sửa gì."));
+        u.ProfileHiddenByAdmin = r.Hidden;
+        u.ProfileHiddenReason = r.Hidden ? r.Reason!.Trim()[..Math.Min(r.Reason.Trim().Length, 300)] : null;
+        notifications.Add(u.Id, r.Hidden ? "Hồ sơ năng lực của bạn đã bị ẩn" : "Hồ sơ năng lực đã được hiện lại",
+            r.Hidden ? $"Admin tạm ẩn hồ sơ năng lực công khai: {u.ProfileHiddenReason}. Hãy chỉnh sửa và liên hệ hỗ trợ để được xem xét lại."
+                     : "Hồ sơ năng lực của bạn đã được hiện lại theo chế độ công khai bạn đã chọn.",
+            NotificationType.System, "/tai-khoan?tab=nang-luc");
+        await db.SaveChangesAsync(ct);
+        return Result.Success();
     }
 
     public async Task<bool> IsSlugAvailableAsync(string slug, Guid userId, CancellationToken ct = default)

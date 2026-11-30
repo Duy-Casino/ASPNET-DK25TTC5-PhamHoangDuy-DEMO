@@ -10,7 +10,7 @@ import type { Notification } from '../types/api'
 /** Số việc Admin cần xử lý (huy hiệu menu quản trị). */
 export interface AdminPendingCounts {
   coursesPendingReview: number; instructorApplications: number; organizations: number; refundRequests: number
-  payoutRequests: number; supportRequests: number; supportChats: number; total: number
+  payoutRequests: number; supportRequests: number; supportChats: number; reports: number; total: number
 }
 
 interface NotificationState {

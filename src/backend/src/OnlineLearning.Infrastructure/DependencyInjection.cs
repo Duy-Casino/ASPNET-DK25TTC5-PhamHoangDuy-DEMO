@@ -53,6 +53,12 @@ public static class DependencyInjection
         services.Configure<Application.Features.Support.SupportOptions>(configuration.GetSection(Application.Features.Support.SupportOptions.SectionName));
         services.Configure<Application.Features.Growth.CartReminderOptions>(configuration.GetSection(Application.Features.Growth.CartReminderOptions.SectionName));
         services.Configure<Application.Features.Orders.InvoiceOptions>(configuration.GetSection(Application.Features.Orders.InvoiceOptions.SectionName));
+        // Số điện thoại trên biên nhận dùng chung hotline trong Cài đặt (một nguồn duy nhất cho mọi nơi hiện số liên hệ)
+        services.PostConfigure<Application.Features.Orders.InvoiceOptions>(o =>
+        {
+            var hotline = configuration["Support:Hotline"];
+            if (!string.IsNullOrWhiteSpace(hotline)) o.SellerPhone = hotline.Trim();
+        });
         services.Configure<SmtpOptions>(configuration.GetSection(SmtpOptions.SectionName));
 
         services.AddSingleton<IDateTimeProvider, SystemDateTimeProvider>();

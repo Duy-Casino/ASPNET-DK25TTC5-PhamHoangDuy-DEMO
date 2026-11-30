@@ -1,4 +1,8 @@
 import type { ReactNode } from 'react'
+import DOMPurify from 'dompurify'
+import { sitePageService } from '../../services/moderationApi'
+import { formatDate } from '../../utils/format'
+import { useContactInfo } from '../../hooks/useContactInfo'
 import { Link, NavLink, useParams } from 'react-router-dom'
 import {
   Award, ChevronDown, Clock, CreditCard, FileText, GraduationCap, Mail, MapPin, Phone, RotateCcw, ShieldCheck, Users,
@@ -13,7 +17,16 @@ import NotFoundPage from '../NotFoundPage'
 /* ------------------------------------------------------------------ */
 /* Giới thiệu                                                           */
 /* ------------------------------------------------------------------ */
+/** Nội dung Admin đã sửa trong "Trang nội dung" (null khi chưa sửa → dùng nội dung mặc định bên dưới). */
+function useCustomPage(slug: string) {
+  const { data } = useAsync(() => sitePageService.get(slug).catch(() => null), [slug])
+  return data?.isCustomized && data.contentHtml ? data : null
+}
+
+const customHtmlClass = 'flex flex-col gap-4 leading-relaxed text-ink-soft [&_a]:text-brand-700 [&_a]:underline [&_h2]:text-title [&_h2]:font-semibold [&_h2]:text-ink [&_h3]:text-xl [&_h3]:font-semibold [&_h3]:text-ink [&_li]:ml-6 [&_ol]:list-decimal [&_strong]:text-ink [&_ul]:list-disc'
+
 export function AboutPage() {
+  const custom = useCustomPage('gioi-thieu')
   useSeo({ title: 'Giới thiệu', description: `${site.name} là nền tảng khóa học trực tuyến của giảng viên Việt, mỗi chứng chỉ có mã xác minh công khai.` })
   const values: { icon: typeof Award; title: string; text: string }[] = [
     { icon: GraduationCap, title: 'Giảng viên đang làm nghề', text: 'Khóa học do người làm thực tế xây dựng, được đội ngũ EduViet kiểm duyệt trước khi xuất bản.' },
@@ -21,6 +34,16 @@ export function AboutPage() {
     { icon: CreditCard, title: 'Thanh toán an toàn', text: 'Thanh toán qua VNPay và MoMo. EduViet không lưu thông tin thẻ của bạn.' },
     { icon: Users, title: 'Học theo tốc độ riêng', text: 'Tiến độ được lưu trên mọi thiết bị; bài kiểm tra giúp bạn chắc kiến thức trước khi học tiếp.' },
   ]
+  if (custom) {
+    return (
+      <>
+        <PageHeader eyebrow="Về chúng tôi" title={custom.title} crumbs={[{ label: 'Giới thiệu' }]} />
+        <div className="container-page py-14">
+          <article className={`card max-w-4xl p-6 sm:p-10 ${customHtmlClass}`} dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(custom.contentHtml!) }} />
+        </div>
+      </>
+    )
+  }
   return (
     <>
       <PageHeader eyebrow="Về chúng tôi" title={`Về ${site.name}`} crumbs={[{ label: 'Giới thiệu' }]}
@@ -69,12 +92,13 @@ const faqs: { q: string; a: ReactNode }[] = [
 ]
 
 export function ContactPage() {
-  useSeo({ title: 'Liên hệ', description: `Liên hệ ${site.name}: email ${site.email}, điện thoại ${site.phone}.` })
+  const contact = useContactInfo()
+  useSeo({ title: 'Liên hệ', description: `Liên hệ ${contact.name}: email ${contact.email}, điện thoại ${contact.phone}.` })
   const channels = [
-    { icon: Mail, label: 'Email', value: site.email, href: `mailto:${site.email}` },
-    { icon: Phone, label: 'Điện thoại', value: site.phone, href: site.phoneHref },
-    { icon: MapPin, label: 'Địa chỉ', value: site.address },
-    { icon: Clock, label: 'Giờ hỗ trợ', value: site.supportHours },
+    { icon: Mail, label: 'Email', value: contact.email, href: `mailto:${contact.email}` },
+    { icon: Phone, label: 'Điện thoại', value: contact.phone, href: contact.phoneHref },
+    { icon: MapPin, label: 'Địa chỉ', value: contact.address },
+    { icon: Clock, label: 'Giờ hỗ trợ', value: contact.hours },
   ]
   return (
     <>
@@ -236,12 +260,13 @@ function RefundSetting({ field, fallback }: { field: 'refundRequestDays' | 'refu
 export function PolicyPage() {
   const { slug = '' } = useParams()
   const p = policies[slug]
-  useSeo({ title: p?.title, description: p?.summary, noindex: !p })
+  const custom = useCustomPage(slug)
+  useSeo({ title: custom?.title ?? p?.title, description: p?.summary, noindex: !p })
   if (!p) return <NotFoundPage />
   return (
     <>
-      <PageHeader eyebrow="Chính sách" title={p.title} crumbs={[{ label: 'Chính sách' }, { label: p.title }]}
-        description={<>{p.summary} <span className="text-ink-muted">Cập nhật ngày {site.policyUpdatedAt}.</span></>} />
+      <PageHeader eyebrow="Chính sách" title={custom?.title ?? p.title} crumbs={[{ label: 'Chính sách' }, { label: custom?.title ?? p.title }]}
+        description={<>{p.summary} <span className="text-ink-muted">Cập nhật ngày {custom?.updatedAt ? formatDate(custom.updatedAt) : site.policyUpdatedAt}.</span></>} />
       <div className="container-page grid gap-8 py-12 lg:grid-cols-[260px_1fr] lg:items-start">
         <nav aria-label="Các chính sách" className="card flex flex-col gap-1 p-3 lg:sticky lg:top-24">
           {Object.entries(policies).map(([key, item]) => (
@@ -254,7 +279,9 @@ export function PolicyPage() {
             <Mail className="size-4" aria-hidden="true" />Liên hệ hỗ trợ
           </Link>
         </nav>
-        <article className="card flex max-w-3xl flex-col gap-8 p-6 leading-relaxed text-ink-soft sm:p-10">{p.body}</article>
+        {custom
+          ? <article className={`card max-w-3xl p-6 sm:p-10 ${customHtmlClass}`} dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(custom.contentHtml!) }} />
+          : <article className="card flex max-w-3xl flex-col gap-8 p-6 leading-relaxed text-ink-soft sm:p-10">{p.body}</article>}
       </div>
     </>
   )

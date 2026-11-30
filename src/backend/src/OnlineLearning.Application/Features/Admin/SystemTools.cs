@@ -34,18 +34,17 @@ public static class SettingCatalog
         new("Classes:SoonReminderMinutes", "Lớp học theo lịch", "Nhắc \"sắp đến giờ học\" trước buổi học (phút)", "Thông báo trong hệ thống kèm nút vào lớp", SettingType.Integer, 5, 240),
         new("Classes:AtRiskDays", "Lớp học theo lịch", "Cảnh báo lớp sắp hết hạn đăng ký mà chưa đủ tối thiểu (ngày)", "Hiện ở trang Lớp học của Admin", SettingType.Integer, 1, 30),
         new("Support:LiveChatEnabled", "Liên hệ và chat tư vấn", "Bật chat tư vấn trực tuyến trên web", "Tắt thì nút chat ẩn, vẫn giữ hotline, Zalo, Fanpage", SettingType.Boolean),
-        new("Support:Hotline", "Liên hệ và chat tư vấn", "Số hotline", "Để trống để ẩn nút gọi", SettingType.Text),
+        new("Support:Hotline", "Liên hệ và chat tư vấn", "Số hotline", "Dùng chung cho nút gọi, chân trang, trang Liên hệ và biên nhận; để trống để ẩn nút gọi", SettingType.Text),
         new("Support:Zalo", "Liên hệ và chat tư vấn", "Zalo (số điện thoại hoặc ID Official Account)", "Mở https://zalo.me/...; để trống để ẩn", SettingType.Text),
         new("Support:FacebookPage", "Liên hệ và chat tư vấn", "Fanpage Facebook (tên hoặc ID trang)", "Mở Messenger https://m.me/...; để trống để ẩn", SettingType.Text),
-        new("Support:WorkingHours", "Liên hệ và chat tư vấn", "Giờ làm việc của tư vấn viên", null, SettingType.Text),
+        new("Support:WorkingHours", "Liên hệ và chat tư vấn", "Giờ làm việc, giờ hỗ trợ", "Hiện ở khung chat, chân trang và trang Liên hệ", SettingType.Text),
         new("Support:WelcomeMessage", "Liên hệ và chat tư vấn", "Tin nhắn chào tự động", "Gửi ngay khi khách bắt đầu chat", SettingType.Text),
         new("Ads:Enabled", "Quảng cáo", "Hiện banner quảng cáo trên trang", "Tắt để ẩn mọi banner; vẫn quản lý được ở trang Quảng cáo", SettingType.Boolean),
         new("Ads:ShowSideRails", "Quảng cáo", "Hiện hai cột quảng cáo hai bên trang chủ", "Chỉ hiện trên màn hình rộng từ 1760px, không che nội dung", SettingType.Boolean),
-        new("Invoice:SellerName", "Thông tin bên bán (biên nhận)", "Tên bên bán", null, SettingType.Text),
-        new("Invoice:SellerAddress", "Thông tin bên bán (biên nhận)", "Địa chỉ", null, SettingType.Text),
-        new("Invoice:SellerTaxCode", "Thông tin bên bán (biên nhận)", "Mã số thuế", "Để trống nếu chưa có", SettingType.Text),
-        new("Invoice:SellerEmail", "Thông tin bên bán (biên nhận)", "Email hỗ trợ", null, SettingType.Text),
-        new("Invoice:SellerPhone", "Thông tin bên bán (biên nhận)", "Điện thoại", null, SettingType.Text),
+        new("Invoice:SellerName", "Thông tin liên hệ và bên bán", "Tên bên bán", null, SettingType.Text),
+        new("Invoice:SellerAddress", "Thông tin liên hệ và bên bán", "Địa chỉ", "Hiện ở chân trang, trang Liên hệ và biên nhận", SettingType.Text),
+        new("Invoice:SellerTaxCode", "Thông tin liên hệ và bên bán", "Mã số thuế", "Để trống nếu chưa có", SettingType.Text),
+        new("Invoice:SellerEmail", "Thông tin liên hệ và bên bán", "Email hỗ trợ", "Hiện ở chân trang, trang Liên hệ và biên nhận", SettingType.Text),
         new("StudyReminder:Enabled", "Email nhắc nhở", "Gửi email nhắc học", null, SettingType.Boolean),
         new("StudyReminder:InactiveDays", "Email nhắc nhở", "Nhắc học sau số ngày không vào học", null, SettingType.Integer, 1, 60),
         new("CartReminder:Enabled", "Email nhắc nhở", "Gửi email nhắc giỏ hàng", null, SettingType.Boolean),
@@ -59,10 +58,14 @@ public sealed record SettingDto(string Key, string Group, string Label, string? 
     string? Value, bool IsOverridden, DateTime? UpdatedAt);
 public sealed record SaveSettingsRequest(IReadOnlyDictionary<string, string?> Values);
 public sealed record PublicSettingsDto(int RefundRequestDays, decimal RefundMaxProgressPercent, decimal InstructorSharePercent,
-    string SellerName, string? SellerEmail, string? SellerPhone, string? SellerAddress, string? GoogleClientId = null, SupportContactDto? Support = null);
+    string SellerName, string? SellerEmail, string? SellerPhone, string? SellerAddress, string? GoogleClientId = null, SupportContactDto? Support = null,
+    ContactInfoDto? Contact = null);
 
 /// <summary>Kênh liên hệ hiện ở cụm nút nổi trên web.</summary>
 public sealed record SupportContactDto(string? Hotline, string? Zalo, string? FacebookPage, bool LiveChatEnabled, string? WorkingHours);
+
+/// <summary>Thông tin liên hệ dùng chung (chân trang, trang Liên hệ, biên nhận) — một nguồn duy nhất trong Cài đặt.</summary>
+public sealed record ContactInfoDto(string Name, string? Email, string? Phone, string? Address, string? Hours);
 
 /// <summary>Đọc giá trị cấu hình hiện hành và áp dụng giá trị mới vào cấu hình đang chạy (triển khai ở Infrastructure).</summary>
 public interface IRuntimeSettings
@@ -90,7 +93,10 @@ public sealed class SettingsService(IAppDbContext db, IRuntimeSettings runtime, 
         }).ToList();
     }
 
-    /// <summary>Giá trị null hoặc chuỗi rỗng ở cài đặt số/bật tắt = khôi phục giá trị mặc định trong appsettings.json.</summary>
+    /// <summary>
+    /// null = khôi phục giá trị mặc định trong appsettings.json (mọi loại cài đặt, nút "Về mặc định").
+    /// Chuỗi rỗng: cài đặt số/bật tắt = về mặc định; cài đặt chữ = cố ý để trống (ví dụ ẩn nút Zalo).
+    /// </summary>
     public async Task<Result<IReadOnlyList<SettingDto>>> SaveAsync(Guid adminId, SaveSettingsRequest r, CancellationToken ct = default)
     {
         var normalized = new Dictionary<string, string?>();
@@ -99,7 +105,7 @@ public sealed class SettingsService(IAppDbContext db, IRuntimeSettings runtime, 
             var def = SettingCatalog.Find(key);
             if (def is null) return Error.Validation($"Cài đặt không hợp lệ: {key}.");
             var value = raw?.Trim();
-            if (string.IsNullOrEmpty(value) && def.Type != SettingType.Text) { normalized[def.Key] = null; continue; }
+            if (raw is null || (string.IsNullOrEmpty(value) && def.Type != SettingType.Text)) { normalized[def.Key] = null; continue; }
             switch (def.Type)
             {
                 case SettingType.Integer when !int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out _):
@@ -141,10 +147,12 @@ public sealed class SettingsService(IAppDbContext db, IRuntimeSettings runtime, 
         int I(string k, int d) => int.TryParse(runtime.Get(k), NumberStyles.Integer, CultureInfo.InvariantCulture, out var v) ? v : d;
         decimal D(string k, decimal d) => decimal.TryParse(runtime.Get(k), NumberStyles.Number, CultureInfo.InvariantCulture, out var v) ? v : d;
         return new PublicSettingsDto(I("Revenue:RefundRequestDays", 7), D("Revenue:RefundMaxProgressPercent", 20), D("Revenue:InstructorSharePercent", 70),
-            runtime.Get("Invoice:SellerName") ?? "EduViet", runtime.Get("Invoice:SellerEmail"), runtime.Get("Invoice:SellerPhone"), runtime.Get("Invoice:SellerAddress"),
+            runtime.Get("Invoice:SellerName") ?? "EduViet", runtime.Get("Invoice:SellerEmail"), Text("Support:Hotline") ?? runtime.Get("Invoice:SellerPhone"), runtime.Get("Invoice:SellerAddress"),
             runtime.Get("Authentication:Google:ClientId") is { Length: > 0 } gid ? gid : null,
             new SupportContactDto(Text("Support:Hotline"), Text("Support:Zalo"), Text("Support:FacebookPage"),
-                !string.Equals(runtime.Get("Support:LiveChatEnabled"), "false", StringComparison.OrdinalIgnoreCase), Text("Support:WorkingHours")));
+                !string.Equals(runtime.Get("Support:LiveChatEnabled"), "false", StringComparison.OrdinalIgnoreCase), Text("Support:WorkingHours")),
+            new ContactInfoDto(Text("Invoice:SellerName") ?? "EduViet", Text("Invoice:SellerEmail"), Text("Support:Hotline") ?? Text("Invoice:SellerPhone"),
+                Text("Invoice:SellerAddress"), Text("Support:WorkingHours")));
         string? Text(string k) => runtime.Get(k) is { Length: > 0 } v ? v.Trim() : null;
     }
 }

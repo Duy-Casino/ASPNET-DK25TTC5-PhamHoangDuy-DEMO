@@ -21,6 +21,11 @@ public sealed record ConversationListItemDto(
 
 public sealed record MessageDto(Guid Id, Guid SenderId, string Body, DateTime CreatedAt);
 
+public static class MessagingText
+{
+    public const string Hidden = "[Tin nhắn đã bị gỡ do vi phạm quy định cộng đồng]";
+}
+
 public sealed record ConversationDetailDto(
     Guid Id, ParticipantDto Other, bool IAmInstructor, ConversationCourseDto? Course,
     IReadOnlyList<MessageDto> Messages, bool HasMore, DateTime? OtherLastReadAt);
@@ -78,7 +83,7 @@ public sealed class MessagingService(IAppDbContext db, IDateTimeProvider clock, 
                 Course = c.Course == null ? null : new ConversationCourseDto(c.Course.Id, c.Course.Title, c.Course.Slug),
                 Student = new ParticipantDto(c.Student.Id, c.Student.FullName, c.Student.AvatarUrl, c.Student.Headline, false),
                 Instructor = new ParticipantDto(c.Instructor.Id, c.Instructor.FullName, c.Instructor.AvatarUrl, c.Instructor.Headline, c.Instructor.IsVerifiedInstructor),
-                Last = c.Messages.OrderByDescending(m => m.CreatedAt).Select(m => new { m.Body, m.SenderId, m.CreatedAt }).FirstOrDefault(),
+                Last = c.Messages.OrderByDescending(m => m.CreatedAt).Select(m => new { Body = m.IsHiddenByAdmin ? MessagingText.Hidden : m.Body, m.SenderId, m.CreatedAt }).FirstOrDefault(),
             })
             .ToPagedResultAsync(query.Page, query.PageSize, ct);
 
@@ -138,7 +143,7 @@ public sealed class MessagingService(IAppDbContext db, IDateTimeProvider clock, 
         var query = db.Messages.AsNoTracking().Where(m => m.ConversationId == conversationId);
         if (before is { } b) query = query.Where(m => m.CreatedAt < b);
         var latest = await query.OrderByDescending(m => m.CreatedAt).Take(PageSize + 1)
-            .Select(m => new MessageDto(m.Id, m.SenderId, m.Body, m.CreatedAt)).ToListAsync(ct);
+            .Select(m => new MessageDto(m.Id, m.SenderId, m.IsHiddenByAdmin ? MessagingText.Hidden : m.Body, m.CreatedAt)).ToListAsync(ct);
         var hasMore = latest.Count > PageSize;
         var messages = latest.Take(PageSize).Reverse().ToList();
 

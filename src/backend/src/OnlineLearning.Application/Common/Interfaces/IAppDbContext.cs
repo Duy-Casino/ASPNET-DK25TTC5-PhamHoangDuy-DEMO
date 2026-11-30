@@ -50,6 +50,8 @@ public interface IAppDbContext
     DbSet<AdBanner> AdBanners { get; }
     DbSet<SupportChat> SupportChats { get; }
     DbSet<SupportChatMessage> SupportChatMessages { get; }
+    DbSet<ContentReport> ContentReports { get; }
+    DbSet<SitePage> SitePages { get; }
     DbSet<BundleCourse> BundleCourses { get; }
     DbSet<CourseGift> CourseGifts { get; }
     DbSet<LessonQuestion> LessonQuestions { get; }

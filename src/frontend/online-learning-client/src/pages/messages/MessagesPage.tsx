@@ -1,4 +1,5 @@
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { ReportButton } from '../../components/moderation/ReportButton'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, CheckCheck, MessageCircle, Send } from 'lucide-react'
 import { toast } from 'sonner'
@@ -246,8 +247,9 @@ function Thread({ id, base, onChanged }: { id: string; base: string; onChanged: 
                 <li className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
                   <div className={`max-w-[85%] rounded-2xl px-4 py-2.5 sm:max-w-[70%] ${mine ? 'rounded-br-md bg-brand-600 text-white' : 'rounded-bl-md border border-line/70 bg-white'}`}>
                     <p className="leading-relaxed break-words whitespace-pre-line">{m.body}</p>
-                    <p className={`mt-1 text-right text-[11px] ${mine ? 'text-brand-100' : 'text-ink-muted'}`}>
-                      <span className="sr-only">{mine ? 'Bạn gửi lúc ' : `${data.other.fullName} gửi lúc `}</span>{timeFmt.format(new Date(m.createdAt))}
+                    <p className={`mt-1 flex items-center justify-end gap-2 text-[11px] ${mine ? 'text-brand-100' : 'text-ink-muted'}`}>
+                      {!mine && !m.body.startsWith('[Tin nhắn đã bị gỡ') && <ReportButton targetType="Message" targetId={m.id} label="Báo cáo tin nhắn" className="text-[11px]" />}
+                      <span><span className="sr-only">{mine ? 'Bạn gửi lúc ' : `${data.other.fullName} gửi lúc `}</span>{timeFmt.format(new Date(m.createdAt))}</span>
                     </p>
                   </div>
                 </li>

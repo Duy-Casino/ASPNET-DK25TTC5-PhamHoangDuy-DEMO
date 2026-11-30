@@ -76,6 +76,8 @@ const AdminBundlesPage = lazy(() => import('./pages/admin/AdminBundlesPage'))
 const AdminAdsPage = lazy(() => import('./pages/admin/AdminAdsPage'))
 const MyPortfolioPage = lazy(() => import('./pages/profile/PortfolioPage'))
 const PublicPortfolioPage = lazy(() => import('./pages/profile/PortfolioPage').then((m) => ({ default: m.PublicPortfolioPage })))
+const AdminContentReportsPage = lazy(() => import('./pages/admin/AdminModerationPages').then((m) => ({ default: m.AdminReportsPage })))
+const AdminSitePagesPage = lazy(() => import('./pages/admin/AdminModerationPages').then((m) => ({ default: m.AdminSitePagesPage })))
 const NotificationsPage = lazy(() => import('./pages/account/NotificationsPage'))
 const AdminSupportChatPage = lazy(() => import('./pages/admin/AdminSupportChatPage'))
 const adminTools = () => import('./pages/admin/AdminToolsPages')
@@ -208,6 +210,8 @@ export default function App() {
           <Route path="combo" element={<AdminBundlesPage />} />
           <Route path="quang-cao" element={<AdminAdsPage />} />
           <Route path="chat-tu-van" element={<AdminSupportChatPage />} />
+          <Route path="bao-cao-vi-pham" element={<AdminContentReportsPage />} />
+          <Route path="trang-noi-dung" element={<AdminSitePagesPage />} />
           <Route path="hoc-tap" element={<AdminLearningPage />} />
           <Route path="hoc-tap/:id" element={<AdminEnrollmentDetailPage />} />
           <Route path="ho-tro-hoc-tap" element={<AdminSupportRequestsPage />} />

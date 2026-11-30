@@ -56,4 +56,6 @@ public class Message : BaseEntity
 
     public string Body { get; set; } = string.Empty;
     public DateTime CreatedAt { get; set; }
+    /// <summary>Admin gỡ tin nhắn vi phạm (qua báo cáo); nội dung được thay bằng thông báo đã gỡ.</summary>
+    public bool IsHiddenByAdmin { get; set; }
 }

@@ -6,9 +6,9 @@ namespace OnlineLearning.Application.Features.Admin;
 
 /// <summary>Số việc Admin cần xử lý, hiện thành huy hiệu trong menu quản trị.</summary>
 public sealed record AdminPendingCountsDto(int CoursesPendingReview, int InstructorApplications, int Organizations, int RefundRequests,
-    int PayoutRequests, int SupportRequests, int SupportChats)
+    int PayoutRequests, int SupportRequests, int SupportChats, int Reports = 0)
 {
-    public int Total => CoursesPendingReview + InstructorApplications + Organizations + RefundRequests + PayoutRequests + SupportRequests + SupportChats;
+    public int Total => CoursesPendingReview + InstructorApplications + Organizations + RefundRequests + PayoutRequests + SupportRequests + SupportChats + Reports;
 }
 
 public interface IAdminPendingService
@@ -25,5 +25,6 @@ public sealed class AdminPendingService(IAppDbContext db) : IAdminPendingService
         await db.RefundRequests.CountAsync(r => r.Status == RefundRequestStatus.Pending, ct),
         await db.InstructorPayouts.CountAsync(p => p.Status == PayoutStatus.Requested, ct),
         await db.LearningSupportRequests.CountAsync(r => r.Status == SupportRequestStatus.Open, ct),
-        await db.SupportChats.CountAsync(c => c.Status == SupportChatStatus.Open && c.UnreadByAgent > 0, ct));
+        await db.SupportChats.CountAsync(c => c.Status == SupportChatStatus.Open && c.UnreadByAgent > 0, ct),
+        await db.ContentReports.CountAsync(r => r.Status == ReportStatus.Open, ct));
 }

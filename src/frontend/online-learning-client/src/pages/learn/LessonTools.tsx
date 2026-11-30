@@ -5,6 +5,7 @@ import { Avatar, EmptyState, ErrorState, Pagination, Skeleton, Spinner } from '.
 import { useAsync } from '../../hooks/useAsync'
 import { getErrorMessage } from '../../services/apiClient'
 import { lessonQaService, noteService, type LessonNote, type LessonQuestion } from '../../services/learnerApi'
+import { ReportButton } from '../../components/moderation/ReportButton'
 import { formatClock, formatRelative } from '../../utils/format'
 
 // =================== Hỏi đáp theo bài học ===================
@@ -97,6 +98,7 @@ function QuestionItem({ question: q, readOnly, onChanged }: { question: LessonQu
                       <button type="button" className="ml-2 text-xs text-ink-muted hover:text-danger" disabled={busy}
                         onClick={() => window.confirm('Xóa câu trả lời này?') && run(() => lessonQaService.removeAnswer(a.id))}>Xóa</button>
                     )}
+                    {!a.isMine && !readOnly && <ReportButton targetType="LessonAnswer" targetId={a.id} className="ml-2" />}
                   </p>
                   <p className="mt-1 whitespace-pre-line">{a.content}</p>
                 </li>
@@ -117,6 +119,7 @@ function QuestionItem({ question: q, readOnly, onChanged }: { question: LessonQu
                 <button type="button" className="text-ink-muted hover:text-danger" disabled={busy}
                   onClick={() => window.confirm('Xóa câu hỏi và các câu trả lời?') && run(() => lessonQaService.removeQuestion(q.id), 'Đã xóa câu hỏi')}>Xóa</button>
               )}
+              {!q.isMine && <ReportButton targetType="LessonQuestion" targetId={q.id} />}
             </div>
           )}
           {open && (

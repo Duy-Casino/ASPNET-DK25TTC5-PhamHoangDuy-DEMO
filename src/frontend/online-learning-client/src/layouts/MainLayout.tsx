@@ -1,6 +1,8 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode, type RefObject } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { ContactDock } from '../components/support/ContactDock'
+import { useContactInfo } from '../hooks/useContactInfo'
+import { zaloUrl } from '../services/supportApi'
 import { NotificationBell } from '../components/notifications/NotificationBell'
 import {
   ArrowRight, BookOpen, Building2, ChevronDown, GraduationCap, Home, LogOut, Mail, MapPin, Menu, Phone, Search, ShieldCheck, ShoppingCart, X, Layers,
@@ -418,6 +420,12 @@ function Footer() {
   const { pathname } = useLocation()
   const hideCta = ['/gio-hang', '/thanh-toan', '/don-hang'].some((p) => pathname.startsWith(p))
   const lnk = 'transition-colors hover:text-brand-700'
+  const contact = useContactInfo()
+  const social = [
+    ...(contact.zalo ? [{ label: 'Zalo', href: zaloUrl(contact.zalo) }] : []),
+    ...(contact.facebookPage ? [{ label: 'Fanpage', href: `https://facebook.com/${encodeURIComponent(contact.facebookPage)}` }] : []),
+    ...site.social,
+  ]
   return (
     <footer className="mt-auto">
       {!hideCta && <CtaBand />}
@@ -428,13 +436,13 @@ function Footer() {
             Nền tảng khóa học trực tuyến của giảng viên Việt. Mỗi chứng chỉ có mã riêng để nhà tuyển dụng tự kiểm tra.
           </p>
           <ul className="flex flex-col gap-2.5 text-ink-soft">
-            <li><a className={`inline-flex items-center gap-2 ${lnk}`} href={`mailto:${site.email}`}><Mail className="size-4 text-brand-600" aria-hidden="true" />{site.email}</a></li>
-            <li><a className={`inline-flex items-center gap-2 ${lnk}`} href={site.phoneHref}><Phone className="size-4 text-brand-600" aria-hidden="true" />{site.phone}</a></li>
-            <li className="inline-flex items-center gap-2"><MapPin className="size-4 text-brand-600" aria-hidden="true" />{site.address}</li>
+            <li><a className={`inline-flex items-center gap-2 ${lnk}`} href={`mailto:${contact.email}`}><Mail className="size-4 text-brand-600" aria-hidden="true" />{contact.email}</a></li>
+            <li><a className={`inline-flex items-center gap-2 ${lnk}`} href={contact.phoneHref}><Phone className="size-4 text-brand-600" aria-hidden="true" />{contact.phone}</a></li>
+            <li className="inline-flex items-center gap-2"><MapPin className="size-4 text-brand-600" aria-hidden="true" />{contact.address}</li>
           </ul>
-          {site.social.length > 0 && (
+          {social.length > 0 && (
             <ul className="flex flex-wrap gap-2">
-              {site.social.map((s) => (
+              {social.map((s) => (
                 <li key={s.href}><a href={s.href} target="_blank" rel="noopener noreferrer" className="chip min-h-9 px-3.5 text-sm">{s.label}</a></li>
               ))}
             </ul>

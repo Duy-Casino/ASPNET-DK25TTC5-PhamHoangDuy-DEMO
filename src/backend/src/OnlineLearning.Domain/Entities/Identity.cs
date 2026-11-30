@@ -26,6 +26,9 @@ public class AppUser : IdentityUser<Guid>
     public string? Skills { get; set; }
     public string? LearningGoals { get; set; }
     public string? GitHubUrl { get; set; }
+    /// <summary>Admin ẩn hồ sơ năng lực vì nội dung không phù hợp; người dùng không tự công khai lại được.</summary>
+    public bool ProfileHiddenByAdmin { get; set; }
+    public string? ProfileHiddenReason { get; set; }
 
     // ---------- Hồ sơ giảng viên ----------
     /// <summary>Số năm kinh nghiệm làm nghề/giảng dạy do giảng viên khai.</summary>

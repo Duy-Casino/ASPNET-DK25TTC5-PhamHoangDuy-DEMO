@@ -3,7 +3,8 @@ import { ArrowUp, Headset, Loader2, Phone, Send, X } from 'lucide-react'
 import { toast } from 'sonner'
 import type { HubConnection } from '@microsoft/signalr'
 import { useAuth } from '../../hooks/useAuth'
-import { publicSettingsService, type PublicSettings } from '../../services/adminToolsApi'
+import { loadPublicSettings } from '../../hooks/useContactInfo'
+import type { PublicSettings } from '../../services/adminToolsApi'
 import { getErrorMessage } from '../../services/apiClient'
 import {
   createSupportConnection, messengerUrl, startConnection, supportKey, telUrl, visitorChatService, zaloUrl,
@@ -45,7 +46,7 @@ export function ContactDock() {
 
   useEffect(() => {
     let alive = true
-    publicSettingsService.get().then((s) => alive && setSupport(s.support ?? null)).catch(() => undefined)
+    void loadPublicSettings().then((s) => alive && s && setSupport(s.support ?? null))
     return () => { alive = false }
   }, [])
   useEffect(() => {

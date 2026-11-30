@@ -17,12 +17,14 @@ export interface Portfolio {
   skills: string[]; learningGoals: string | null; websiteUrl: string | null; linkedInUrl: string | null; gitHubUrl: string | null; facebookUrl: string | null
   memberSince: string; slug: string | null; isPublic: boolean; isOwner: boolean; stats: PortfolioStats; achievements: Achievement[]
   completedCourses: PortfolioCourse[]; inProgressCourses: PortfolioCourse[]; skillAreas: SkillArea[]; timeline: TimelineItem[]
+  hiddenByAdmin?: boolean; hiddenReason?: string | null
 }
 export interface ProfileSettings {
   slug: string | null; suggestedSlug: string; isPublic: boolean; location: string | null; skills: string[]; learningGoals: string | null
   websiteUrl: string | null; linkedInUrl: string | null; gitHubUrl: string | null; facebookUrl: string | null
+  hiddenByAdmin?: boolean; hiddenReason?: string | null
 }
-export type SaveProfileSettings = Omit<ProfileSettings, 'suggestedSlug'>
+export type SaveProfileSettings = Omit<ProfileSettings, 'suggestedSlug' | 'hiddenByAdmin' | 'hiddenReason'>
 
 export const profileService = {
   mine: () => apiClient.get<Portfolio>('/api/profiles/me').then((r) => r.data),

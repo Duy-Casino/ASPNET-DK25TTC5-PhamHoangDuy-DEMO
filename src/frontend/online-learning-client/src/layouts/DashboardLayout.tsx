@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   Award, BarChart3, Gift, CreditCard, BookOpen, ClipboardList, FolderTree, IdCard, LayoutDashboard, LogOut, Menu, MessageSquare, MessagesSquare, Receipt, ShieldCheck, Tag, User, Users, X, type LucideIcon, Building2, CalendarClock, Wallet, Banknote, RotateCcw, Heart, Layers, MessageCircleQuestion, GraduationCap, LifeBuoy, Star, UserCheck, Megaphone, LineChart, History, Settings, Activity,
-Presentation, Headset, Bell, Trophy, } from 'lucide-react'
+Presentation, Headset, Bell, Trophy, Flag, FileText, } from 'lucide-react'
 import { toast } from 'sonner'
 import { Avatar, Logo } from '../components/ui'
 import { useAuth } from '../hooks/useAuth'
@@ -67,6 +67,7 @@ const areas: Record<Area, { title: string; items: NavItem[] }> = {
       { to: '/quan-tri/dang-ky-giang-vien', label: 'Đăng ký giảng viên', icon: UserCheck, badge: 'instructorApplications' },
       { to: '/quan-tri/don-vi', label: 'Đơn vị liên kết', icon: Building2, badge: 'organizations' },
       { to: '/quan-tri/chat-tu-van', label: 'Chat tư vấn', icon: Headset, badge: 'supportChats' },
+      { to: '/quan-tri/bao-cao-vi-pham', label: 'Báo cáo vi phạm', icon: Flag, badge: 'reports' },
       { to: '/quan-tri/hoc-tap', label: 'Tiến độ học tập', icon: GraduationCap, group: 'Học tập' },
       { to: '/quan-tri/lop-hoc', label: 'Lớp học', icon: CalendarClock },
       { to: '/quan-tri/ho-tro-hoc-tap', label: 'Hỗ trợ học tập', icon: LifeBuoy, badge: 'supportRequests' },
@@ -80,6 +81,7 @@ const areas: Record<Area, { title: string; items: NavItem[] }> = {
       { to: '/quan-tri/quang-cao', label: 'Quảng cáo', icon: Presentation },
       { to: '/quan-tri/diem-thuong', label: 'Điểm thưởng', icon: Gift },
       { to: '/quan-tri/thong-bao', label: 'Gửi thông báo', icon: Megaphone, group: 'Hệ thống' },
+      { to: '/quan-tri/trang-noi-dung', label: 'Trang nội dung', icon: FileText },
       { to: '/quan-tri/nhat-ky', label: 'Nhật ký quản trị', icon: History },
       { to: '/quan-tri/cai-dat', label: 'Cài đặt', icon: Settings },
       { to: '/quan-tri/he-thong', label: 'Trạng thái hệ thống', icon: Activity },

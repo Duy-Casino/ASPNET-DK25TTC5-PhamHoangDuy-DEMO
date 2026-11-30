@@ -4,6 +4,7 @@ import {
   Link2, Lock, MapPin, Medal, MessageSquare, Pencil, PlayCircle, ShieldCheck, Sparkles, Star, Target, Trophy, type LucideIcon,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { ReportButton } from '../../components/moderation/ReportButton'
 import { Avatar, ErrorState, ResponsiveImg, Skeleton } from '../../components/ui'
 import { useAsync, useDocumentTitle } from '../../hooks/useAsync'
 import { useSeo } from '../../hooks/useSeo'
@@ -47,7 +48,8 @@ function PortfolioSkeleton() {
   return <div className="flex flex-col gap-6"><Skeleton className="h-56" /><Skeleton className="h-32" /><Skeleton className="h-72" /></div>
 }
 
-function PortfolioView({ p }: { p: Portfolio }) {
+// eslint-disable-next-line react-refresh/only-export-components
+export function PortfolioView({ p }: { p: Portfolio }) {
   const s = p.stats
   const earned = p.achievements.filter((a) => a.earned)
   const links = [
@@ -58,6 +60,15 @@ function PortfolioView({ p }: { p: Portfolio }) {
 
   return (
     <div className="flex flex-col gap-8">
+      {p.isOwner && p.hiddenByAdmin && (
+        <div className="rounded-(--radius-card) bg-danger-50 px-4 py-3 text-sm text-danger" role="alert">
+          <b>Hồ sơ năng lực đang bị Admin ẩn</b>{p.hiddenReason && `: ${p.hiddenReason}`}. Người khác không xem được hồ sơ cho đến khi Admin hiện lại.
+          Hãy chỉnh sửa nội dung rồi liên hệ hỗ trợ (chat tư vấn) để được xem xét.
+        </div>
+      )}
+      {!p.isOwner && p.slug && (
+        <div className="-mb-4 flex justify-end"><ReportButton targetType="Profile" targetId={p.userId} label="Báo cáo hồ sơ" /></div>
+      )}
       {p.isOwner && (
         <div className={`flex flex-wrap items-center gap-3 rounded-(--radius-card) px-4 py-3 text-sm ${p.isPublic ? 'bg-success-50' : 'bg-sun-100'}`}>
           {p.isPublic ? <Globe className="size-4 text-success" aria-hidden="true" /> : <Lock className="size-4" aria-hidden="true" />}

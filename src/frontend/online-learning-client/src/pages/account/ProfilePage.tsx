@@ -265,6 +265,12 @@ function PortfolioSettingsForm({ initial, onSaved }: { initial: ProfileSettings;
   return (
     <form onSubmit={submit} className="grid gap-8 lg:grid-cols-[1fr_320px]" noValidate>
       <div className="card flex flex-col gap-5 p-6 sm:p-8">
+        {initial.hiddenByAdmin && (
+          <p className="rounded-(--radius-card) bg-danger-50 p-4 text-sm text-danger" role="alert">
+            <b>Admin đang ẩn hồ sơ năng lực của bạn</b>{initial.hiddenReason && `: ${initial.hiddenReason}`}. Hồ sơ không hiện công khai dù bạn bật chế độ công khai.
+            Chỉnh sửa nội dung rồi liên hệ hỗ trợ để được hiện lại.
+          </p>
+        )}
         <div className="rounded-(--radius-card) bg-surface-2 p-4">
           <Toggle checked={f.isPublic} onChange={(v) => set('isPublic', v)} label="Công khai hồ sơ năng lực" />
           <p className="mt-2 text-sm text-ink-soft">

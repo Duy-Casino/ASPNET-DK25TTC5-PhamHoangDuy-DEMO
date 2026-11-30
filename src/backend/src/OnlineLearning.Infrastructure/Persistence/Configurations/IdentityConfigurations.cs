@@ -23,6 +23,7 @@ public class AppUserConfiguration : IEntityTypeConfiguration<AppUser>
         b.Property(x => x.Location).HasMaxLength(100);
         b.Property(x => x.Skills).HasMaxLength(800);
         b.Property(x => x.LearningGoals).HasMaxLength(500);
+        b.Property(x => x.ProfileHiddenReason).HasMaxLength(300);
         b.HasIndex(x => x.ProfileSlug).IsUnique().HasFilter("[ProfileSlug] IS NOT NULL");
     }
 }

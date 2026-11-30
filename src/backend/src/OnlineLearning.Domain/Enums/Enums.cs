@@ -83,6 +83,12 @@ public enum SupportChatStatus { Open, Closed }
 /// <summary>Người gửi tin trong chat tư vấn.</summary>
 public enum SupportSender { Visitor, Agent, System }
 
+/// <summary>Nội dung bị báo cáo vi phạm.</summary>
+public enum ReportTarget { LessonQuestion, LessonAnswer, Message, Profile }
+
+/// <summary>Open: chờ xử lý. Resolved: đã gỡ nội dung. Dismissed: không vi phạm.</summary>
+public enum ReportStatus { Open, Resolved, Dismissed }
+
 /// <summary>
 /// Open: đang tuyển sinh. Confirmed: đã đủ điều kiện mở lớp. Ongoing: đang học. Completed: đã kết thúc. Cancelled: đã hủy.
 /// </summary>

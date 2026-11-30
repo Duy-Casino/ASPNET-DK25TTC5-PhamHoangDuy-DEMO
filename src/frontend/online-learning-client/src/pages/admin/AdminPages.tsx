@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
+import { UserPortfolioModal } from './AdminModerationPages'
 import { deliveryModeShort } from '../../services/classApi'
 import { Download, Pencil, Plus, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -153,12 +154,14 @@ const roleNames: Record<string, string> = { Admin: 'Quản trị', Instructor: '
 export function AdminUsersPage() {
   useDocumentTitle('Người dùng')
   const { user: me } = useAuth()
-  const [keyword, setKeyword] = useState('')
+  const [params] = useSearchParams()
+  const [keyword, setKeyword] = useState(params.get('q') ?? '')
   const [role, setRole] = useState('')
   const [page, setPage] = useState(1)
   const q = useDebounce(keyword)
   const { data, loading, error, reload, setData } = useAsync(() => adminService.users({ keyword: q || undefined, role: role || undefined, page }), [q, role, page])
   const [editing, setEditing] = useState<AdminUser | null>(null)
+  const [portfolioOf, setPortfolioOf] = useState<AdminUser | null>(null)
 
   const replace = (u: AdminUser) => data && setData({ ...data, items: data.items.map((x) => (x.id === u.id ? u : x)) })
 
@@ -210,7 +213,12 @@ export function AdminUsersPage() {
                           v ? `Đã xác minh giảng viên ${u.fullName}` : `Đã bỏ xác minh ${u.fullName}`)} />
                     ) : <span className="text-ink-muted">—</span>}
                   </td>
-                  <td><button type="button" className="btn-soft min-h-9 px-3" onClick={() => setEditing(u)}>Phân quyền</button></td>
+                  <td>
+                    <div className="flex gap-1">
+                      <button type="button" className="btn-soft min-h-9 px-3" onClick={() => setEditing(u)}>Phân quyền</button>
+                      <button type="button" className="btn-ghost min-h-9 px-3" onClick={() => setPortfolioOf(u)} aria-label={`Hồ sơ năng lực của ${u.fullName}`}>Hồ sơ</button>
+                    </div>
+                  </td>
                 </tr>
               ))}
             </DataTable>
@@ -218,6 +226,7 @@ export function AdminUsersPage() {
         <div className="mt-6"><Pagination page={page} totalPages={data?.totalPages ?? 1} onChange={setPage} /></div>
       </Panel>
       {editing && <RolesModal user={editing} onClose={() => setEditing(null)} onSaved={(u) => { replace(u); setEditing(null) }} />}
+      {portfolioOf && <UserPortfolioModal userId={portfolioOf.id} name={portfolioOf.fullName} onClose={() => setPortfolioOf(null)} />}
     </div>
   )
 }
