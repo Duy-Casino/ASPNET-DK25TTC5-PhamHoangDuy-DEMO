@@ -2,8 +2,8 @@
 
 | Tầng | Công cụ | Số kịch bản | Kết quả |
 | --- | --- | --- | --- |
-| Backend tích hợp | xUnit + WebApplicationFactory + SQLite in-memory | 48 | **48/48 đạt** |
-| End-to-end | Playwright (Chrome) + API demo + Vite | 26 (19 desktop, 7 điện thoại) | **26/26 đạt** |
+| Backend tích hợp | xUnit + WebApplicationFactory + SQLite in-memory | 105 | **105/105 đạt** |
+| End-to-end | Playwright (Chrome) + API demo + Vite | 43 (36 desktop, 7 điện thoại) | **43/43 đạt** |
 | Giao diện | taste-skill `inspect.mjs` (1440 / 768 / 390 px) | Trang chủ, chi tiết khóa, xác minh | Trang chủ 0 FAIL; các trang khác đã sửa lỗi tương phản/bố cục |
 | Thủ công trên trình duyệt | Claude Browser | Mọi luồng chính của 3 vai trò | Đạt |
 
@@ -21,6 +21,13 @@
 | Giảng viên & tin nhắn | Hồ sơ công khai (kinh nghiệm, xác minh, thống kê); giảng viên sửa hồ sơ + validation (URL https, năm, gộp chuyên môn trùng); học viên không gọi được API hồ sơ; nhắn tin: không tự nhắn, chỉ nhắn giảng viên, chưa đọc/đã đọc, thông báo, người ngoài không đọc được, cùng một cuộc trao đổi; Admin chỉ xác minh được giảng viên |
 | Điểm thưởng | Xem `14-diem-thuong.md` mục 4 (7 kịch bản: làm tròn, IPN lặp, giới thiệu, hoàn tiền, điểm danh đồng thời + chuỗi, chia sẻ chống gian lận, đổi điểm, quyền Admin, CSV) và 5 kịch bản dùng điểm khi thanh toán (`CheckoutPointsTests`: giới hạn số dư và %, trừ khi đặt, hoàn khi hủy/hết hạn/hoàn tiền, IPN muộn, đơn 0đ) |
 | Chứng chỉ | Cấp đúng một lần; PDF hợp lệ; người khác không tải được; xác minh công khai; thu hồi/khôi phục; cấp bù |
+| Doanh thu, bán hàng (`RevenueTests`, `GrowthTests`) | Ghi thu nhập đúng một lần và gửi biên nhận; hoàn tiền theo hạn, tiến độ, ghi dòng trừ; rút tiền giới hạn theo số dư; biên nhận PDF chỉ chủ đơn tải được; CSV; yêu thích, gợi ý, flash sale hết hạn tự về giá gốc, combo chia giá, mua tặng đúng email, nhắc giỏ một lần |
+| Học tập mở rộng (`LearnerToolsTests`, `LearnerInstructorToolsTests`, `LearningSupportTests`) | Hỏi đáp trong khóa có thông báo hai chiều, ghi chú riêng tư theo mốc video, nhắc học tôn trọng tùy chọn tắt; phụ đề `.srt` → WebVTT, gợi ý tìm kiếm, đăng nhập Google, giảng viên cấp thêm lượt; hết lượt → xin thêm lượt, Admin sửa tiến độ có nhật ký, cấp/thu hồi quyền học, báo sự cố |
+| Quản trị (`AdminToolsTests`) | Cài đặt có hiệu lực ngay và "Về mặc định", nhật ký quản trị lọc và xuất CSV, thông báo hàng loạt đúng đối tượng, duyệt/từ chối đăng ký giảng viên, ẩn đánh giá, báo cáo và trạng thái hệ thống |
+| Đơn vị liên kết (`OrganizationTests`) | Đăng ký, duyệt, từ chối rồi gửi lại; mời thành viên, doanh thu vào sổ của đơn vị, Chủ đơn vị rút tiền; Admin sửa hồ sơ, chuyển quyền chủ; tên đơn vị ở trang Admin, tìm kiếm, sitemap; dữ liệu mẫu 5 đơn vị |
+| Lớp học (`ClassTests`) | Giới hạn sĩ số, tự xác nhận khi đủ tối thiểu; vào lớp tự điểm danh và tính tiến độ; lớp chưa đủ đến hạn bị hủy kèm yêu cầu hoàn tiền, học viên chuyển lớp; khóa tự học không có lớp; Admin thống kê, lớp nguy cơ, xếp/chuyển lớp |
+| Quảng cáo, tư vấn (`AdTests`, `SupportChatTests`) | Giới hạn mỗi vị trí, lịch chạy, đếm hiển thị và nhấn, chặn liên kết không an toàn, tắt toàn bộ quảng cáo; chat khách và tư vấn viên, chưa đọc, kết thúc/mở lại, số việc cần xử lý chỉ Admin xem |
+| Hồ sơ, kiểm duyệt (`ProfileTests`, `ModerationTests`) | Hồ sơ riêng tư/công khai, thành tích; báo cáo vi phạm, gỡ tin nhắn, ẩn và hiện lại hồ sơ, trang nội dung lọc HTML, thông tin liên hệ một nguồn |
 
 ## 2. End-to-end (`src/frontend/online-learning-client/e2e`)
 
@@ -32,6 +39,13 @@
 | `instructor.spec.ts` | Hồ sơ giảng viên có huy hiệu xác minh, kinh nghiệm, chứng nhận, JSON-LD Person; khách bấm nhắn tin → đăng nhập; học viên hỏi về khóa học → giảng viên nhận thông báo, trả lời → học viên thấy; giảng viên sửa hồ sơ (lỗi báo đúng ô, trang công khai cập nhật); Admin xác minh → huy hiệu hiện trên trang khóa học |
 | `rewards.spec.ts` | Học viên điểm danh, nhiệm vụ, lịch sử, chia sẻ tạo liên kết riêng, mã giới thiệu được nhớ khi đăng ký; Admin xem tổng quan, sửa nhiệm vụ, điều chỉnh điểm có lý do, lịch sử; học viên bật/tắt dùng điểm ở trang thanh toán, nhập quá mức bị báo lỗi, thanh toán và thấy giao dịch trừ điểm |
 | `mobile.spec.ts` | Không tràn ngang trên 6 trang; menu điện thoại; bộ lọc dạng sheet |
+| `revenue.spec.ts`, `growth.spec.ts` | Yêu cầu hoàn tiền và rút tiền; yêu thích, combo, mua tặng |
+| `learner-tools.spec.ts`, `learner-instructor-tools.spec.ts`, `learning-support.spec.ts` | Hỏi đáp, ghi chú, tốc độ phát, luyện câu sai, gợi ý tìm kiếm; Admin cấp lượt kiểm tra |
+| `admin-tools.spec.ts` | Cài đặt, thông báo hàng loạt, nhật ký, trạng thái hệ thống |
+| `organizations.spec.ts` | Đăng ký đơn vị → Admin duyệt → mời thành viên → khóa mang tên đơn vị; trang công khai |
+| `classes.spec.ts` | Chọn lớp khi mua, trang Lịch học, vào lớp; giảng viên quản lý lớp |
+| `ads.spec.ts`, `support-chat.spec.ts`, `notifications.spec.ts` | Banner có nhãn quảng cáo; khách chat ↔ tư vấn viên trả lời realtime; Admin gửi thông báo → học viên nhận popup ngay |
+| `profile.spec.ts`, `moderation.spec.ts` | Hồ sơ năng lực công khai qua đường dẫn; báo cáo tin nhắn → Admin gỡ nội dung |
 
 Mỗi lần chạy E2E dùng một DB SQLite mới với dữ liệu mẫu. API chạy trên cổng 5081, Vite trên cổng 5174, nên không ảnh hưởng server đang dùng để phát triển.
 

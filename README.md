@@ -205,8 +205,8 @@ Luồng vận hành bán hàng: học viên mua khóa → mở đơn hàng, tả
 
 | Tầng | Công cụ | Kết quả gần nhất |
 | --- | --- | --- |
-| Backend tích hợp | xUnit + WebApplicationFactory + SQLite in-memory | **96/96 đạt** |
-| End-to-end | Playwright (Chrome), 31 kịch bản desktop + 7 kịch bản điện thoại | **38/38 đạt** |
+| Backend tích hợp | xUnit + WebApplicationFactory + SQLite in-memory | **105/105 đạt** |
+| End-to-end | Playwright (Chrome), 36 kịch bản desktop + 7 kịch bản điện thoại | **43/43 đạt** |
 | Build | `dotnet build`, `npm run build` | Đạt |
 
 ```powershell
@@ -271,6 +271,7 @@ Bản gộp đọc offline: [thesis/html/tai-lieu-ky-thuat.html](thesis/html/tai
 | 12 | [Báo cáo kiểm thử](thesis/html/12-bao-cao-kiem-thu.md) |
 | 13 | [Design system giao diện hiện tại](thesis/html/13-design-system.md) |
 | 14 | [Điểm thưởng: quy tắc, thiết kế, API](thesis/html/14-diem-thuong.md) |
+| 15 | [Chức năng mở rộng: doanh thu, đơn vị liên kết, lớp học, quảng cáo, SignalR, hồ sơ năng lực, kiểm duyệt](thesis/html/15-chuc-nang-mo-rong.md) |
 
 ## 9. Nhật ký tiến độ
 
@@ -311,6 +312,7 @@ Mỗi khi hoàn thành một tính năng, thêm một dòng vào bảng này và
 | 29/11/2026 | Thông báo realtime: đẩy mọi thông báo qua SignalR ngay khi lưu, popup nhắc kèm nút "Xem", chuông rung, số chưa đọc trên tiêu đề tab, thông báo trình duyệt; chuông ở cả trang học viên và quản trị, trang Thông báo; huy hiệu việc cần xử lý trên menu Admin cập nhật realtime | 100/100 backend, 41/41 E2E |
 | 29/11/2026 | Hồ sơ cá nhân và hồ sơ năng lực: đổi ảnh đại diện nhanh, độ hoàn thiện hồ sơ, tab thông tin/năng lực/bảo mật; hồ sơ năng lực có số liệu, khóa đã hoàn thành, chứng chỉ, 12 thành tích tự tính, kỹ năng, hành trình học tập; công khai qua đường dẫn riêng hoặc giữ riêng tư. Migration `LearnerPortfolio` (6 cột hồ sơ trên bảng người dùng) | 102/102 backend, 42/42 E2E |
 | 30/11/2026 | Rà soát liên kết trang ↔ Admin và bổ sung: thông tin liên hệ một nguồn từ Cài đặt; báo cáo vi phạm (hỏi đáp, tin nhắn, hồ sơ) và trang xử lý cho Admin; Admin xem, ẩn/hiện hồ sơ năng lực; Admin sửa trang Giới thiệu và Chính sách. Thêm 2 bảng (69 bảng), migration `ModerationAndPages` | 105/105 backend, 43/43 E2E |
+| 30/11/2026 | Báo cáo đồ án bổ sung các chức năng mở rộng (mục 1.9, 2.9, 3.5, 18 ảnh mới). Tài liệu kỹ thuật theo phiên bản mới: thêm [tài liệu 15](thesis/html/15-chuc-nang-mo-rong.md) (thiết kế, bảng, API, quy tắc BR-13…BR-19 của 10 nhóm chức năng), cập nhật tài liệu 01, 02, 03, 06, 11, 12; `nginx.conf` chuyển tiếp WebSocket `/hubs/` cho SignalR | 105/105 backend, 43/43 E2E |
 
 ## 10. Hạn chế và việc còn lại
 

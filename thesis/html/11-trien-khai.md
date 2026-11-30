@@ -16,6 +16,7 @@ Ba phương án, chọn một:
 Internet ──HTTPS──> Caddy/Cloudflare (TLS) ──HTTP──> web (Nginx :80)
                                                     ├── /           → React (dist)
                                                     ├── /api/*      → api:8080
+                                                    ├── /hubs/*     → api:8080 (WebSocket, SignalR)
                                                     └── /uploads/*  → api:8080
                                        api ──> sqlserver:1433 (không mở ra ngoài)
 ```
@@ -65,7 +66,7 @@ Internet ──HTTPS──> Caddy/Cloudflare (TLS) ──HTTP──> web (Nginx 
    dotnet ef migrations bundle -p src\OnlineLearning.Infrastructure -s src\OnlineLearning.API -o efbundle.exe
    .\efbundle.exe --connection "Server=...;Database=OnlineLearningDb;..."
    ```
-4. Tạo site IIS cho frontend (thư mục `eduviet-web`). Thêm `web.config` dùng URL Rewrite để: chuyển `api/*` và `uploads/*` sang API (ứng dụng con `/api`, hoặc ARR proxy tới site API), và trả `index.html` cho mọi đường dẫn còn lại (SPA).
+4. Bật tính năng Windows **WebSocket Protocol** (IIS) để SignalR dùng WebSocket. Tạo site IIS cho frontend (thư mục `eduviet-web`). Thêm `web.config` dùng URL Rewrite để: chuyển `api/*`, `hubs/*` và `uploads/*` sang API (ứng dụng con `/api`, hoặc ARR proxy tới site API), và trả `index.html` cho mọi đường dẫn còn lại (SPA).
 5. Cấu hình API bằng **biến môi trường** trong Application Pool, ví dụ `ConnectionStrings__DefaultConnection`, `Jwt__SecretKey`, `App__ClientUrl`, `VnPay__*`, `MoMo__*`, `Cloudinary__*`, `DataProtection__KeysPath=C:\eduviet-data\keys`, `Storage__LocalRoot=C:\eduviet-data\storage`. Cấp quyền ghi cho identity của Application Pool vào `C:\eduviet-data` và `wwwroot\uploads`.
 6. Gắn chứng chỉ HTTPS cho site (win-acme để lấy Let's Encrypt). Để `Https__Redirect=true`.
 
@@ -73,7 +74,7 @@ Internet ──HTTPS──> Caddy/Cloudflare (TLS) ──HTTP──> web (Nginx 
 
 | Thành phần | Dịch vụ | Ghi chú |
 | --- | --- | --- |
-| API | App Service Linux (.NET 10) | Đặt cấu hình ở *Environment variables*; khóa bí mật để trong Key Vault |
+| API | App Service Linux (.NET 10) | Đặt cấu hình ở *Environment variables*; khóa bí mật để trong Key Vault; bật **Web sockets** và **ARR affinity** cho SignalR |
 | Frontend | Static Web Apps | Build `npm run build`, thư mục `dist`; khai báo route `/api/*` tới App Service (linked backend) |
 | Database | Azure SQL Database (gói S0 trở lên) | Bật *Allow Azure services*; chạy migration bundle trong pipeline |
 | Tệp | Cloudinary | Không lưu tệp trên đĩa App Service |
@@ -91,6 +92,13 @@ App Service Linux chưa có sẵn font tiếng Việt. Muốn PDF chứng chỉ 
 - [ ] Chỉ mở cổng 80/443; SQL Server và API không mở ra Internet (`ForwardedHeaders` đang tin mọi proxy, nên API chỉ được đứng sau Nginx)
 - [ ] Mật khẩu SA mạnh; tốt nhất tạo user SQL riêng chỉ có quyền trên `OnlineLearningDb`
 - [ ] Không bật `Seed:RunOnStartup` (seed này tạo tài khoản demo)
+
+**Thời gian thực và vận hành** (phiên bản 30/11/2026)
+- [ ] Reverse proxy chuyển tiếp WebSocket cho `/hubs/` (đã có trong `nginx.conf`; Caddy tự hỗ trợ). Kiểm tra: mở chat tư vấn, tin nhắn hiện ngay không cần tải lại
+- [ ] Chạy **một** bản API. Nhiều bản cần backplane SignalR (Redis hoặc Azure SignalR Service) và chỉ để một bản chạy công việc nền (đơn hết hạn, nhắc lịch, mở/hủy lớp), nếu không email nhắc bị gửi trùng
+- [ ] Vào Admin → Cài đặt: đổi hotline, email, địa chỉ, Zalo, Fanpage, thông tin bên bán thật; tỷ lệ chia doanh thu; quy tắc lớp học
+- [ ] Admin → Trang nội dung: rà soát Giới thiệu, Điều khoản, Hoàn tiền, Bảo mật
+- [ ] Admin → Trạng thái hệ thống: CSDL, SMTP, cổng thanh toán, lưu trữ đều "Hoạt động"
 
 **Thanh toán**
 - [ ] VNPay/MoMo đã chuyển sang khóa và URL **production**

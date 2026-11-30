@@ -21,9 +21,9 @@ section.doc{page-break-before:always}
 <h1>EduViet: Website bán khóa học trực tuyến</h1>
 <p><strong>Tài liệu kỹ thuật</strong></p>
 <p>Sinh viên thực hiện: Phạm Hoàng Duy · MSSV 170125375 · Lớp DK25TTC5</p>
-<p>Tạo ngày 15/11/2026 từ thesis/html/*.md</p>
+<p>Tạo ngày 30/11/2026 từ thesis/html/*.md</p>
 </div>
-<h2>Mục lục</h2><ol class="toc"><li><a href="#doc-01-phan-tich-yeu-cau">01 — Phân tích yêu cầu &amp; đặc tả nghiệp vụ</a></li><li><a href="#doc-02-kien-truc">02 — Kiến trúc hệ thống</a></li><li><a href="#doc-03-thiet-ke-database">03 — Thiết kế cơ sở dữ liệu (SQL Server)</a></li><li><a href="#doc-04-cai-dat-moi-truong">04 — Chạy dự án trên máy tính</a></li><li><a href="#doc-05-design-system">05 — Design system</a></li><li><a href="#doc-06-backend-api">06 — Backend API (Giai đoạn 2)</a></li><li><a href="#doc-07-frontend">07 — Frontend (Giai đoạn 3)</a></li><li><a href="#doc-08-hoc-tap-va-dashboard">08 — Học trực tuyến, kiểm tra và dashboard (Giai đoạn 4)</a></li><li><a href="#doc-09-thanh-toan-va-luu-tru">09 — Thanh toán &amp; lưu trữ tệp (Giai đoạn 5)</a></li><li><a href="#doc-10-chung-chi">10 — Chứng chỉ PDF &amp; trang xác minh (Giai đoạn 6)</a></li><li><a href="#doc-11-trien-khai">11 — Triển khai lên môi trường thực tế</a></li><li><a href="#doc-12-bao-cao-kiem-thu">12 — Báo cáo kiểm thử (Giai đoạn 7)</a></li><li><a href="#doc-13-design-system">13 — Design system giao diện</a></li><li><a href="#doc-14-diem-thuong">14 — Điểm thưởng (Reward Points)</a></li></ol>
+<h2>Mục lục</h2><ol class="toc"><li><a href="#doc-01-phan-tich-yeu-cau">01 — Phân tích yêu cầu &amp; đặc tả nghiệp vụ</a></li><li><a href="#doc-02-kien-truc">02 — Kiến trúc hệ thống</a></li><li><a href="#doc-03-thiet-ke-database">03 — Thiết kế cơ sở dữ liệu (SQL Server)</a></li><li><a href="#doc-04-cai-dat-moi-truong">04 — Chạy dự án trên máy tính</a></li><li><a href="#doc-05-design-system">05 — Design system</a></li><li><a href="#doc-06-backend-api">06 — Backend API (Giai đoạn 2)</a></li><li><a href="#doc-07-frontend">07 — Frontend (Giai đoạn 3)</a></li><li><a href="#doc-08-hoc-tap-va-dashboard">08 — Học trực tuyến, kiểm tra và dashboard (Giai đoạn 4)</a></li><li><a href="#doc-09-thanh-toan-va-luu-tru">09 — Thanh toán &amp; lưu trữ tệp (Giai đoạn 5)</a></li><li><a href="#doc-10-chung-chi">10 — Chứng chỉ PDF &amp; trang xác minh (Giai đoạn 6)</a></li><li><a href="#doc-11-trien-khai">11 — Triển khai lên môi trường thực tế</a></li><li><a href="#doc-12-bao-cao-kiem-thu">12 — Báo cáo kiểm thử (Giai đoạn 7)</a></li><li><a href="#doc-13-design-system">13 — Design system giao diện</a></li><li><a href="#doc-14-diem-thuong">14 — Điểm thưởng (Reward Points)</a></li><li><a href="#doc-15-chuc-nang-mo-rong">15 — Các chức năng mở rộng (phiên bản 30/11/2026)</a></li></ol>
 <section class="doc" id="doc-01-phan-tich-yeu-cau"><h1 id="01-phan-tich-yeu-cau-ac-ta-nghiep-vu">01 — Phân tích yêu cầu &amp; đặc tả nghiệp vụ</h1>
 <p>Tên sản phẩm (tạm): <strong>EduViet</strong> — nền tảng bán và học khóa học trực tuyến.</p>
 <h2 id="1-muc-tieu">1. Mục tiêu</h2>
@@ -158,6 +158,54 @@ section.doc{page-break-before:always}
 <li>Giảng viên: khóa học, nội dung, học viên, biểu đồ đăng ký &amp; doanh thu theo tháng, đánh giá.</li>
 <li>Admin: tổng quan (doanh thu, học viên mới, khóa chờ duyệt), quản lý người dùng/khóa/danh mục/đơn/giao dịch/mã giảm giá/chứng chỉ, báo cáo.</li>
 </ul>
+<h3 id="39-chuc-nang-mo-rong-phien-ban-30112026">3.9 Chức năng mở rộng (phiên bản 30/11/2026)</h3>
+<table>
+<thead>
+<tr>
+<th>Mã</th>
+<th>Chức năng</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-EXT-01</td>
+<td>Thu nhập giảng viên, yêu cầu rút tiền; học viên tự yêu cầu hoàn tiền theo chính sách; biên nhận PDF</td>
+</tr>
+<tr>
+<td>FR-EXT-02</td>
+<td>Yêu thích, gợi ý khóa học, flash sale, combo, mua tặng, email nhắc giỏ hàng</td>
+</tr>
+<tr>
+<td>FR-EXT-03</td>
+<td>Hỏi đáp theo bài, ghi chú gắn mốc video, phụ đề, nhắc học; Admin theo dõi tiến độ và xử lý sự cố học tập</td>
+</tr>
+<tr>
+<td>FR-EXT-04</td>
+<td>Cài đặt hệ thống trên giao diện, nhật ký quản trị, thông báo hàng loạt, đăng ký làm giảng viên, báo cáo, trạng thái hệ thống</td>
+</tr>
+<tr>
+<td>FR-EXT-05</td>
+<td>Đơn vị đào tạo liên kết (trung tâm, trường, doanh nghiệp) bán khóa học, chia doanh thu riêng</td>
+</tr>
+<tr>
+<td>FR-EXT-06</td>
+<td>Bốn hình thức khóa học; lớp học có sĩ số, lịch buổi học, link phòng học, điểm danh, chuyển lớp, nhắc lịch</td>
+</tr>
+<tr>
+<td>FR-EXT-07</td>
+<td>Banner quảng cáo của nhãn hàng, đối tác ở 4 vị trí có giới hạn</td>
+</tr>
+<tr>
+<td>FR-EXT-08</td>
+<td>Cụm nút liên hệ, chat tư vấn realtime; thông báo realtime qua SignalR</td>
+</tr>
+<tr>
+<td>FR-EXT-09</td>
+<td>Hồ sơ cá nhân, hồ sơ năng lực công khai; báo cáo vi phạm; Admin sửa trang nội dung</td>
+</tr>
+</tbody>
+</table>
+<p>Thiết kế chi tiết: <a href="#doc-15-chuc-nang-mo-rong">tài liệu 15</a>.</p>
 <h2 id="4-quy-tac-nghiep-vu-business-rules">4. Quy tắc nghiệp vụ (Business Rules)</h2>
 <table>
 <thead>
@@ -213,10 +261,11 @@ section.doc{page-break-before:always}
 </tr>
 <tr>
 <td>BR-12</td>
-<td>Doanh thu giảng viên = tổng <code>OrderItems.FinalPrice</code> của khóa thuộc giảng viên, đơn <code>Paid</code>.</td>
+<td>Doanh thu giảng viên = tổng <code>OrderItems.FinalPrice</code> của khóa thuộc giảng viên, đơn <code>Paid</code>. <em>Phiên bản 30/11/2026: thu nhập giảng viên là 70% số tiền thực trả (đơn vị liên kết theo tỷ lệ riêng), xem <a href="#doc-15-chuc-nang-mo-rong">tài liệu 15</a>.</em></td>
 </tr>
 </tbody>
 </table>
+<p>Quy tắc <strong>BR-13 đến BR-19</strong> (lớp học, điểm danh, rút tiền, quảng cáo, hồ sơ năng lực, báo cáo vi phạm, hoàn tiền tự phục vụ) nằm ở <a href="#doc-15-chuc-nang-mo-rong">tài liệu 15</a>.</p>
 <h2 id="5-yeu-cau-phi-chuc-nang">5. Yêu cầu phi chức năng</h2>
 <ul>
 <li><strong>Bảo mật</strong>: Identity (PBKDF2), JWT ký HMAC-SHA256 khóa ≥ 256 bit lấy từ biến môi trường/User Secrets, refresh token lưu <strong>hash SHA-256</strong>, rate limit đăng nhập &amp; IPN, CORS giới hạn origin, HTTPS, header bảo mật, EF Core tham số hóa (chống SQL Injection), React tự escape + sanitize HTML bài viết bằng DOMPurify (chống XSS), FluentValidation cho mọi input.</li>
@@ -230,6 +279,7 @@ section.doc{page-break-before:always}
   Student([Student])
   Instructor([Instructor])
   Admin([Admin])
+  Org([Chủ đơn vị liên kết])
   VNPay[[VNPay / MoMo]]
 
   subgraph System[EduViet]
@@ -251,14 +301,24 @@ section.doc{page-break-before:always}
     UC16(Quản lý danh mục, mã giảm giá)
     UC17(Quản lý đơn hàng &amp; giao dịch)
     UC18(Báo cáo thống kê)
+    UC19(Đăng ký lớp &amp; vào lớp học trực tuyến)
+    UC20(Chat tư vấn, nhận thông báo realtime)
+    UC21(Hồ sơ năng lực, báo cáo vi phạm)
+    UC22(Quản lý lớp học, điểm danh)
+    UC23(Rút tiền thu nhập)
+    UC24(Quản lý đơn vị, thành viên, doanh thu)
+    UC25(Duyệt đơn vị, quảng cáo, kiểm duyệt nội dung)
   end
 
   Guest --&gt; UC1 &amp; UC2 &amp; UC3
   Student --&gt; UC1 &amp; UC4 &amp; UC5 &amp; UC7 &amp; UC8 &amp; UC9 &amp; UC10
   UC5 -. include .-&gt; UC6
   UC6 --- VNPay
-  Instructor --&gt; UC11 &amp; UC12 &amp; UC13
-  Admin --&gt; UC14 &amp; UC15 &amp; UC16 &amp; UC17 &amp; UC18
+  Guest --&gt; UC20
+  Student --&gt; UC19 &amp; UC21
+  Instructor --&gt; UC11 &amp; UC12 &amp; UC13 &amp; UC22 &amp; UC23
+  Org --&gt; UC24 &amp; UC23
+  Admin --&gt; UC14 &amp; UC15 &amp; UC16 &amp; UC17 &amp; UC18 &amp; UC25
   Student -. kế thừa .-&gt; Guest
 </code></pre>
 <h2 id="7-luong-nghiep-vu-quan-trong">7. Luồng nghiệp vụ quan trọng</h2>
@@ -320,8 +380,13 @@ section.doc{page-break-before:always}
   CLD[(Cloudinary)]
   PAY[[VNPay / MoMo Sandbox]]
   SMTP[[SMTP]]
+  HUB[SignalR Hubs&lt;br/&gt;/hubs/notifications, /hubs/support]
+  JOB[Công việc nền&lt;br/&gt;đơn hết hạn, nhắc giỏ, nhắc học, lớp học]
 
   B -- HTTPS JSON + JWT --&gt; API
+  B &lt;-- WebSocket --&gt; HUB
+  HUB --&gt; APP
+  JOB --&gt; INF
   API --&gt; APP --&gt; DOM
   API --&gt; INF
   INF --&gt; APP
@@ -375,21 +440,24 @@ section.doc{page-break-before:always}
     │       ├── OnlineLearning.Domain/
     │       │   ├── Common/           BaseEntity, AuditableEntity
     │       │   ├── Constants/        Roles
-    │       │   ├── Entities/         23 entity
+    │       │   ├── Entities/         62 entity nghiệp vụ (+ Identity)
     │       │   └── Enums/
     │       ├── OnlineLearning.Application/
     │       │   ├── Common/           Result, PagedResult, interfaces
-    │       │   ├── Features/         Auth, Courses, Orders, Learning, Quizzes, Certificates, Admin…
+    │       │   ├── Features/         Auth, Courses, Orders, Learning, Quizzes, Certificates, Admin, Revenue,
+    │       │   │                     Growth, Organizations, Classes, Ads, SupportChat, Profiles, Moderation…
     │       │   └── DependencyInjection.cs
     │       ├── OnlineLearning.Infrastructure/
-    │       │   ├── Persistence/      AppDbContext, Configurations/, Migrations/, Seed/
+    │       │   ├── Persistence/      AppDbContext, Configurations/, Migrations/ (17), Seed/
+    │       │   ├── BackgroundJobs/   OrderExpiry, CartReminder, StudyReminder, ClassLifecycle
     │       │   ├── Identity/         JwtTokenService
     │       │   ├── Payments/         VnPayGateway, MoMoGateway
     │       │   ├── Storage/          CloudinaryStorage
     │       │   ├── Certificates/     QuestPdfCertificateGenerator
     │       │   └── DependencyInjection.cs
     │       └── OnlineLearning.API/
-    │           ├── Controllers/
+    │           ├── Controllers/      23 controller, 302 endpoint
+    │           ├── Common/           SupportHub, NotificationHub, AdminAuditFilter…
     │           ├── Middleware/
     │           ├── Program.cs
     │           └── appsettings.json
@@ -451,7 +519,27 @@ section.doc{page-break-before:always}
 </tr>
 <tr>
 <td>Brute force</td>
-<td><code>AddRateLimiter</code> cho <code>/auth/*</code> và <code>/payments/*</code></td>
+<td><code>AddRateLimiter</code> cho <code>/auth/*</code>, <code>/payments/*</code>, chat tư vấn và báo cáo vi phạm</td>
+</tr>
+<tr>
+<td>Token qua WebSocket</td>
+<td>SignalR không gửi được header: chỉ nhận <code>access_token</code> trên query với đường dẫn <code>/hubs</code>; hub thông báo bắt buộc đăng nhập, nhóm tư vấn viên chỉ cho Admin</td>
+</tr>
+<tr>
+<td>Lộ link phòng học</td>
+<td><code>MeetingUrl</code>, mã phòng, mật khẩu chỉ trả cho học viên của lớp và giảng viên; nút "Vào lớp" mở 15 phút trước giờ học</td>
+</tr>
+<tr>
+<td>Thao tác quản trị</td>
+<td><code>AdminAuditFilter</code> ghi mọi request thay đổi dữ liệu của Admin (người thực hiện, đường dẫn, tham số tối đa 2.000 ký tự, kết quả, IP), xuất CSV</td>
+</tr>
+<tr>
+<td>Nội dung người dùng</td>
+<td>Báo cáo vi phạm, Admin gỡ nội dung hoặc ẩn hồ sơ; HTML trang nội dung lọc bằng <code>ContentSanitizer</code></td>
+</tr>
+<tr>
+<td>Quảng cáo</td>
+<td>Liên kết <code>rel="sponsored noopener noreferrer"</code>, nhãn "Quảng cáo", không đặt ở trang học, thanh toán</td>
 </tr>
 </tbody>
 </table>
@@ -501,9 +589,19 @@ section.doc{page-break-before:always}
 </tr>
 </tbody>
 </table>
-<p>Biểu đồ dashboard: Recharts. Thông báo: Sonner. HTML sanitize: DOMPurify.</p></section><section class="doc" id="doc-03-thiet-ke-database"><h1 id="03-thiet-ke-co-so-du-lieu-sql-server">03 — Thiết kế cơ sở dữ liệu (SQL Server)</h1>
+<p>Biểu đồ dashboard: Recharts. Thông báo: Sonner. HTML sanitize: DOMPurify. Realtime: <code>@microsoft/signalr</code> (tự kết nối lại).</p>
+<h2 id="7-thoi-gian-thuc-va-cong-viec-nen-phien-ban-30112026">7. Thời gian thực và công việc nền (phiên bản 30/11/2026)</h2>
 <ul>
-<li>Code First bằng EF Core; script tham chiếu tương đương ở <a href="../../setup/database/schema.sql"><code>setup/database/schema.sql</code></a>.</li>
+<li><strong>SignalR</strong>: <code>/hubs/notifications</code> đẩy mọi thông báo ngay khi lưu (DbContext gọi <code>INotificationPublisher</code> sau <code>SaveChanges</code>) và số việc cần xử lý của Admin; <code>/hubs/support</code> cho chat tư vấn giữa khách và tư vấn viên. Reverse proxy phải chuyển tiếp WebSocket cho <code>/hubs/</code> (xem <a href="#doc-11-trien-khai">tài liệu 11</a>).</li>
+<li><strong>Công việc nền</strong> (<code>BackgroundService</code> + <code>PeriodicTimer</code>): <code>OrderExpiryService</code> 5 phút, <code>CartReminderJob</code> 1 giờ, <code>StudyReminderJob</code> 6 giờ, <code>ClassLifecycleJob</code> 15 phút. Admin chạy ngay từ trang Trạng thái hệ thống.</li>
+<li><strong>Cài đặt lúc chạy</strong>: bảng <code>SystemSettings</code> ghi đè <code>appsettings.json</code> qua <code>IOptionsSnapshot</code>, có hiệu lực ngay không cần khởi động lại.</li>
+</ul>
+<p>Chi tiết: <a href="#doc-15-chuc-nang-mo-rong">tài liệu 15</a>.</p></section><section class="doc" id="doc-03-thiet-ke-database"><h1 id="03-thiet-ke-co-so-du-lieu-sql-server">03 — Thiết kế cơ sở dữ liệu (SQL Server)</h1>
+<blockquote>
+<p><strong>Phiên bản 30/11/2026: 69 bảng</strong> (62 bảng nghiệp vụ + 7 bảng Identity), 17 migration. Từ điển dữ liệu dưới đây mô tả các bảng nền; 28 bảng bổ sung được mô tả ở mục 4 và <a href="#doc-15-chuc-nang-mo-rong">tài liệu 15</a>. Script đầy đủ: <a href="../../setup/database/full-schema.sql"><code>setup/database/full-schema.sql</code></a>; script từng migration: <code>setup/database/migration-*.sql</code>.</p>
+</blockquote>
+<ul>
+<li>Code First bằng EF Core; script tham chiếu của phiên bản nền ở <a href="../../setup/database/schema.sql"><code>setup/database/schema.sql</code></a>.</li>
 <li>Khóa chính <code>uniqueidentifier</code> (<code>NEWSEQUENTIALID()</code>) — không đoán được ID, không phân mảnh index.</li>
 <li>Tiền: <code>decimal(18,2)</code> (VND). Thời gian: <code>datetime2</code> UTC.</li>
 <li>Enum lưu dạng <code>nvarchar</code> (dễ đọc khi đối soát, không vỡ khi đổi thứ tự enum).</li>
@@ -1176,7 +1274,65 @@ section.doc{page-break-before:always}
 <ul>
 <li>3NF cho dữ liệu nghiệp vụ. Các cột ảnh chụp (<code>OrderItems.Price</code>, <code>Certificates.StudentName</code>…) là <strong>cố ý</strong> để giữ giá trị lịch sử, không phải trùng lặp.</li>
 <li>Cột đếm (<code>EnrollmentCount</code>, <code>AverageRating</code>) là denormalization có kiểm soát để trang chủ truy vấn nhanh; cập nhật trong cùng transaction với thao tác gốc.</li>
-</ul></section><section class="doc" id="doc-04-cai-dat-moi-truong"><h1 id="04-chay-du-an-tren-may-tinh">04 — Chạy dự án trên máy tính</h1>
+</ul>
+<h2 id="4-bang-bo-sung-phien-ban-30112026">4. Bảng bổ sung (phiên bản 30/11/2026)</h2>
+<table>
+<thead>
+<tr>
+<th>Nhóm</th>
+<th>Bảng</th>
+<th>Ghi chú</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Giảng viên, tin nhắn</td>
+<td><code>InstructorExperiences</code>, <code>Conversations</code>, <code>Messages</code></td>
+<td>Migration <code>InstructorProfileAndMessaging</code></td>
+</tr>
+<tr>
+<td>Điểm thưởng</td>
+<td><code>UserPoints</code>, <code>PointTransactions</code>, <code>PointRules</code>, <code>DailyCheckIns</code>, <code>CourseShares</code>, <code>CourseShareOpens</code>, <code>PointRedemptions</code>, <code>ReferralCodes</code>, <code>Referrals</code></td>
+<td><a href="#doc-14-diem-thuong">Tài liệu 14</a></td>
+</tr>
+<tr>
+<td>Doanh thu</td>
+<td><code>InstructorEarnings</code>, <code>InstructorPayouts</code>, <code>RefundRequests</code></td>
+<td>Sổ thu nhập một dòng/khóa bán; hoàn tiền ghi dòng âm</td>
+</tr>
+<tr>
+<td>Bán hàng mở rộng</td>
+<td><code>WishlistItems</code>, <code>Bundles</code>, <code>BundleCourses</code>, <code>CourseGifts</code></td>
+<td>Cột <code>Courses.DiscountEndsAt</code> cho flash sale</td>
+</tr>
+<tr>
+<td>Hỗ trợ học tập</td>
+<td><code>LessonQuestions</code>, <code>LessonAnswers</code>, <code>LessonNotes</code>, <code>QuizAttemptGrants</code>, <code>LearningSupportRequests</code>, <code>LearningActionLogs</code></td>
+<td>Cột <code>Lessons.SubtitlePublicId</code></td>
+</tr>
+<tr>
+<td>Quản trị vận hành</td>
+<td><code>InstructorApplications</code>, <code>AdminAuditLogs</code>, <code>SystemSettings</code>, <code>Announcements</code></td>
+<td><code>SystemSettings.Key</code> là khóa chính dạng chuỗi</td>
+</tr>
+<tr>
+<td>Đơn vị liên kết</td>
+<td><code>Organizations</code>, <code>OrganizationMembers</code>, <code>OrganizationInvitations</code></td>
+<td>Cột <code>Courses.OrganizationId</code>, <code>InstructorEarnings.OrganizationId</code>, <code>InstructorPayouts.OrganizationId</code></td>
+</tr>
+<tr>
+<td>Lớp học</td>
+<td><code>CourseClasses</code>, <code>ClassSessions</code>, <code>SessionAttendances</code></td>
+<td>Cột <code>Courses.DeliveryMode</code>, <code>Enrollments.ClassId</code>, <code>CartItems.ClassId</code>, <code>OrderItems.ClassId</code></td>
+</tr>
+<tr>
+<td>Quảng cáo, tư vấn, kiểm duyệt</td>
+<td><code>AdBanners</code>, <code>SupportChats</code>, <code>SupportChatMessages</code>, <code>ContentReports</code>, <code>SitePages</code></td>
+<td>7 cột hồ sơ năng lực trên <code>Users</code> (<code>ProfileSlug</code> duy nhất có lọc NULL)</td>
+</tr>
+</tbody>
+</table>
+<p>Ràng buộc đáng chú ý: duy nhất <code>(OrganizationId, UserId)</code> ở <code>OrganizationMembers</code>, <code>(SessionId, EnrollmentId)</code> ở <code>SessionAttendances</code>, <code>(UserId, CourseId)</code> ở <code>WishlistItems</code>, <code>Organizations.Slug</code>, <code>Bundles.Slug</code>, <code>CourseGifts.Code</code>; báo cáo vi phạm đánh index theo <code>(TargetType, TargetId)</code> để gom các báo cáo cùng nội dung.</p></section><section class="doc" id="doc-04-cai-dat-moi-truong"><h1 id="04-chay-du-an-tren-may-tinh">04 — Chạy dự án trên máy tính</h1>
 <p>Có hai cách chạy:</p>
 <table>
 <thead>
@@ -1416,6 +1572,9 @@ Trang xem trước: chạy frontend và mở http://localhost:5173.</p>
 <li><strong>Trang công khai</strong> (trang chủ, chi tiết khóa học): theo quy trình taste-skill — hero chiếm trọn màn đầu với màu <code>brand-600</code>, ảnh thật của khóa học, mỗi section một bố cục khác nhau.</li>
 <li><strong>Dashboard</strong> (học viên/giảng viên/admin): nền <code>surface-2</code>, panel trắng, biểu đồ Recharts dùng <code>brand-600</code> cho chuỗi chính và <code>accent-500</code> cho chuỗi so sánh.</li>
 </ul></section><section class="doc" id="doc-06-backend-api"><h1 id="06-backend-api-giai-oan-2">06 — Backend API (Giai đoạn 2)</h1>
+<blockquote>
+<p>Tài liệu này mô tả API của giai đoạn 2. <strong>Phiên bản 30/11/2026 có 302 endpoint trong 23 controller và 2 SignalR hub</strong>; endpoint của các chức năng mở rộng (doanh thu, đơn vị liên kết, lớp học, quảng cáo, chat tư vấn, hồ sơ năng lực, kiểm duyệt, công cụ quản trị) liệt kê ở <a href="#doc-15-chuc-nang-mo-rong">tài liệu 15</a>. Danh sách đầy đủ, luôn đúng với mã nguồn: Swagger.</p>
+</blockquote>
 <p>Swagger: <code>https://localhost:7080/swagger</code> (Development). Mọi lỗi trả về <code>ProblemDetails</code> (<code>title</code> là thông báo tiếng Việt, <code>code</code> là mã lỗi, <code>errors</code> cho lỗi validation). Enum trả về dạng chuỗi (<code>"Published"</code>, <code>"Paid"</code>…).</p>
 <h2 id="1-cau-truc-ma-nguon">1. Cấu trúc mã nguồn</h2>
 <pre><code>src/OnlineLearning.Application/
@@ -2374,6 +2533,7 @@ dotnet user-secrets set &quot;Cloudinary:ApiSecret&quot; &quot;&lt;api secret&gt
 <pre><code>Internet ──HTTPS──&gt; Caddy/Cloudflare (TLS) ──HTTP──&gt; web (Nginx :80)
                                                     ├── /           → React (dist)
                                                     ├── /api/*      → api:8080
+                                                    ├── /hubs/*     → api:8080 (WebSocket, SignalR)
                                                     └── /uploads/*  → api:8080
                                        api ──&gt; sqlserver:1433 (không mở ra ngoài)
 </code></pre>
@@ -2416,7 +2576,7 @@ dotnet user-secrets set &quot;Cloudinary:ApiSecret&quot; &quot;&lt;api secret&gt
    <code>powershell
    dotnet ef migrations bundle -p src\OnlineLearning.Infrastructure -s src\OnlineLearning.API -o efbundle.exe
    .\efbundle.exe --connection "Server=...;Database=OnlineLearningDb;..."</code></li>
-<li>Tạo site IIS cho frontend (thư mục <code>eduviet-web</code>). Thêm <code>web.config</code> dùng URL Rewrite để: chuyển <code>api/*</code> và <code>uploads/*</code> sang API (ứng dụng con <code>/api</code>, hoặc ARR proxy tới site API), và trả <code>index.html</code> cho mọi đường dẫn còn lại (SPA).</li>
+<li>Bật tính năng Windows <strong>WebSocket Protocol</strong> (IIS) để SignalR dùng WebSocket. Tạo site IIS cho frontend (thư mục <code>eduviet-web</code>). Thêm <code>web.config</code> dùng URL Rewrite để: chuyển <code>api/*</code>, <code>hubs/*</code> và <code>uploads/*</code> sang API (ứng dụng con <code>/api</code>, hoặc ARR proxy tới site API), và trả <code>index.html</code> cho mọi đường dẫn còn lại (SPA).</li>
 <li>Cấu hình API bằng <strong>biến môi trường</strong> trong Application Pool, ví dụ <code>ConnectionStrings__DefaultConnection</code>, <code>Jwt__SecretKey</code>, <code>App__ClientUrl</code>, <code>VnPay__*</code>, <code>MoMo__*</code>, <code>Cloudinary__*</code>, <code>DataProtection__KeysPath=C:\eduviet-data\keys</code>, <code>Storage__LocalRoot=C:\eduviet-data\storage</code>. Cấp quyền ghi cho identity của Application Pool vào <code>C:\eduviet-data</code> và <code>wwwroot\uploads</code>.</li>
 <li>Gắn chứng chỉ HTTPS cho site (win-acme để lấy Let's Encrypt). Để <code>Https__Redirect=true</code>.</li>
 </ol>
@@ -2433,7 +2593,7 @@ dotnet user-secrets set &quot;Cloudinary:ApiSecret&quot; &quot;&lt;api secret&gt
 <tr>
 <td>API</td>
 <td>App Service Linux (.NET 10)</td>
-<td>Đặt cấu hình ở <em>Environment variables</em>; khóa bí mật để trong Key Vault</td>
+<td>Đặt cấu hình ở <em>Environment variables</em>; khóa bí mật để trong Key Vault; bật <strong>Web sockets</strong> và <strong>ARR affinity</strong> cho SignalR</td>
 </tr>
 <tr>
 <td>Frontend</td>
@@ -2467,6 +2627,12 @@ dotnet user-secrets set &quot;Cloudinary:ApiSecret&quot; &quot;&lt;api secret&gt
 - [ ] Chỉ mở cổng 80/443; SQL Server và API không mở ra Internet (<code>ForwardedHeaders</code> đang tin mọi proxy, nên API chỉ được đứng sau Nginx)
 - [ ] Mật khẩu SA mạnh; tốt nhất tạo user SQL riêng chỉ có quyền trên <code>OnlineLearningDb</code>
 - [ ] Không bật <code>Seed:RunOnStartup</code> (seed này tạo tài khoản demo)</p>
+<p><strong>Thời gian thực và vận hành</strong> (phiên bản 30/11/2026)
+- [ ] Reverse proxy chuyển tiếp WebSocket cho <code>/hubs/</code> (đã có trong <code>nginx.conf</code>; Caddy tự hỗ trợ). Kiểm tra: mở chat tư vấn, tin nhắn hiện ngay không cần tải lại
+- [ ] Chạy <strong>một</strong> bản API. Nhiều bản cần backplane SignalR (Redis hoặc Azure SignalR Service) và chỉ để một bản chạy công việc nền (đơn hết hạn, nhắc lịch, mở/hủy lớp), nếu không email nhắc bị gửi trùng
+- [ ] Vào Admin → Cài đặt: đổi hotline, email, địa chỉ, Zalo, Fanpage, thông tin bên bán thật; tỷ lệ chia doanh thu; quy tắc lớp học
+- [ ] Admin → Trang nội dung: rà soát Giới thiệu, Điều khoản, Hoàn tiền, Bảo mật
+- [ ] Admin → Trạng thái hệ thống: CSDL, SMTP, cổng thanh toán, lưu trữ đều "Hoạt động"</p>
 <p><strong>Thanh toán</strong>
 - [ ] VNPay/MoMo đã chuyển sang khóa và URL <strong>production</strong>
 - [ ] Đã khai báo URL IPN <code>https://&lt;tên miền&gt;/api/payments/vnpay/ipn</code> trong trang merchant VNPay; MoMo dùng <code>…/momo/ipn</code>
@@ -2505,14 +2671,14 @@ dotnet user-secrets set &quot;Cloudinary:ApiSecret&quot; &quot;&lt;api secret&gt
 <tr>
 <td>Backend tích hợp</td>
 <td>xUnit + WebApplicationFactory + SQLite in-memory</td>
-<td>48</td>
-<td><strong>48/48 đạt</strong></td>
+<td>105</td>
+<td><strong>105/105 đạt</strong></td>
 </tr>
 <tr>
 <td>End-to-end</td>
 <td>Playwright (Chrome) + API demo + Vite</td>
-<td>26 (19 desktop, 7 điện thoại)</td>
-<td><strong>26/26 đạt</strong></td>
+<td>43 (36 desktop, 7 điện thoại)</td>
+<td><strong>43/43 đạt</strong></td>
 </tr>
 <tr>
 <td>Giao diện</td>
@@ -2577,6 +2743,34 @@ dotnet user-secrets set &quot;Cloudinary:ApiSecret&quot; &quot;&lt;api secret&gt
 <td>Chứng chỉ</td>
 <td>Cấp đúng một lần; PDF hợp lệ; người khác không tải được; xác minh công khai; thu hồi/khôi phục; cấp bù</td>
 </tr>
+<tr>
+<td>Doanh thu, bán hàng (<code>RevenueTests</code>, <code>GrowthTests</code>)</td>
+<td>Ghi thu nhập đúng một lần và gửi biên nhận; hoàn tiền theo hạn, tiến độ, ghi dòng trừ; rút tiền giới hạn theo số dư; biên nhận PDF chỉ chủ đơn tải được; CSV; yêu thích, gợi ý, flash sale hết hạn tự về giá gốc, combo chia giá, mua tặng đúng email, nhắc giỏ một lần</td>
+</tr>
+<tr>
+<td>Học tập mở rộng (<code>LearnerToolsTests</code>, <code>LearnerInstructorToolsTests</code>, <code>LearningSupportTests</code>)</td>
+<td>Hỏi đáp trong khóa có thông báo hai chiều, ghi chú riêng tư theo mốc video, nhắc học tôn trọng tùy chọn tắt; phụ đề <code>.srt</code> → WebVTT, gợi ý tìm kiếm, đăng nhập Google, giảng viên cấp thêm lượt; hết lượt → xin thêm lượt, Admin sửa tiến độ có nhật ký, cấp/thu hồi quyền học, báo sự cố</td>
+</tr>
+<tr>
+<td>Quản trị (<code>AdminToolsTests</code>)</td>
+<td>Cài đặt có hiệu lực ngay và "Về mặc định", nhật ký quản trị lọc và xuất CSV, thông báo hàng loạt đúng đối tượng, duyệt/từ chối đăng ký giảng viên, ẩn đánh giá, báo cáo và trạng thái hệ thống</td>
+</tr>
+<tr>
+<td>Đơn vị liên kết (<code>OrganizationTests</code>)</td>
+<td>Đăng ký, duyệt, từ chối rồi gửi lại; mời thành viên, doanh thu vào sổ của đơn vị, Chủ đơn vị rút tiền; Admin sửa hồ sơ, chuyển quyền chủ; tên đơn vị ở trang Admin, tìm kiếm, sitemap; dữ liệu mẫu 5 đơn vị</td>
+</tr>
+<tr>
+<td>Lớp học (<code>ClassTests</code>)</td>
+<td>Giới hạn sĩ số, tự xác nhận khi đủ tối thiểu; vào lớp tự điểm danh và tính tiến độ; lớp chưa đủ đến hạn bị hủy kèm yêu cầu hoàn tiền, học viên chuyển lớp; khóa tự học không có lớp; Admin thống kê, lớp nguy cơ, xếp/chuyển lớp</td>
+</tr>
+<tr>
+<td>Quảng cáo, tư vấn (<code>AdTests</code>, <code>SupportChatTests</code>)</td>
+<td>Giới hạn mỗi vị trí, lịch chạy, đếm hiển thị và nhấn, chặn liên kết không an toàn, tắt toàn bộ quảng cáo; chat khách và tư vấn viên, chưa đọc, kết thúc/mở lại, số việc cần xử lý chỉ Admin xem</td>
+</tr>
+<tr>
+<td>Hồ sơ, kiểm duyệt (<code>ProfileTests</code>, <code>ModerationTests</code>)</td>
+<td>Hồ sơ riêng tư/công khai, thành tích; báo cáo vi phạm, gỡ tin nhắn, ẩn và hiện lại hồ sơ, trang nội dung lọc HTML, thông tin liên hệ một nguồn</td>
+</tr>
 </tbody>
 </table>
 <h2 id="2-end-to-end-srcfrontendonline-learning-cliente2e">2. End-to-end (<code>src/frontend/online-learning-client/e2e</code>)</h2>
@@ -2611,6 +2805,34 @@ dotnet user-secrets set &quot;Cloudinary:ApiSecret&quot; &quot;&lt;api secret&gt
 <tr>
 <td><code>mobile.spec.ts</code></td>
 <td>Không tràn ngang trên 6 trang; menu điện thoại; bộ lọc dạng sheet</td>
+</tr>
+<tr>
+<td><code>revenue.spec.ts</code>, <code>growth.spec.ts</code></td>
+<td>Yêu cầu hoàn tiền và rút tiền; yêu thích, combo, mua tặng</td>
+</tr>
+<tr>
+<td><code>learner-tools.spec.ts</code>, <code>learner-instructor-tools.spec.ts</code>, <code>learning-support.spec.ts</code></td>
+<td>Hỏi đáp, ghi chú, tốc độ phát, luyện câu sai, gợi ý tìm kiếm; Admin cấp lượt kiểm tra</td>
+</tr>
+<tr>
+<td><code>admin-tools.spec.ts</code></td>
+<td>Cài đặt, thông báo hàng loạt, nhật ký, trạng thái hệ thống</td>
+</tr>
+<tr>
+<td><code>organizations.spec.ts</code></td>
+<td>Đăng ký đơn vị → Admin duyệt → mời thành viên → khóa mang tên đơn vị; trang công khai</td>
+</tr>
+<tr>
+<td><code>classes.spec.ts</code></td>
+<td>Chọn lớp khi mua, trang Lịch học, vào lớp; giảng viên quản lý lớp</td>
+</tr>
+<tr>
+<td><code>ads.spec.ts</code>, <code>support-chat.spec.ts</code>, <code>notifications.spec.ts</code></td>
+<td>Banner có nhãn quảng cáo; khách chat ↔ tư vấn viên trả lời realtime; Admin gửi thông báo → học viên nhận popup ngay</td>
+</tr>
+<tr>
+<td><code>profile.spec.ts</code>, <code>moderation.spec.ts</code></td>
+<td>Hồ sơ năng lực công khai qua đường dẫn; báo cáo tin nhắn → Admin gỡ nội dung</td>
 </tr>
 </tbody>
 </table>
@@ -3105,5 +3327,545 @@ npm run dev
 <li><strong>Backend, <code>CheckoutPointsTests</code> (5 test):</strong> báo giá không dùng / dùng tối đa / dùng số điểm cụ thể, giới hạn theo số dư và theo %; vượt mức bị từ chối; đặt hàng trừ điểm và hủy đơn hoàn điểm (không hoàn hai lần); thanh toán chỉ cộng điểm trên tiền thật, hoàn tiền trả lại điểm đã dùng; đơn hết hạn hoàn điểm và IPN muộn trừ lại; Admin tắt tính năng, kiểm tra ngưỡng, trả 100% bằng điểm tạo đơn 0đ.</li>
 <li><strong>E2E, <code>rewards.spec.ts</code>:</strong> học viên bật/tắt dùng điểm ở trang thanh toán, nhập quá mức bị báo lỗi, thanh toán và thấy giao dịch trừ điểm trong lịch sử.</li>
 <li><strong>E2E, <code>rewards.spec.ts</code> (các kịch bản trước):</strong> học viên điểm danh, xem nhiệm vụ và lịch sử, chia sẻ tạo liên kết riêng, khách mở liên kết và mã giới thiệu được nhớ khi đăng ký; Admin xem tổng quan, sửa nhiệm vụ, điều chỉnh điểm có lý do, xem lịch sử, và học viên thấy được điều chỉnh.</li>
-</ul></section>
+</ul></section><section class="doc" id="doc-15-chuc-nang-mo-rong"><h1 id="15-cac-chuc-nang-mo-rong-phien-ban-30112026">15 — Các chức năng mở rộng (phiên bản 30/11/2026)</h1>
+<p>Tài liệu 01–14 mô tả phiên bản nền (41 bảng, 4 migration). Từ 25/11 đến 30/11/2026, hệ thống được bổ sung 10 nhóm chức năng, tăng lên <strong>69 bảng</strong> (62 bảng nghiệp vụ và 7 bảng Identity), <strong>17 migration</strong>, <strong>302 endpoint</strong> trong 23 controller, <strong>2 SignalR hub</strong> và <strong>4 công việc nền</strong>. Tài liệu này mô tả thiết kế, bảng dữ liệu, API và quy tắc của từng nhóm.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Nhóm</th>
+<th>Migration</th>
+<th>Bảng mới</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Doanh thu giảng viên, rút tiền, hoàn tiền</td>
+<td><code>InstructorPayouts</code></td>
+<td><code>InstructorEarnings</code>, <code>InstructorPayouts</code>, <code>RefundRequests</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Tăng doanh số</td>
+<td><code>SalesGrowth</code></td>
+<td><code>WishlistItems</code>, <code>Bundles</code>, <code>BundleCourses</code>, <code>CourseGifts</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Tiện ích người học</td>
+<td><code>LearnerTools</code>, <code>LessonSubtitles</code></td>
+<td><code>LessonQuestions</code>, <code>LessonAnswers</code>, <code>LessonNotes</code> (+ cột <code>Lessons.SubtitlePublicId</code>)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Quản lý học tập</td>
+<td><code>LearningSupport</code></td>
+<td><code>QuizAttemptGrants</code>, <code>LearningSupportRequests</code>, <code>LearningActionLogs</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>Công cụ quản trị</td>
+<td><code>AdminTools</code></td>
+<td><code>InstructorApplications</code>, <code>AdminAuditLogs</code>, <code>SystemSettings</code>, <code>Announcements</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>Đơn vị đào tạo liên kết</td>
+<td><code>Organizations</code></td>
+<td><code>Organizations</code>, <code>OrganizationMembers</code>, <code>OrganizationInvitations</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td>Hình thức khóa học và lớp học</td>
+<td><code>CourseClasses</code>, <code>ClassSessionReminders</code></td>
+<td><code>CourseClasses</code>, <code>ClassSessions</code>, <code>SessionAttendances</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td>Banner quảng cáo</td>
+<td><code>AdBanners</code></td>
+<td><code>AdBanners</code></td>
+</tr>
+<tr>
+<td>9</td>
+<td>Chat tư vấn, thông báo realtime</td>
+<td><code>SupportChat</code></td>
+<td><code>SupportChats</code>, <code>SupportChatMessages</code></td>
+</tr>
+<tr>
+<td>10</td>
+<td>Hồ sơ năng lực, kiểm duyệt, trang nội dung</td>
+<td><code>LearnerPortfolio</code>, <code>ModerationAndPages</code></td>
+<td><code>ContentReports</code>, <code>SitePages</code> (+ 7 cột hồ sơ trên <code>Users</code>)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="1-quy-tac-nghiep-vu-bo-sung">1. Quy tắc nghiệp vụ bổ sung</h2>
+<table>
+<thead>
+<tr>
+<th>Mã</th>
+<th>Quy tắc</th>
+<th>Nơi thực thi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BR-12 (sửa)</td>
+<td>Doanh thu mỗi khóa bán được chia: giảng viên nhận <code>Revenue:InstructorSharePercent</code> (mặc định 70%) số tiền học viên thực trả; khóa thuộc đơn vị liên kết thì đơn vị nhận theo tỷ lệ riêng của đơn vị (mặc định <code>Revenue:OrganizationSharePercent</code> = 75%)</td>
+<td><code>RevenueService</code> khi đơn chuyển <code>Paid</code></td>
+</tr>
+<tr>
+<td>BR-13</td>
+<td>Lớp học giới hạn sĩ số; chỗ được giữ cả khi đơn đang chờ thanh toán. Lớp tự mở khi đủ số học viên tối thiểu; đến hạn đăng ký mà chưa đủ thì vẫn mở đúng lịch hoặc tự hủy và tạo yêu cầu hoàn tiền, theo lựa chọn <code>RunIfBelowMinimum</code> của giảng viên</td>
+<td><code>ClassService</code>, <code>ClassLifecycleJob</code></td>
+</tr>
+<tr>
+<td>BR-14</td>
+<td>Khóa theo lớp hoàn thành khi dự tối thiểu <code>Classes:MinAttendancePercent</code> (80%) số buổi bắt buộc; học viên tự điểm danh khi bấm "Vào lớp" trong khung giờ buổi học</td>
+<td><code>ClassService.JoinAsync</code></td>
+</tr>
+<tr>
+<td>BR-15</td>
+<td>Chỉ rút được khoản thu nhập đã qua <code>Revenue:HoldDays</code> (7 ngày, bằng hạn yêu cầu hoàn tiền); mỗi lần rút tối thiểu <code>Revenue:MinPayoutAmount</code> (100.000đ)</td>
+<td><code>RevenueService</code></td>
+</tr>
+<tr>
+<td>BR-16</td>
+<td>Mỗi vị trí quảng cáo có giới hạn số banner; không có quảng cáo ở trang học, kiểm tra, giỏ hàng, thanh toán, tài khoản; banner luôn có nhãn "Quảng cáo · nhãn hàng"</td>
+<td><code>AdService</code>, <code>AdSlots.tsx</code> (frontend)</td>
+</tr>
+<tr>
+<td>BR-17</td>
+<td>Hồ sơ năng lực mặc định riêng tư; khi công khai luôn ẩn khóa đang học, email, số điện thoại; Admin ẩn hồ sơ vi phạm phải ghi lý do và người dùng không tự công khai lại được</td>
+<td><code>LearnerProfileService</code>, <code>ModerationService</code></td>
+</tr>
+<tr>
+<td>BR-18</td>
+<td>Không tự báo cáo nội dung của mình, mỗi người báo cáo một nội dung một lần; xử lý một báo cáo đóng mọi báo cáo cùng nội dung và thông báo cho tác giả và người báo cáo</td>
+<td><code>ModerationService</code></td>
+</tr>
+<tr>
+<td>BR-19</td>
+<td>Hoàn tiền tự phục vụ: đơn có phí, trong <code>Revenue:RefundRequestDays</code> (7 ngày), học không quá <code>Revenue:RefundMaxProgressPercent</code> (20%), chưa có chứng chỉ. Duyệt hoàn tiền thu hồi quyền học, điểm thưởng và ghi dòng trừ thu nhập</td>
+<td><code>RefundRequestService</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-doanh-thu-rut-tien-hoan-tien">2. Doanh thu, rút tiền, hoàn tiền</h2>
+<ul>
+<li><strong>Sổ thu nhập</strong> <code>InstructorEarnings</code>: mỗi dòng ứng với một <code>OrderItem</code> (loại <code>Sale</code>) hoặc một lần hoàn tiền (loại <code>Refund</code>, số âm), lưu <code>GrossAmount</code>, <code>SharePercent</code>, <code>Amount</code> và <code>AvailableAt</code> (ngày được rút). Dòng thuộc đơn vị có <code>OrganizationId</code>.</li>
+<li><strong>Yêu cầu rút tiền</strong> <code>InstructorPayouts</code>: <code>Requested → Paid | Rejected | Cancelled</code>. Admin chuyển khoản ngoài hệ thống rồi bấm "Đã chi" kèm mã giao dịch (<code>TransferReference</code>).</li>
+<li><strong>Yêu cầu hoàn tiền</strong> <code>RefundRequests</code>: <code>Pending → Approved | Rejected</code>, gửi email kết quả.</li>
+<li>Đơn hàng có <strong>biên nhận PDF</strong> (<code>GET /api/orders/{id}/invoice</code>, QuestPDF) và email xác nhận thanh toán.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Đường dẫn</th>
+<th>Vai trò</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/api/instructor/earnings/summary</code> · <code>/api/instructor/earnings</code></td>
+<td>Giảng viên</td>
+</tr>
+<tr>
+<td>GET/POST</td>
+<td><code>/api/instructor/payouts</code> · <code>POST /{id}/cancel</code></td>
+<td>Giảng viên</td>
+</tr>
+<tr>
+<td>GET/POST</td>
+<td><code>/api/orders/{id}/refund-request</code> · <code>GET /api/orders/{id}/invoice</code></td>
+<td>Học viên</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/admin/revenue</code> · <code>/api/admin/payouts</code> · <code>/api/admin/payouts/export</code> (CSV)</td>
+<td>Admin</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/admin/payouts/{id}/paid</code> · <code>/reject</code></td>
+<td>Admin</td>
+</tr>
+<tr>
+<td>GET/POST</td>
+<td><code>/api/admin/refund-requests</code> · <code>/{id}/approve</code> · <code>/{id}/reject</code></td>
+<td>Admin</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-tang-doanh-so">3. Tăng doanh số</h2>
+<table>
+<thead>
+<tr>
+<th>Chức năng</th>
+<th>Thiết kế</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Yêu thích</td>
+<td><code>WishlistItems (UserId, CourseId)</code> duy nhất; <code>GET /api/wishlist/ids</code> cho trái tim trên thẻ khóa học</td>
+</tr>
+<tr>
+<td>Gợi ý "Học viên cũng quan tâm"</td>
+<td>Tính từ ghi danh thật: học viên của khóa này còn mua khóa nào, bổ sung bằng khóa cùng chủ đề (<code>/api/courses/{slug}/related</code>, <code>/api/cart/suggestions</code>)</td>
+</tr>
+<tr>
+<td>Flash sale</td>
+<td>Cột hạn giảm giá trên <code>Courses</code>; quá hạn thì <code>EffectivePrice</code> tự về giá gốc</td>
+</tr>
+<tr>
+<td>Combo</td>
+<td><code>Bundles</code> + <code>BundleCourses</code>; giá combo chia theo tỷ lệ cho từng khóa nên thu nhập giảng viên đúng</td>
+</tr>
+<tr>
+<td>Mua tặng</td>
+<td><code>CourseGifts</code> (<code>Pending → Sent → Redeemed</code>), người nhận đăng nhập đúng email để nhận khóa (<code>POST /api/gifts/{code}/redeem</code>)</td>
+</tr>
+<tr>
+<td>Nhắc giỏ hàng</td>
+<td><code>CartReminderJob</code> (1 giờ/lần) gửi email cho giỏ bỏ quên 24 giờ, mỗi lần giỏ thay đổi nhắc một lần</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-tien-ich-nguoi-hoc-va-quan-ly-hoc-tap">4. Tiện ích người học và quản lý học tập</h2>
+<ul>
+<li><strong>Hỏi đáp theo bài</strong> (<code>LessonQuestions</code>, <code>LessonAnswers</code>): chỉ học viên cùng khóa và giảng viên xem được; câu trả lời của giảng viên được đánh dấu; hộp "Hỏi đáp" của giảng viên (<code>GET /api/instructor/questions</code>).</li>
+<li><strong>Ghi chú gắn mốc thời gian video</strong> (<code>LessonNotes.PositionSeconds</code>), chỉ chủ ghi chú xem được.</li>
+<li><strong>Phụ đề</strong>: giảng viên tải <code>.vtt</code> hoặc <code>.srt</code>, hệ thống đổi sang WebVTT, lưu <code>Lessons.SubtitlePublicId</code>.</li>
+<li><strong>Nhắc học</strong>: <code>StudyReminderJob</code> (6 giờ/lần) gửi email khi bỏ dở khóa 7 ngày; học viên tắt được tại <code>/api/account/reminder-settings</code>.</li>
+<li><strong>Tiến độ học tập (Admin)</strong>: phân loại ghi danh (chưa bắt đầu, đang học, hoàn thành, hết lượt chưa đạt, bỏ dở &gt; 14 ngày, chưa có chứng chỉ, đã thu hồi). Mọi thao tác xử lý sự cố (<code>grant-attempts</code>, <code>lesson</code>, <code>reset-progress</code>, <code>recalculate</code>, <code>revoke</code>, <code>restore</code>, <code>class</code>) bắt buộc lý do và ghi <code>LearningActionLogs</code>. Lượt kiểm tra cấp thêm lưu ở <code>QuizAttemptGrants</code>.</li>
+<li><strong>Hỗ trợ học tập</strong>: học viên báo sự cố trong trình học (<code>LearningSupportRequests</code>), Admin phản hồi.</li>
+</ul>
+<h2 id="5-cong-cu-quan-tri">5. Công cụ quản trị</h2>
+<table>
+<thead>
+<tr>
+<th>Chức năng</th>
+<th>Thiết kế</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cài đặt hệ thống</td>
+<td><code>SystemSettings (Key, Value)</code> ghi đè <code>appsettings.json</code> lúc chạy qua <code>IOptionsSnapshot</code>; danh mục khóa cài đặt trong <code>SettingCatalog</code> (kiểu, giới hạn, nhóm). Gửi <code>null</code> = "Về mặc định" (xóa dòng ghi đè); chuỗi rỗng ở cài đặt chữ = cố ý để trống</td>
+</tr>
+<tr>
+<td>Nhật ký quản trị</td>
+<td>Bộ lọc <code>AdminAuditFilter</code> ghi mọi request thay đổi dữ liệu của Admin (cả thao tác lỗi) vào <code>AdminAuditLogs</code> kèm tham số (tối đa 2.000 ký tự), mã kết quả, IP; xuất CSV</td>
+</tr>
+<tr>
+<td>Thông báo hàng loạt</td>
+<td><code>Announcements</code> với đối tượng <code>Everyone</code>, <code>Students</code>, <code>Instructors</code>, <code>CourseStudents</code>; xem trước số người nhận, gửi kèm email tùy chọn</td>
+</tr>
+<tr>
+<td>Đăng ký làm giảng viên</td>
+<td><code>InstructorApplications</code>; duyệt thì tự cấp vai trò Instructor</td>
+</tr>
+<tr>
+<td>Báo cáo</td>
+<td>Doanh thu, khóa bán chạy, giảng viên nổi bật theo khoảng ngày; tỷ lệ hoàn thành từng bài; xuất CSV</td>
+</tr>
+<tr>
+<td>Trạng thái hệ thống</td>
+<td>Kiểm tra CSDL, SMTP, cổng thanh toán, lưu trữ; danh sách công việc nền với nút "Chạy ngay" (<code>POST /api/admin/system/jobs/{key}/run</code>)</td>
+</tr>
+<tr>
+<td>Thông tin công khai</td>
+<td><code>GET /api/settings/public</code>: một nguồn cho hotline, email, địa chỉ, giờ hỗ trợ, kênh Zalo/Fanpage, thông tin bên bán trên biên nhận</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-on-vi-ao-tao-lien-ket">6. Đơn vị đào tạo liên kết</h2>
+<p>Trung tâm đào tạo, trường học, doanh nghiệp đăng ký bán khóa học dưới tên đơn vị.</p>
+<table>
+<thead>
+<tr>
+<th>Bảng</th>
+<th>Cột chính</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Organizations</code></td>
+<td><code>Name</code>, <code>Slug</code> (duy nhất), <code>Type</code> (<code>TrainingCenter</code>, <code>School</code>, <code>University</code>, <code>Enterprise</code>, <code>Other</code>), <code>Status</code> (<code>Pending</code>, <code>Active</code>, <code>Rejected</code>, <code>Suspended</code>), <code>TaxCode</code>, <code>RevenueSharePercent</code>, <code>OwnerId</code>, logo, ảnh bìa, liên hệ</td>
+</tr>
+<tr>
+<td><code>OrganizationMembers</code></td>
+<td><code>(OrganizationId, UserId)</code> duy nhất, <code>Role</code> (Owner, Manager, Instructor), chức danh</td>
+</tr>
+<tr>
+<td><code>OrganizationInvitations</code></td>
+<td>Mời bằng email, có hạn (<code>ExpiresAt</code>), chấp nhận, từ chối, thu hồi</td>
+</tr>
+<tr>
+<td><code>Courses.OrganizationId</code></td>
+<td>Đơn vị phát hành khóa học (giảng viên chọn khi soạn)</td>
+</tr>
+</tbody>
+</table>
+<p>Luồng: người dùng đăng ký tại <code>/dang-ky-don-vi</code> → Admin xác minh, duyệt và đặt tỷ lệ chia → Chủ đơn vị mời thành viên → giảng viên gắn khóa vào đơn vị → doanh thu ghi vào sổ của đơn vị (<code>InstructorEarnings.OrganizationId</code>) → Chủ đơn vị rút tiền về tài khoản đơn vị (dùng chung bảng <code>InstructorPayouts</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Nhóm</th>
+<th>Endpoint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Công khai</td>
+<td><code>GET /api/organizations</code> · <code>/api/organizations/{slug}</code></td>
+</tr>
+<tr>
+<td>Người dùng</td>
+<td><code>GET/POST /api/organizations/me</code> · lời mời <code>accept</code>/<code>decline</code> · <code>leave</code></td>
+</tr>
+<tr>
+<td>Quản lý đơn vị (Owner, Manager)</td>
+<td><code>/api/organizations/{id}/manage</code> · <code>profile</code> · <code>members</code> · <code>invitations</code> · <code>courses</code> (<code>detach</code>) · <code>earnings</code> · <code>payouts</code></td>
+</tr>
+<tr>
+<td>Giảng viên</td>
+<td><code>PUT /api/instructor/courses/{courseId}/organization</code></td>
+</tr>
+<tr>
+<td>Admin</td>
+<td><code>/api/admin/organizations</code> · <code>approve</code> · <code>reject</code> · <code>suspend</code> · <code>reactivate</code> · <code>PUT</code> hồ sơ · <code>owner</code> (chuyển quyền Chủ đơn vị) · <code>share</code> (tỷ lệ chia)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-hinh-thuc-khoa-hoc-va-lop-hoc">7. Hình thức khóa học và lớp học</h2>
+<p><code>Courses.DeliveryMode</code>: <code>SelfPaced</code> (tự học), <code>LiveOnline</code> (lớp trực tuyến), <code>Blended</code> (kết hợp), <code>InPerson</code> (học tại địa điểm). Ba hình thức sau đăng ký theo lớp.</p>
+<table>
+<thead>
+<tr>
+<th>Bảng</th>
+<th>Cột chính</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CourseClasses</code></td>
+<td><code>Name</code>, <code>StartDate</code>, <code>EndDate</code>, <code>RegistrationDeadline</code>, <code>Capacity</code>, <code>MinStudents</code>, <code>RunIfBelowMinimum</code>, <code>Platform</code> (<code>Zoom</code>, <code>GoogleMeet</code>, <code>MicrosoftTeams</code>, <code>Other</code>, <code>InPerson</code>), <code>Location</code>, <code>Status</code> (<code>Open</code>, <code>Confirmed</code>, <code>Ongoing</code>, <code>Completed</code>, <code>Cancelled</code>)</td>
+</tr>
+<tr>
+<td><code>ClassSessions</code></td>
+<td><code>StartsAt</code>, <code>DurationMinutes</code>, <code>MeetingUrl</code>, <code>MeetingId</code>, <code>Passcode</code>, <code>RecordingUrl</code>, <code>IsRequired</code>, <code>ReminderSentAt</code>, <code>SoonReminderSentAt</code></td>
+</tr>
+<tr>
+<td><code>SessionAttendances</code></td>
+<td><code>(SessionId, EnrollmentId)</code> duy nhất, <code>JoinedAt</code>, <code>MarkedByInstructor</code></td>
+</tr>
+<tr>
+<td><code>Enrollments.ClassId</code>, <code>CartItems.ClassId</code>, <code>OrderItems.ClassId</code></td>
+<td>Lớp học viên chọn; chỗ đã dùng = ghi danh + đơn <code>Pending</code> của lớp</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>ClassLifecycleJob</code></strong> (15 phút/lần): tự xác nhận lớp đủ tối thiểu; đến hạn đăng ký thì mở hoặc hủy lớp và tạo yêu cầu hoàn tiền; nhắc lịch trước <code>Classes:ReminderHoursBefore</code> (24 giờ) và "sắp đến giờ học" trước <code>Classes:SoonReminderMinutes</code> (60 phút); cảnh báo lớp có nguy cơ không đủ học viên trước <code>Classes:AtRiskDays</code> ngày.</p>
+<p><strong>Bảo mật link phòng học</strong>: <code>MeetingUrl</code>, <code>Passcode</code> chỉ trả về cho học viên của lớp và giảng viên; nút "Vào lớp" mở từ <code>Classes:JoinOpensMinutesBefore</code> (15 phút) trước giờ học và tự điểm danh.</p>
+<table>
+<thead>
+<tr>
+<th>Vai trò</th>
+<th>Endpoint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Công khai</td>
+<td><code>GET /api/courses/{courseId}/classes</code> (lớp còn mở, số chỗ còn lại); <code>GET /api/courses?byClass=true</code></td>
+</tr>
+<tr>
+<td>Học viên</td>
+<td><code>GET /api/learning/courses/{courseId}/class</code> (trang Lịch học) · <code>POST /api/learning/sessions/{id}/join</code> · <code>GET …/class/calendar.ics</code> · <code>POST …/class/transfer</code> (chuyển lớp trước khai giảng)</td>
+</tr>
+<tr>
+<td>Giảng viên</td>
+<td><code>GET/POST /api/instructor/courses/{courseId}/classes</code> · <code>PUT /api/instructor/classes/{id}</code> · <code>confirm</code> · <code>cancel</code> · <code>sessions</code> · <code>sessions/generate</code> (tạo nhiều buổi theo tuần) · <code>announcements</code> · <code>PUT /api/instructor/sessions/{id}/attendance</code></td>
+</tr>
+<tr>
+<td>Admin</td>
+<td><code>GET /api/admin/classes</code> · <code>/api/admin/classes/stats</code>; xếp/chuyển lớp <code>POST /api/admin/learning/enrollments/{id}/class</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-banner-quang-cao">8. Banner quảng cáo</h2>
+<p><code>AdBanners</code>: <code>Title</code>, <code>Advertiser</code>, <code>Placement</code>, <code>ImageUrl</code>, <code>AltText</code>, <code>LinkUrl</code>, <code>StartsAt</code>, <code>EndsAt</code>, <code>Priority</code>, <code>IsActive</code>, <code>Impressions</code>, <code>Clicks</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Vị trí (<code>Placement</code>)</th>
+<th>Giới hạn</th>
+<th>Ghi chú</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>HomeHero</code></td>
+<td>3 banner</td>
+<td>Sau "Khóa học nổi bật", tự chuyển 7 giây, dừng khi rê chuột hoặc khi bật giảm chuyển động</td>
+</tr>
+<tr>
+<td><code>HomeMiddle</code></td>
+<td>1</td>
+<td>Đóng được</td>
+</tr>
+<tr>
+<td><code>CatalogInline</code></td>
+<td>1</td>
+<td>Sau 6 khóa đầu, chỉ trang 1</td>
+</tr>
+<tr>
+<td><code>SideRail</code></td>
+<td>2</td>
+<td>Chỉ màn hình từ 1760px, bật tắt bằng <code>Ads:ShowSideRails</code></td>
+</tr>
+</tbody>
+</table>
+<p>Lượt hiển thị được gửi theo lô (<code>POST /api/ads/impressions</code>) khi banner hiện ≥ 50% trong 1 giây, mỗi phiên một lần; lượt nhấn qua <code>/api/ads/{id}/click</code> rồi chuyển hướng. Liên kết ra ngoài có <code>rel="sponsored noopener noreferrer"</code>. Tắt toàn bộ bằng <code>Ads:Enabled</code>. Admin quản lý tại <code>/api/admin/ads</code> và xem CTR tại <code>/api/admin/ads/stats</code>.</p>
+<h2 id="9-thoi-gian-thuc-voi-signalr">9. Thời gian thực với SignalR</h2>
+<pre><code>Trình duyệt ──WebSocket /hubs/notifications──&gt; NotificationHub ── nhóm user:{id}, nhóm admins
+           ──WebSocket /hubs/support──────────&gt; SupportHub      ── nhóm chat:{id}, nhóm agents
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Hub</th>
+<th>Xác thực</th>
+<th>Sự kiện</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/hubs/notifications</code></td>
+<td>Bắt buộc JWT. WebSocket không gửi được header, nên token đi qua query <code>access_token</code> (chỉ chấp nhận với đường dẫn <code>/hubs</code>)</td>
+<td><code>notification</code> (thông báo mới), <code>pendingChanged</code> (huy hiệu việc cần xử lý của Admin)</td>
+</tr>
+<tr>
+<td><code>/hubs/support</code></td>
+<td>Khách không cần đăng nhập (mã phiên <code>VisitorKey</code> lưu ở trình duyệt); <code>JoinAgents</code> chỉ cho Admin</td>
+<td><code>message</code> (tin mới), <code>typing</code> (đang nhập), <code>status</code> (kết thúc/mở lại), <code>chatUpdated</code> (danh sách của tư vấn viên)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Đẩy thông báo không cần sửa từng nghiệp vụ</strong>: <code>AppDbContext.SaveChangesAsync</code> gom các <code>Notification</code> vừa thêm và sau khi lưu thành công thì gọi <code>INotificationPublisher</code> (chạy nền, lỗi không làm hỏng giao dịch). Mọi nghiệp vụ cũ (thanh toán, hoàn tiền, lớp học, chứng chỉ…) tự có thông báo realtime.</p>
+<p><strong>Phía client</strong>: popup nhắc kèm nút "Xem", chuông rung và số chưa đọc, số chưa đọc trên tiêu đề tab, thông báo trình duyệt khi ở tab khác (chỉ hỏi quyền khi người dùng bấm "Bật"). Mất kết nối thì tự nối lại; dự phòng hỏi lại mỗi phút (thông báo) và 5 giây (chat).</p>
+<p><strong>Chat tư vấn</strong>: <code>SupportChats</code> (<code>VisitorKey</code>, <code>UserId</code>, tên và liên hệ khách, <code>PageUrl</code>, <code>Status</code>, số chưa đọc hai phía) và <code>SupportChatMessages</code> (<code>Sender</code> = Visitor/Agent/System). Lời chào tự động từ <code>Support:WelcomeMessage</code>; tắt chat bằng <code>Support:LiveChatEnabled</code>. Cụm nút liên hệ dùng <code>Support:Hotline</code>, <code>Support:Zalo</code>, <code>Support:FacebookPage</code>; kênh để trống thì ẩn nút.</p>
+<table>
+<thead>
+<tr>
+<th>Endpoint</th>
+<th>Mô tả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>POST/GET /api/support-chat</code> · <code>/messages</code> · <code>/read</code> · <code>/close</code></td>
+<td>Khách mở chat, gửi tin, đánh dấu đã đọc, kết thúc (rate limit chống spam)</td>
+</tr>
+<tr>
+<td><code>GET /api/admin/support-chats[/{id}]</code> · <code>/unread-count</code> · <code>POST /{id}/messages</code> · <code>/close</code> · <code>/reopen</code></td>
+<td>Tư vấn viên</td>
+</tr>
+<tr>
+<td><code>GET /api/admin/pending-counts</code></td>
+<td>Số việc cần xử lý: khóa chờ duyệt, đăng ký giảng viên, đơn vị, hoàn tiền, rút tiền, hỗ trợ học tập, chat chưa đọc, báo cáo vi phạm</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-ho-so-nang-luc-kiem-duyet-trang-noi-dung">10. Hồ sơ năng lực, kiểm duyệt, trang nội dung</h2>
+<p><strong>Hồ sơ năng lực</strong> thêm 7 cột trên <code>Users</code>: <code>ProfileSlug</code> (duy nhất), <code>IsProfilePublic</code>, <code>Location</code>, <code>Skills</code> (phân tách <code>;</code>), <code>LearningGoals</code>, <code>GitHubUrl</code>, và cặp <code>ProfileHiddenByAdmin</code>/<code>ProfileHiddenReason</code>. Số liệu (khóa hoàn thành, chứng chỉ, giờ học gồm video và buổi học trực tuyến đã dự, bài kiểm tra đạt), <strong>12 thành tích</strong> và hành trình học tập được tính khi đọc, không lưu thêm bảng.</p>
+<table>
+<thead>
+<tr>
+<th>Endpoint</th>
+<th>Mô tả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /api/profiles/me</code> · <code>GET/PUT /api/profiles/me/settings</code> · <code>GET /api/profiles/slug-available</code></td>
+<td>Chủ hồ sơ</td>
+</tr>
+<tr>
+<td><code>GET /api/profiles/{slug}</code></td>
+<td>Công khai; 404 khi riêng tư hoặc bị Admin ẩn</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Báo cáo vi phạm</strong> <code>ContentReports</code>: <code>TargetType</code> (<code>LessonQuestion</code>, <code>LessonAnswer</code>, <code>Message</code>, <code>Profile</code>), <code>TargetId</code>, <code>TargetUserId</code>, <code>Reason</code> (Spam, Offensive, Scam, Privacy, Other — Other bắt buộc mô tả), <code>Snapshot</code> (bản sao nội dung lúc báo cáo), <code>Status</code> (<code>Open</code>, <code>Resolved</code>, <code>Dismissed</code>). Xử lý "gỡ nội dung" xóa hỏi đáp, thay tin nhắn bằng "[Tin nhắn đã bị gỡ…]" hoặc ẩn hồ sơ.</p>
+<p><strong>Trang nội dung</strong> <code>SitePages (Slug, Title, ContentHtml)</code>: Admin sửa Giới thiệu, Điều khoản, Hoàn tiền, Bảo mật; HTML được lọc bằng <code>ContentSanitizer</code>; xóa dòng = khôi phục nội dung mặc định trong mã nguồn.</p>
+<table>
+<thead>
+<tr>
+<th>Endpoint</th>
+<th>Vai trò</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>POST /api/reports</code></td>
+<td>Người dùng đã đăng nhập (chỉ báo cáo nội dung mình xem được)</td>
+</tr>
+<tr>
+<td><code>GET /api/admin/content-reports</code> · <code>POST /{id}/resolve</code></td>
+<td>Admin</td>
+</tr>
+<tr>
+<td><code>GET /api/admin/users/{id}/portfolio</code> · <code>PUT /api/admin/users/{id}/profile-visibility</code></td>
+<td>Admin xem, ẩn/hiện hồ sơ</td>
+</tr>
+<tr>
+<td><code>GET /api/pages/{slug}</code> · <code>GET /api/admin/pages</code> · <code>PUT/DELETE /api/admin/pages/{slug}</code></td>
+<td>Công khai / Admin</td>
+</tr>
+</tbody>
+</table>
+<h2 id="11-cong-viec-nen">11. Công việc nền</h2>
+<table>
+<thead>
+<tr>
+<th>Công việc</th>
+<th>Chu kỳ</th>
+<th>Nhiệm vụ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>OrderExpiryService</code></td>
+<td>5 phút</td>
+<td>Đơn <code>Pending</code> quá hạn → <code>Expired</code>, hoàn điểm thưởng đã trừ; chỗ lớp giữ cho đơn tự được nhả</td>
+</tr>
+<tr>
+<td><code>CartReminderJob</code></td>
+<td>1 giờ</td>
+<td>Email nhắc giỏ hàng bỏ quên 24 giờ</td>
+</tr>
+<tr>
+<td><code>StudyReminderJob</code></td>
+<td>6 giờ</td>
+<td>Email nhắc học khi bỏ dở khóa 7 ngày</td>
+</tr>
+<tr>
+<td><code>ClassLifecycleJob</code></td>
+<td>15 phút</td>
+<td>Mở/hủy lớp, nhắc lịch 24 giờ và 60 phút, cảnh báo lớp nguy cơ</td>
+</tr>
+</tbody>
+</table>
+<p>Admin chạy ngay một công việc tại trang Trạng thái hệ thống. Các công việc chạy trong tiến trình API; khi chạy nhiều bản API cần chuyển sang bộ lập lịch có khóa phân tán (xem <a href="#doc-11-trien-khai">tài liệu 11</a>).</p>
+<h2 id="12-giao-dien-moi-huong-a">12. Giao diện mới (hướng A)</h2>
+<p>Trang chủ thiết kế lại: ô tìm kiếm lớn, dải lĩnh vực, dải "Đối tác đào tạo" (4 đơn vị liên kết), "Khóa học nổi bật", "Lớp sắp khai giảng" (lấy từ <code>GET /api/home</code>, mỗi khóa một lớp còn chỗ, hiện "Còn x/y chỗ"), banner quảng cáo. Thẻ khóa học có huy hiệu Bán chạy, Giảm %, hình thức học. Trang chi tiết có khung mua nổi bật, chọn lớp và lịch khai giảng. Bộ lọc "Mọi khóa học theo lớp" (<code>/khoa-hoc?mode=lop</code>). Token màu và phông chữ vẫn theo <a href="#doc-13-design-system">tài liệu 13</a>.</p>
+<h2 id="13-kiem-thu-bo-sung">13. Kiểm thử bổ sung</h2>
+<p>Mỗi nhóm có test tích hợp backend (<code>RevenueTests</code>, <code>GrowthTests</code>, <code>LearnerToolsTests</code>, <code>LearnerInstructorToolsTests</code>, <code>LearningSupportTests</code>, <code>AdminToolsTests</code>, <code>OrganizationTests</code>, <code>ClassTests</code>, <code>AdTests</code>, <code>SupportChatTests</code>, <code>ProfileTests</code>, <code>ModerationTests</code>) và kịch bản E2E tương ứng trong <code>src/frontend/online-learning-client/e2e/</code>. Kết quả: <strong>105/105</strong> kịch bản backend, <strong>43/43</strong> kịch bản E2E (36 desktop, 7 điện thoại). Nội dung từng nhóm ở <a href="#doc-12-bao-cao-kiem-thu">tài liệu 12</a>.</p></section>
 </body></html>

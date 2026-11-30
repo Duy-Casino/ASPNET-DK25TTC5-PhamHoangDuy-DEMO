@@ -88,6 +88,22 @@ Mã chức năng dùng xuyên suốt tài liệu, API và kiểm thử.
 - Giảng viên: khóa học, nội dung, học viên, biểu đồ đăng ký & doanh thu theo tháng, đánh giá.
 - Admin: tổng quan (doanh thu, học viên mới, khóa chờ duyệt), quản lý người dùng/khóa/danh mục/đơn/giao dịch/mã giảm giá/chứng chỉ, báo cáo.
 
+### 3.9 Chức năng mở rộng (phiên bản 30/11/2026)
+
+| Mã | Chức năng |
+| --- | --- |
+| FR-EXT-01 | Thu nhập giảng viên, yêu cầu rút tiền; học viên tự yêu cầu hoàn tiền theo chính sách; biên nhận PDF |
+| FR-EXT-02 | Yêu thích, gợi ý khóa học, flash sale, combo, mua tặng, email nhắc giỏ hàng |
+| FR-EXT-03 | Hỏi đáp theo bài, ghi chú gắn mốc video, phụ đề, nhắc học; Admin theo dõi tiến độ và xử lý sự cố học tập |
+| FR-EXT-04 | Cài đặt hệ thống trên giao diện, nhật ký quản trị, thông báo hàng loạt, đăng ký làm giảng viên, báo cáo, trạng thái hệ thống |
+| FR-EXT-05 | Đơn vị đào tạo liên kết (trung tâm, trường, doanh nghiệp) bán khóa học, chia doanh thu riêng |
+| FR-EXT-06 | Bốn hình thức khóa học; lớp học có sĩ số, lịch buổi học, link phòng học, điểm danh, chuyển lớp, nhắc lịch |
+| FR-EXT-07 | Banner quảng cáo của nhãn hàng, đối tác ở 4 vị trí có giới hạn |
+| FR-EXT-08 | Cụm nút liên hệ, chat tư vấn realtime; thông báo realtime qua SignalR |
+| FR-EXT-09 | Hồ sơ cá nhân, hồ sơ năng lực công khai; báo cáo vi phạm; Admin sửa trang nội dung |
+
+Thiết kế chi tiết: [tài liệu 15](15-chuc-nang-mo-rong.md).
+
 ## 4. Quy tắc nghiệp vụ (Business Rules)
 
 | Mã | Quy tắc |
@@ -103,7 +119,9 @@ Mã chức năng dùng xuyên suốt tài liệu, API và kiểm thử.
 | BR-09 | Đánh giá: chỉ học viên có Enrollment, 1 đánh giá / khóa, rating 1–5. |
 | BR-10 | Quiz: lần làm thứ n bị từ chối nếu n > `MaxAttempts`; điểm tính theo điểm cao nhất. |
 | BR-11 | Xóa khóa học là xóa mềm (`IsDeleted`) nếu đã có Enrollment. |
-| BR-12 | Doanh thu giảng viên = tổng `OrderItems.FinalPrice` của khóa thuộc giảng viên, đơn `Paid`. |
+| BR-12 | Doanh thu giảng viên = tổng `OrderItems.FinalPrice` của khóa thuộc giảng viên, đơn `Paid`. *Phiên bản 30/11/2026: thu nhập giảng viên là 70% số tiền thực trả (đơn vị liên kết theo tỷ lệ riêng), xem [tài liệu 15](15-chuc-nang-mo-rong.md#1-quy-tắc-nghiệp-vụ-bổ-sung).* |
+
+Quy tắc **BR-13 đến BR-19** (lớp học, điểm danh, rút tiền, quảng cáo, hồ sơ năng lực, báo cáo vi phạm, hoàn tiền tự phục vụ) nằm ở [tài liệu 15](15-chuc-nang-mo-rong.md#1-quy-tắc-nghiệp-vụ-bổ-sung).
 
 ## 5. Yêu cầu phi chức năng
 
@@ -120,6 +138,7 @@ flowchart LR
   Student([Student])
   Instructor([Instructor])
   Admin([Admin])
+  Org([Chủ đơn vị liên kết])
   VNPay[[VNPay / MoMo]]
 
   subgraph System[EduViet]
@@ -141,14 +160,24 @@ flowchart LR
     UC16(Quản lý danh mục, mã giảm giá)
     UC17(Quản lý đơn hàng & giao dịch)
     UC18(Báo cáo thống kê)
+    UC19(Đăng ký lớp & vào lớp học trực tuyến)
+    UC20(Chat tư vấn, nhận thông báo realtime)
+    UC21(Hồ sơ năng lực, báo cáo vi phạm)
+    UC22(Quản lý lớp học, điểm danh)
+    UC23(Rút tiền thu nhập)
+    UC24(Quản lý đơn vị, thành viên, doanh thu)
+    UC25(Duyệt đơn vị, quảng cáo, kiểm duyệt nội dung)
   end
 
   Guest --> UC1 & UC2 & UC3
   Student --> UC1 & UC4 & UC5 & UC7 & UC8 & UC9 & UC10
   UC5 -. include .-> UC6
   UC6 --- VNPay
-  Instructor --> UC11 & UC12 & UC13
-  Admin --> UC14 & UC15 & UC16 & UC17 & UC18
+  Guest --> UC20
+  Student --> UC19 & UC21
+  Instructor --> UC11 & UC12 & UC13 & UC22 & UC23
+  Org --> UC24 & UC23
+  Admin --> UC14 & UC15 & UC16 & UC17 & UC18 & UC25
   Student -. kế thừa .-> Guest
 ```
 

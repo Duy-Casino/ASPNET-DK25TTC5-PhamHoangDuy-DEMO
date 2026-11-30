@@ -1,5 +1,7 @@
 # 06 — Backend API (Giai đoạn 2)
 
+> Tài liệu này mô tả API của giai đoạn 2. **Phiên bản 30/11/2026 có 302 endpoint trong 23 controller và 2 SignalR hub**; endpoint của các chức năng mở rộng (doanh thu, đơn vị liên kết, lớp học, quảng cáo, chat tư vấn, hồ sơ năng lực, kiểm duyệt, công cụ quản trị) liệt kê ở [tài liệu 15](15-chuc-nang-mo-rong.md). Danh sách đầy đủ, luôn đúng với mã nguồn: Swagger.
+
 Swagger: `https://localhost:7080/swagger` (Development). Mọi lỗi trả về `ProblemDetails` (`title` là thông báo tiếng Việt, `code` là mã lỗi, `errors` cho lỗi validation). Enum trả về dạng chuỗi (`"Published"`, `"Paid"`…).
 
 ## 1. Cấu trúc mã nguồn

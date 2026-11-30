@@ -1,6 +1,8 @@
 # 03 — Thiết kế cơ sở dữ liệu (SQL Server)
 
-- Code First bằng EF Core; script tham chiếu tương đương ở [`setup/database/schema.sql`](../../setup/database/schema.sql).
+> **Phiên bản 30/11/2026: 69 bảng** (62 bảng nghiệp vụ + 7 bảng Identity), 17 migration. Từ điển dữ liệu dưới đây mô tả các bảng nền; 28 bảng bổ sung được mô tả ở mục 4 và [tài liệu 15](15-chuc-nang-mo-rong.md). Script đầy đủ: [`setup/database/full-schema.sql`](../../setup/database/full-schema.sql); script từng migration: `setup/database/migration-*.sql`.
+
+- Code First bằng EF Core; script tham chiếu của phiên bản nền ở [`setup/database/schema.sql`](../../setup/database/schema.sql).
 - Khóa chính `uniqueidentifier` (`NEWSEQUENTIALID()`) — không đoán được ID, không phân mảnh index.
 - Tiền: `decimal(18,2)` (VND). Thời gian: `datetime2` UTC.
 - Enum lưu dạng `nvarchar` (dễ đọc khi đối soát, không vỡ khi đổi thứ tự enum).
@@ -225,3 +227,19 @@ Ký hiệu: **PK** khóa chính, **FK** khóa ngoại, **UQ** unique, **IX** ind
 
 - 3NF cho dữ liệu nghiệp vụ. Các cột ảnh chụp (`OrderItems.Price`, `Certificates.StudentName`…) là **cố ý** để giữ giá trị lịch sử, không phải trùng lặp.
 - Cột đếm (`EnrollmentCount`, `AverageRating`) là denormalization có kiểm soát để trang chủ truy vấn nhanh; cập nhật trong cùng transaction với thao tác gốc.
+
+## 4. Bảng bổ sung (phiên bản 30/11/2026)
+
+| Nhóm | Bảng | Ghi chú |
+| --- | --- | --- |
+| Giảng viên, tin nhắn | `InstructorExperiences`, `Conversations`, `Messages` | Migration `InstructorProfileAndMessaging` |
+| Điểm thưởng | `UserPoints`, `PointTransactions`, `PointRules`, `DailyCheckIns`, `CourseShares`, `CourseShareOpens`, `PointRedemptions`, `ReferralCodes`, `Referrals` | [Tài liệu 14](14-diem-thuong.md) |
+| Doanh thu | `InstructorEarnings`, `InstructorPayouts`, `RefundRequests` | Sổ thu nhập một dòng/khóa bán; hoàn tiền ghi dòng âm |
+| Bán hàng mở rộng | `WishlistItems`, `Bundles`, `BundleCourses`, `CourseGifts` | Cột `Courses.DiscountEndsAt` cho flash sale |
+| Hỗ trợ học tập | `LessonQuestions`, `LessonAnswers`, `LessonNotes`, `QuizAttemptGrants`, `LearningSupportRequests`, `LearningActionLogs` | Cột `Lessons.SubtitlePublicId` |
+| Quản trị vận hành | `InstructorApplications`, `AdminAuditLogs`, `SystemSettings`, `Announcements` | `SystemSettings.Key` là khóa chính dạng chuỗi |
+| Đơn vị liên kết | `Organizations`, `OrganizationMembers`, `OrganizationInvitations` | Cột `Courses.OrganizationId`, `InstructorEarnings.OrganizationId`, `InstructorPayouts.OrganizationId` |
+| Lớp học | `CourseClasses`, `ClassSessions`, `SessionAttendances` | Cột `Courses.DeliveryMode`, `Enrollments.ClassId`, `CartItems.ClassId`, `OrderItems.ClassId` |
+| Quảng cáo, tư vấn, kiểm duyệt | `AdBanners`, `SupportChats`, `SupportChatMessages`, `ContentReports`, `SitePages` | 7 cột hồ sơ năng lực trên `Users` (`ProfileSlug` duy nhất có lọc NULL) |
+
+Ràng buộc đáng chú ý: duy nhất `(OrganizationId, UserId)` ở `OrganizationMembers`, `(SessionId, EnrollmentId)` ở `SessionAttendances`, `(UserId, CourseId)` ở `WishlistItems`, `Organizations.Slug`, `Bundles.Slug`, `CourseGifts.Code`; báo cáo vi phạm đánh index theo `(TargetType, TargetId)` để gom các báo cáo cùng nội dung.

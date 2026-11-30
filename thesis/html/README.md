@@ -18,3 +18,4 @@ Bản gộp một trang: [`tai-lieu-ky-thuat.html`](tai-lieu-ky-thuat.html). T�
 | 12 | [Báo cáo kiểm thử](12-bao-cao-kiem-thu.md) |
 | 13 | [Design system giao diện hiện tại](13-design-system.md) |
 | 14 | [Điểm thưởng: quy tắc, thiết kế, API](14-diem-thuong.md) |
+| 15 | [Chức năng mở rộng: doanh thu, đơn vị liên kết, lớp học, quảng cáo, SignalR, hồ sơ năng lực, kiểm duyệt](15-chuc-nang-mo-rong.md) |
