@@ -16,8 +16,8 @@ Bản PDF gộp bìa chính, bìa phụ và báo cáo: [`../pdf/BaoCao_DoAn_Pham
 | --- | --- |
 | Mở đầu | Lý do chọn đề tài, mục tiêu, đối tượng và phạm vi, phương pháp nghiên cứu |
 | Chương 1. Nghiên cứu lý thuyết | ASP.NET Core, REST, EF Core, Clean Architecture, Identity và JWT, bảo mật, cổng thanh toán, React, công cụ kiểm thử và triển khai |
-| Chương 2. Hiện thực hóa nghiên cứu | Mô tả bài toán, yêu cầu chức năng, quy tắc nghiệp vụ, mô hình CSDL (ERD, mô tả bảng), use case, thiết kế xử lý, kiến trúc, cài đặt |
-| Chương 3. Kết quả nghiên cứu | Giao diện chức năng của khách, học viên, giảng viên, quản trị viên; Swagger; điện thoại; kết quả kiểm thử |
+| Chương 2. Hiện thực hóa nghiên cứu | Mô tả bài toán, yêu cầu chức năng, quy tắc nghiệp vụ, mô hình CSDL (ERD, 69 bảng), use case, thiết kế xử lý, kiến trúc, cài đặt; 2.9 thiết kế các chức năng mở rộng (lớp học, đơn vị liên kết, SignalR, hồ sơ năng lực, kiểm duyệt) |
+| Chương 3. Kết quả nghiên cứu | Giao diện chức năng của khách, học viên, giảng viên, quản trị viên; 3.5 các chức năng mở rộng (Hình 3.35–3.52); Swagger; điện thoại; kết quả kiểm thử (105/105 backend, 43/43 E2E) |
 | Chương 4. Kết luận và hướng phát triển | Kết quả đạt được, hạn chế, hướng phát triển |
 
 ## Lưu ý khi chỉnh sửa
@@ -34,4 +34,7 @@ cd src\frontend\online-learning-client
 $env:E2E_CHANNEL="chrome"; npx playwright test -c playwright.docs.config.ts
 # Kịch bản soạn khóa học (ảnh 45–53) cần thư mục chứa anh-bia-git.png, bai-1-cai-dat-git.mp4, huong-dan-cai-dat-git.pdf:
 $env:DOCS_ASSETS="<thư mục tệp mẫu>"; npx playwright test -c playwright.docs.config.ts docs-shots/khoa-hoc.spec.ts
+# Chức năng mở rộng (Mục 3.5): phần 1 ảnh 54–60, phần 2 ảnh 61–71
+npx playwright test -c playwright.docs.config.ts docs-shots/tinh-nang-moi.spec.ts
+npx playwright test -c playwright.docs.config.ts docs-shots/tinh-nang-moi-2.spec.ts
 ```
