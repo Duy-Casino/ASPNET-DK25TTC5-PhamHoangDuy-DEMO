@@ -41,3 +41,6 @@ blob-report/
 *.db.bak-*
 *.db-shm.bak-*
 *.db-wal.bak-*
+
+# Tệp khóa tạm của Office
+~$*
