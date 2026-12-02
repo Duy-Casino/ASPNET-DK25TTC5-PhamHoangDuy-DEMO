@@ -57,33 +57,64 @@ public sealed class CatalogService(IAppDbContext db, IFileStorage storage, Class
         var kw = keyword?.Trim() ?? "";
         if (kw.Length < 2) return new SearchSuggestionsDto([], [], [], []);
         if (kw.Length > 100) kw = kw[..100];
+        var norm = SlugHelper.NormalizeSearch(kw);
+        var terms = SlugHelper.SearchTerms(kw);
+        if (terms.Length == 0) return new SearchSuggestionsDto([], [], [], []);
 
-        // Khớp đầu tiêu đề xếp trước, sau đó theo độ phổ biến
-        var courses = await Published
-            .Where(c => c.Title.Contains(kw) || c.Instructor.FullName.Contains(kw) || (c.ShortDescription != null && c.ShortDescription.Contains(kw)))
-            .OrderByDescending(c => c.Title.StartsWith(kw)).ThenByDescending(c => c.Title.Contains(kw)).ThenByDescending(c => c.EnrollmentCount)
+        // Khớp đầu tiêu đề xếp trước, sau đó theo độ phổ biến (so sánh không dấu, không phân biệt hoa thường)
+        var courses = await (await ApplyKeywordAsync(Published, kw, ct))
+            .OrderByDescending(c => c.SearchText.StartsWith(norm)).ThenByDescending(c => c.SearchText.Contains(norm)).ThenByDescending(c => c.EnrollmentCount)
             .Take(6)
             .Select(c => new SuggestCourseDto(c.Id, c.Title, c.Slug, c.ThumbnailUrl, c.Instructor.FullName))
             .ToListAsync(ct);
-        var instructors = await db.Users.AsNoTracking()
-            .Where(u => u.IsActive && u.FullName.Contains(kw) && db.Courses.Any(c => c.InstructorId == u.Id && c.Status == CourseStatus.Published && !c.IsDeleted))
-            .OrderByDescending(u => u.FullName.StartsWith(kw))
-            .Take(3)
+
+        var instructorIds = (await PublishedInstructorNamesAsync(ct))
+            .Where(i => MatchesAll(i.Name, terms))
+            .OrderByDescending(i => i.Name.StartsWith(norm)).Take(3).Select(i => i.Id).ToList();
+        var instructors = (await db.Users.AsNoTracking()
+            .Where(u => u.IsActive && instructorIds.Contains(u.Id))
             .Select(u => new SuggestInstructorDto(u.Id, u.FullName, u.AvatarUrl, u.Headline,
                 db.Courses.Count(c => c.InstructorId == u.Id && c.Status == CourseStatus.Published && !c.IsDeleted)))
-            .ToListAsync(ct);
-        var categories = await db.Categories.AsNoTracking()
-            .Where(c => c.IsActive && c.Name.Contains(kw))
-            .OrderBy(c => c.Name).Take(3)
-            .Select(c => new SuggestCategoryDto(c.Name, c.Slug))
-            .ToListAsync(ct);
-        var organizations = await db.Organizations.AsNoTracking()
-            .Where(o => o.Status == OrganizationStatus.Active && o.Name.Contains(kw))
-            .OrderByDescending(o => o.Name.StartsWith(kw)).ThenBy(o => o.Name).Take(3)
-            .Select(o => new SuggestOrganizationDto(o.Name, o.Slug, o.LogoUrl, o.Type, o.Courses.Count(c => c.Status == CourseStatus.Published && !c.IsDeleted)))
-            .ToListAsync(ct);
+            .ToListAsync(ct))
+            .OrderBy(u => instructorIds.IndexOf(u.Id)).ToList();
+
+        // Danh mục và đơn vị ít bản ghi: lọc không dấu trong bộ nhớ
+        var categories = (await db.Categories.AsNoTracking().Where(c => c.IsActive)
+                .Select(c => new SuggestCategoryDto(c.Name, c.Slug)).ToListAsync(ct))
+            .Where(c => MatchesAll(SlugHelper.NormalizeSearch(c.Name), terms))
+            .OrderBy(c => c.Name).Take(3).ToList();
+        var organizations = (await db.Organizations.AsNoTracking()
+                .Where(o => o.Status == OrganizationStatus.Active)
+                .Select(o => new SuggestOrganizationDto(o.Name, o.Slug, o.LogoUrl, o.Type, o.Courses.Count(c => c.Status == CourseStatus.Published && !c.IsDeleted)))
+                .ToListAsync(ct))
+            .Where(o => MatchesAll(SlugHelper.NormalizeSearch(o.Name), terms))
+            .OrderByDescending(o => SlugHelper.NormalizeSearch(o.Name).StartsWith(norm)).ThenBy(o => o.Name).Take(3).ToList();
         return new SearchSuggestionsDto(courses, instructors, categories, organizations);
     }
+
+    /// <summary>
+    /// Tìm kiếm tương đối: tách từ khóa thành các từ đã bỏ dấu; mỗi từ phải có trong tiêu đề/mô tả ngắn (cột SearchText)
+    /// hoặc trong tên giảng viên. Gõ "excel", "EXCEL", "thuyet trinh" hay "Thuyết trình" đều cho cùng kết quả.
+    /// </summary>
+    private async Task<IQueryable<Course>> ApplyKeywordAsync(IQueryable<Course> query, string keyword, CancellationToken ct)
+    {
+        var terms = SlugHelper.SearchTerms(keyword.Length > 100 ? keyword[..100] : keyword);
+        if (terms.Length == 0) return query;
+        var instructors = await PublishedInstructorNamesAsync(ct);
+        foreach (var term in terms)
+        {
+            var ids = instructors.Where(i => i.Name.Contains(term)).Select(i => i.Id).ToList();
+            query = query.Where(c => c.SearchText.Contains(term) || ids.Contains(c.InstructorId));
+        }
+        return query;
+    }
+
+    /// <summary>Tên (đã chuẩn hóa) của giảng viên có khóa học đang xuất bản; số lượng nhỏ nên so khớp trong bộ nhớ.</summary>
+    private async Task<List<(Guid Id, string Name)>> PublishedInstructorNamesAsync(CancellationToken ct) =>
+        (await Published.Select(c => new { c.InstructorId, c.Instructor.FullName }).Distinct().ToListAsync(ct))
+            .Select(x => (x.InstructorId, SlugHelper.NormalizeSearch(x.FullName))).ToList();
+
+    private static bool MatchesAll(string normalized, string[] terms) => terms.All(normalized.Contains);
 
     /// <summary>Thẻ khóa học tại thời điểm hiện tại: khuyến mãi đã hết hạn thì trả giá gốc và DiscountPrice = null.</summary>
     internal static Expression<Func<Course, CourseSummaryDto>> ToSummary => SummaryAt(DateTime.UtcNow);
@@ -151,11 +182,7 @@ public sealed class CatalogService(IAppDbContext db, IFileStorage storage, Class
         var query = Published;
 
         if (!string.IsNullOrWhiteSpace(q.Keyword))
-        {
-            var kw = q.Keyword.Trim();
-            query = query.Where(c => c.Title.Contains(kw) || (c.ShortDescription != null && c.ShortDescription.Contains(kw))
-                                     || c.Instructor.FullName.Contains(kw));
-        }
+            query = await ApplyKeywordAsync(query, q.Keyword, ct);
 
         if (!string.IsNullOrWhiteSpace(q.Category))
         {

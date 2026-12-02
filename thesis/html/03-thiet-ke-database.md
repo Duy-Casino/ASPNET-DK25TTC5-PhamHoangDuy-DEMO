@@ -1,6 +1,6 @@
 # 03 — Thiết kế cơ sở dữ liệu (SQL Server)
 
-> **Phiên bản 30/11/2026: 69 bảng** (62 bảng nghiệp vụ + 7 bảng Identity), 17 migration. Từ điển dữ liệu dưới đây mô tả các bảng nền; 28 bảng bổ sung được mô tả ở mục 4 và [tài liệu 15](15-chuc-nang-mo-rong.md). Script đầy đủ: [`setup/database/full-schema.sql`](../../setup/database/full-schema.sql); script từng migration: `setup/database/migration-*.sql`.
+> **Phiên bản 30/11/2026: 69 bảng** (62 bảng nghiệp vụ + 7 bảng Identity), 18 migration (bản 02/12/2026 thêm cột Courses.SearchText cho tìm kiếm tương đối). Từ điển dữ liệu dưới đây mô tả các bảng nền; 28 bảng bổ sung được mô tả ở mục 4 và [tài liệu 15](15-chuc-nang-mo-rong.md). Script đầy đủ: [`setup/database/full-schema.sql`](../../setup/database/full-schema.sql); script từng migration: `setup/database/migration-*.sql`.
 
 - Code First bằng EF Core; script tham chiếu của phiên bản nền ở [`setup/database/schema.sql`](../../setup/database/schema.sql).
 - Khóa chính `uniqueidentifier` (`NEWSEQUENTIALID()`) — không đoán được ID, không phân mảnh index.
@@ -102,6 +102,7 @@ Ký hiệu: **PK** khóa chính, **FK** khóa ngoại, **UQ** unique, **IX** ind
 | Title | nvarchar(200) | NOT NULL |
 | Slug | nvarchar(220) | UQ |
 | ShortDescription | nvarchar(500) | |
+| SearchText | nvarchar(1000) | NOT NULL, mặc định '' | Tiêu đề + mô tả ngắn đã chuẩn hóa (chữ thường, bỏ dấu) cho tìm kiếm tương đối; `AppDbContext` tự tính khi lưu |
 | Description | nvarchar(max) | HTML đã sanitize |
 | Requirements, Outcomes | nvarchar(max) | JSON mảng chuỗi |
 | ThumbnailUrl, PreviewVideoUrl | nvarchar(500) | |

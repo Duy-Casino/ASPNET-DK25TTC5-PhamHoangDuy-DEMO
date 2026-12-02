@@ -27,6 +27,27 @@ public static partial class SlugHelper
         return slug.Length > 200 ? slug[..200].TrimEnd('-') : slug;
     }
 
+    /// <summary>
+    /// Chuẩn hóa để tìm kiếm tương đối: chữ thường, bỏ dấu tiếng Việt, gộp khoảng trắng.
+    /// "Thuyết Trình  Chuyên nghiệp" → "thuyet trinh chuyen nghiep"; người dùng gõ có dấu hay không dấu, hoa hay thường đều khớp.
+    /// </summary>
+    public static string NormalizeSearch(string? input)
+    {
+        if (string.IsNullOrWhiteSpace(input)) return string.Empty;
+        var text = input.Trim().ToLowerInvariant().Replace('đ', 'd').Normalize(NormalizationForm.FormD);
+        var sb = new StringBuilder(text.Length);
+        foreach (var c in text)
+        {
+            if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark)
+                sb.Append(c);
+        }
+        return NonAlphaNumeric().Replace(sb.ToString().Normalize(NormalizationForm.FormC), " ").Trim();
+    }
+
+    /// <summary>Tách từ khóa đã chuẩn hóa thành các từ (tối đa 8 từ), mỗi từ phải xuất hiện trong nội dung được tìm.</summary>
+    public static string[] SearchTerms(string? keyword) =>
+        NormalizeSearch(keyword).Split(' ', StringSplitOptions.RemoveEmptyEntries).Distinct().Take(8).ToArray();
+
     [GeneratedRegex("[^a-z0-9]+")]
     private static partial Regex NonAlphaNumeric();
 }

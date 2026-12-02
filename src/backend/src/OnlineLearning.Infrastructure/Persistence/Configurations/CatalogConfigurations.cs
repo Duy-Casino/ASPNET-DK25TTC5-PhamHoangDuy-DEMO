@@ -35,6 +35,7 @@ public class CourseConfiguration : IEntityTypeConfiguration<Course>
         b.Property(x => x.Title).HasMaxLength(200).IsRequired();
         b.Property(x => x.Slug).HasMaxLength(220).IsRequired();
         b.Property(x => x.ShortDescription).HasMaxLength(500);
+        b.Property(x => x.SearchText).HasMaxLength(1000);
         b.Property(x => x.ThumbnailUrl).HasMaxLength(500);
         b.Property(x => x.PreviewVideoUrl).HasMaxLength(500);
         b.Property(x => x.Language).HasMaxLength(10).HasDefaultValue("vi");

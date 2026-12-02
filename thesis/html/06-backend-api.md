@@ -34,7 +34,7 @@ tests/OnlineLearning.IntegrationTests/  16 kịch bản end-to-end trên SQLite 
 | --- | --- | --- |
 | GET | `/api/home` | Nổi bật, mới nhất, bán chạy, danh mục, giảng viên nổi bật, đánh giá tiêu biểu, thống kê |
 | GET | `/api/categories` · `/api/categories/{slug}` | Cây danh mục |
-| GET | `/api/courses?keyword=&category=&level=&minPrice=&maxPrice=&minRating=&free=&sort=&page=&pageSize=` | Tìm kiếm; `sort`: `newest`, `popular`, `rating`, `price_asc`, `price_desc` |
+| GET | `/api/courses?keyword=&category=&level=&minPrice=&maxPrice=&minRating=&free=&sort=&page=&pageSize=` | Tìm kiếm tương đối (không dấu, không phân biệt hoa thường, mọi từ phải khớp tiêu đề/mô tả ngắn hoặc tên giảng viên); `sort`: `newest`, `popular`, `rating`, `price_asc`, `price_desc` |
 | GET | `/api/courses/{slug}` | Chi tiết + đề cương (chỉ lộ URL video của bài preview), `isEnrolled`, `isInCart`, phân bố sao |
 | GET | `/api/courses/{courseId}/reviews` | Đánh giá (phân trang) |
 | GET | `/api/instructors/featured` · `/api/instructors/{id}` | Giảng viên |

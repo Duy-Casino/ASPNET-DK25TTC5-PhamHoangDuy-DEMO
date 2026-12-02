@@ -34,6 +34,7 @@ public static class DbSeeder
         await SeedRolesAsync(sp.GetRequiredService<RoleManager<AppRole>>());
         await SeedCategoriesAsync(db, ct);
         await SeedPointRulesAsync(db, ct);
+        await BackfillCourseSearchTextAsync(db, ct);
 
         var demoPassword = config["Seed:DemoPassword"];
         if (string.IsNullOrWhiteSpace(demoPassword))
@@ -545,6 +546,15 @@ public static class DbSeeder
     /// Production: chỉ tạo vai trò và danh mục mặc định (không có tài khoản/khóa học demo).
     /// Tài khoản Admin đầu tiên tạo bằng cấu hình Seed:AdminEmail + Seed:AdminPassword (nếu có).
     /// </summary>
+    /// <summary>Khóa học có từ trước khi thêm cột SearchText (giá trị rỗng): tính lại để tìm kiếm không dấu tìm thấy.</summary>
+    private static async Task BackfillCourseSearchTextAsync(AppDbContext db, CancellationToken ct)
+    {
+        var courses = await db.Courses.IgnoreQueryFilters().Where(c => c.SearchText == "").ToListAsync(ct);
+        if (courses.Count == 0) return;
+        foreach (var c in courses) c.SearchText = AppDbContext.BuildCourseSearchText(c);
+        await db.SaveChangesAsync(ct);
+    }
+
     public static async Task SeedRolesAndCategoriesAsync(IServiceProvider services, CancellationToken ct = default)
     {
         using var scope = services.CreateScope();
@@ -552,6 +562,7 @@ public static class DbSeeder
         await SeedRolesAsync(sp.GetRequiredService<RoleManager<AppRole>>());
         await SeedCategoriesAsync(sp.GetRequiredService<AppDbContext>(), ct);
         await SeedPointRulesAsync(sp.GetRequiredService<AppDbContext>(), ct);
+        await BackfillCourseSearchTextAsync(sp.GetRequiredService<AppDbContext>(), ct);
 
         var config = sp.GetRequiredService<IConfiguration>();
         var adminEmail = config["Seed:AdminEmail"];

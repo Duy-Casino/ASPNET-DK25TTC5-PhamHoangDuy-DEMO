@@ -34,6 +34,8 @@ public class Course : AuditableEntity
     public string Title { get; set; } = string.Empty;
     public string Slug { get; set; } = string.Empty;
     public string? ShortDescription { get; set; }
+    /// <summary>Tiêu đề + mô tả ngắn đã chuẩn hóa (chữ thường, không dấu) để tìm kiếm tương đối; tự cập nhật khi lưu.</summary>
+    public string SearchText { get; set; } = string.Empty;
     public string? Description { get; set; }
     /// <summary>Mảng JSON các chuỗi.</summary>
     public string? Requirements { get; set; }

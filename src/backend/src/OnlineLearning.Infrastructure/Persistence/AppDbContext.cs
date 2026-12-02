@@ -154,6 +154,13 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, INotificationP
                 entry.Entity.UpdatedAt = now;
         }
 
+        // Cột tìm kiếm tương đối của khóa học luôn đồng bộ với tiêu đề và mô tả ngắn
+        foreach (var entry in ChangeTracker.Entries<Course>())
+        {
+            if (entry.State is EntityState.Added or EntityState.Modified)
+                entry.Entity.SearchText = BuildCourseSearchText(entry.Entity);
+        }
+
         foreach (var entry in ChangeTracker.Entries<AppUser>())
         {
             if (entry.State == EntityState.Added && entry.Entity.CreatedAt == default)
@@ -174,6 +181,12 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, INotificationP
             }, CancellationToken.None);
         }
         return result;
+    }
+
+    public static string BuildCourseSearchText(Course c)
+    {
+        var text = Application.Common.Helpers.SlugHelper.NormalizeSearch($"{c.Title} {c.ShortDescription}");
+        return text.Length > 1000 ? text[..1000] : text;
     }
 }
 

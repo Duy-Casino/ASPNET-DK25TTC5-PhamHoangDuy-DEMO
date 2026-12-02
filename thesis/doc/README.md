@@ -37,4 +37,5 @@ $env:DOCS_ASSETS="<thư mục tệp mẫu>"; npx playwright test -c playwright.d
 # Chức năng mở rộng (Mục 3.5): phần 1 ảnh 54–60, phần 2 ảnh 61–71
 npx playwright test -c playwright.docs.config.ts docs-shots/tinh-nang-moi.spec.ts
 npx playwright test -c playwright.docs.config.ts docs-shots/tinh-nang-moi-2.spec.ts
+npx playwright test -c playwright.docs.config.ts docs-shots/tim-kiem-bao-cao.spec.ts
 ```

@@ -1,6 +1,6 @@
 # 15 — Các chức năng mở rộng (phiên bản 30/11/2026)
 
-Tài liệu 01–14 mô tả phiên bản nền (41 bảng, 4 migration). Từ 25/11 đến 30/11/2026, hệ thống được bổ sung 10 nhóm chức năng, tăng lên **69 bảng** (62 bảng nghiệp vụ và 7 bảng Identity), **17 migration**, **302 endpoint** trong 23 controller, **2 SignalR hub** và **4 công việc nền**. Tài liệu này mô tả thiết kế, bảng dữ liệu, API và quy tắc của từng nhóm.
+Tài liệu 01–14 mô tả phiên bản nền (41 bảng, 4 migration). Từ 25/11 đến 30/11/2026, hệ thống được bổ sung 10 nhóm chức năng, tăng lên **69 bảng** (62 bảng nghiệp vụ và 7 bảng Identity), **18 migration** (tính cả CourseSearchText ngày 02/12), **302 endpoint** trong 23 controller, **2 SignalR hub** và **4 công việc nền**. Tài liệu này mô tả thiết kế, bảng dữ liệu, API và quy tắc của từng nhóm.
 
 | # | Nhóm | Migration | Bảng mới |
 | --- | --- | --- | --- |
@@ -191,6 +191,15 @@ Admin chạy ngay một công việc tại trang Trạng thái hệ thống. Cá
 
 Trang chủ thiết kế lại: ô tìm kiếm lớn, dải lĩnh vực, dải "Đối tác đào tạo" (4 đơn vị liên kết), "Khóa học nổi bật", "Lớp sắp khai giảng" (lấy từ `GET /api/home`, mỗi khóa một lớp còn chỗ, hiện "Còn x/y chỗ"), banner quảng cáo. Thẻ khóa học có huy hiệu Bán chạy, Giảm %, hình thức học. Trang chi tiết có khung mua nổi bật, chọn lớp và lịch khai giảng. Bộ lọc "Mọi khóa học theo lớp" (`/khoa-hoc?mode=lop`). Token màu và phông chữ vẫn theo [tài liệu 13](13-design-system.md).
 
-## 13. Kiểm thử bổ sung
+## 13. Tìm kiếm tương đối (02/12/2026)
+
+So khớp `Contains` nguyên chuỗi phân biệt hoa thường và dấu trên SQLite, nên "excel" hay "thuyet trinh" không ra kết quả. Bản 02/12 sửa như sau:
+
+- `SlugHelper.NormalizeSearch`: chữ thường, `đ` → `d`, tách dấu (Unicode NFD) rồi bỏ dấu, ký tự không phải chữ/số thành khoảng trắng. `SearchTerms` tách tối đa 8 từ.
+- Cột `Courses.SearchText` (nvarchar(1000), migration `CourseSearchText`) chứa tiêu đề + mô tả ngắn đã chuẩn hóa. `AppDbContext.SaveChangesAsync` tính lại khi khóa học được thêm/sửa; `DbSeeder` điền bù cho khóa học cũ khi khởi động (cả SQLite demo lẫn SQL Server).
+- `CatalogService`: mỗi từ phải có trong `SearchText` hoặc tên giảng viên (tên chuẩn hóa trong bộ nhớ, chỉ gồm giảng viên có khóa đã xuất bản). Gợi ý khi gõ dùng cùng cách khớp cho khóa học, giảng viên, danh mục, đơn vị.
+- Kiểm thử: `ApiFlowTests` thử `excel`, `EXCEL`, `excel nang cao`, `lap trinh C#`, `Lập trình`, `pham quang` và một từ khóa không khớp.
+
+## 14. Kiểm thử bổ sung
 
 Mỗi nhóm có test tích hợp backend (`RevenueTests`, `GrowthTests`, `LearnerToolsTests`, `LearnerInstructorToolsTests`, `LearningSupportTests`, `AdminToolsTests`, `OrganizationTests`, `ClassTests`, `AdTests`, `SupportChatTests`, `ProfileTests`, `ModerationTests`) và kịch bản E2E tương ứng trong `src/frontend/online-learning-client/e2e/`. Kết quả: **105/105** kịch bản backend, **43/43** kịch bản E2E (36 desktop, 7 điện thoại). Nội dung từng nhóm ở [tài liệu 12](12-bao-cao-kiem-thu.md).

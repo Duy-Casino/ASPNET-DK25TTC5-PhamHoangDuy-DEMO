@@ -75,6 +75,15 @@ public sealed class CatalogTests(TestApp app)
         var byKeyword = await (await client.GetAsync("/api/courses?keyword=Excel")).OkJsonAsync();
         Assert.Contains(byKeyword.GetProperty("items").EnumerateArray(), c => c.GetProperty("title").GetString()!.Contains("Excel"));
 
+        // Tìm kiếm tương đối: không phân biệt hoa thường, gõ không dấu, nhiều từ không liền nhau, theo tên giảng viên
+        foreach (var kw in new[] { "excel", "EXCEL", "excel nang cao", "lap trinh C#", "Lập trình", "pham quang" })
+        {
+            var r = await (await client.GetAsync($"/api/courses?keyword={Uri.EscapeDataString(kw)}")).OkJsonAsync();
+            Assert.True(r.GetProperty("items").GetArrayLength() > 0, $"Không tìm thấy khóa học với từ khóa '{kw}'");
+        }
+        var none = await (await client.GetAsync("/api/courses?keyword=excel%20zzzz")).OkJsonAsync();
+        Assert.Equal(0, none.GetProperty("items").GetArrayLength());
+
         var sorted = await (await client.GetAsync("/api/courses?sort=price_asc&pageSize=50")).OkJsonAsync();
         var prices = sorted.GetProperty("items").EnumerateArray().Select(c => c.GetProperty("effectivePrice").GetDecimal()).ToList();
         Assert.Equal(prices.OrderBy(p => p), prices);

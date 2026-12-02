@@ -15,7 +15,7 @@
 | Báo cáo đồ án | [Word](thesis/doc/README.md) · [PDF](thesis/pdf/BaoCao_DoAn_PhamHoangDuy_170125375.pdf) |
 | Repository | <https://github.com/Duy-Casino/ASPNET-DK25TTC5-PhamHoangDuy-DEMO> |
 
-Cập nhật lần cuối: **18/11/2026**. Nhật ký thay đổi xem mục [9](#9-nhật-ký-tiến-độ).
+Cập nhật lần cuối: **02/12/2026**. Nhật ký thay đổi xem mục [9](#9-nhật-ký-tiến-độ).
 
 EduViet là website mua và học khóa học trực tuyến, giao diện tiếng Việt, với bốn vai trò: khách, học viên, giảng viên và quản trị viên.
 
@@ -313,6 +313,7 @@ Mỗi khi hoàn thành một tính năng, thêm một dòng vào bảng này và
 | 29/11/2026 | Hồ sơ cá nhân và hồ sơ năng lực: đổi ảnh đại diện nhanh, độ hoàn thiện hồ sơ, tab thông tin/năng lực/bảo mật; hồ sơ năng lực có số liệu, khóa đã hoàn thành, chứng chỉ, 12 thành tích tự tính, kỹ năng, hành trình học tập; công khai qua đường dẫn riêng hoặc giữ riêng tư. Migration `LearnerPortfolio` (6 cột hồ sơ trên bảng người dùng) | 102/102 backend, 42/42 E2E |
 | 30/11/2026 | Rà soát liên kết trang ↔ Admin và bổ sung: thông tin liên hệ một nguồn từ Cài đặt; báo cáo vi phạm (hỏi đáp, tin nhắn, hồ sơ) và trang xử lý cho Admin; Admin xem, ẩn/hiện hồ sơ năng lực; Admin sửa trang Giới thiệu và Chính sách. Thêm 2 bảng (69 bảng), migration `ModerationAndPages` | 105/105 backend, 43/43 E2E |
 | 30/11/2026 | Báo cáo đồ án bổ sung các chức năng mở rộng (mục 1.9, 2.9, 3.5, 18 ảnh mới). Tài liệu kỹ thuật theo phiên bản mới: thêm [tài liệu 15](thesis/html/15-chuc-nang-mo-rong.md) (thiết kế, bảng, API, quy tắc BR-13…BR-19 của 10 nhóm chức năng), cập nhật tài liệu 01, 02, 03, 06, 11, 12; `nginx.conf` chuyển tiếp WebSocket `/hubs/` cho SignalR | 105/105 backend, 43/43 E2E |
+| 02/12/2026 | Rà soát theo phiếu đánh giá đồ án: sửa **tìm kiếm tương đối** (không dấu, không phân biệt hoa thường, nhiều từ, theo tên giảng viên; cột `Courses.SearchText`, migration `CourseSearchText`, [tài liệu 15 mục 13](thesis/html/15-chuc-nang-mo-rong.md)); báo cáo đồ án thêm mục 1.10 công trình liên quan (Bảng 1.1), lý thuyết nghiệp vụ, bảng thuộc tính các bảng mới (Bảng 2.12–2.13), sơ đồ trạng thái lớp (Hình 2.16), tìm kiếm và báo cáo thống kê (Hình 3.53–3.55), đối chiếu tiêu chí (Bảng 3.3), 26 tài liệu tham khảo; slide tối đa 3 màu chữ mỗi trang | 105/105 backend |
 
 ## 10. Hạn chế và việc còn lại
 

@@ -66,7 +66,7 @@ Lõi nghiệp vụ (Domain + Application) không biết đến SQL Server, VNPay
     │       │   │                     Growth, Organizations, Classes, Ads, SupportChat, Profiles, Moderation…
     │       │   └── DependencyInjection.cs
     │       ├── OnlineLearning.Infrastructure/
-    │       │   ├── Persistence/      AppDbContext, Configurations/, Migrations/ (17), Seed/
+    │       │   ├── Persistence/      AppDbContext, Configurations/, Migrations/ (18), Seed/
     │       │   ├── BackgroundJobs/   OrderExpiry, CartReminder, StudyReminder, ClassLifecycle
     │       │   ├── Identity/         JwtTokenService
     │       │   ├── Payments/         VnPayGateway, MoMoGateway

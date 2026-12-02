@@ -5,7 +5,7 @@ Thư mục này chứa những gì cần để cài đặt EduViet trên một m
 | Thành phần | Nội dung |
 | --- | --- |
 | [`run-demo.ps1`](run-demo.ps1) | Script PowerShell: kiểm tra công cụ, đặt bí mật lần đầu, cài gói npm, mở API và web trong hai cửa sổ |
-| [`database/`](database/) | Script SQL Server: `full-schema.sql` (toàn bộ 69 bảng, sinh từ 17 migration), script migration từng bước (idempotent) và `schema.sql` (bản thiết kế ban đầu có chú thích) |
+| [`database/`](database/) | Script SQL Server: `full-schema.sql` (toàn bộ 69 bảng, sinh từ 18 migration), script migration từng bước (idempotent) và `schema.sql` (bản thiết kế ban đầu có chú thích) |
 | [`test-data/`](test-data/) | Mô tả dữ liệu thử: tài khoản, khóa học, mã giảm giá, và cách tạo lại dữ liệu khớp với kết quả báo cáo |
 
 Ứng dụng là website (API + giao diện web), không có tệp cài đặt `.exe`. Bộ cài .NET SDK, Node.js và SQL Server không lưu trong repository vì dung lượng lớn và có giấy phép riêng. Liên kết tải chính thức nằm ở [`../soft/`](../soft/README.md).
