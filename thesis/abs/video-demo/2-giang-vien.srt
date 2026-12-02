@@ -1,0 +1,75 @@
+1
+00:00:00,000 --> 00:00:09,100
+Hướng dẫn sử dụng cho Giảng viên. Đăng nhập, soạn khóa học, gửi duyệt, theo dõi học viên, doanh thu, quản lý lớp học và điểm danh
+
+2
+00:00:09,100 --> 00:00:19,314
+Bước 1: đăng nhập. Mở trang Đăng nhập, nhập email và mật khẩu tài khoản giảng viên.
+
+3
+00:00:19,314 --> 00:00:26,518
+Trang Tổng quan giảng dạy cho biết số học viên, doanh thu, đánh giá và biểu đồ doanh thu 12 tháng.
+
+4
+00:00:26,518 --> 00:00:34,782
+Bước 2: tạo khóa học mới. Vào mục Khóa học, bấm Tạo khóa học, nhập tên và chọn danh mục.
+
+5
+00:00:34,782 --> 00:00:41,096
+Bấm Tạo và soạn nội dung. Khóa học mới ở trạng thái Nháp, chưa hiển thị công khai.
+
+6
+00:00:41,096 --> 00:00:52,554
+Bước 3: soạn nội dung. Ở thẻ Chương và bài học, thêm chương, rồi thêm bài học với video tải lên hoặc đường dẫn video.
+
+7
+00:00:52,554 --> 00:01:05,967
+Ở thẻ Bài kiểm tra, giảng viên tạo câu hỏi và đáp án. Bài kiểm tra dùng để xét cấp chứng chỉ.
+
+8
+00:01:05,967 --> 00:01:15,570
+Bước 4: bấm Gửi duyệt. Hệ thống tự kiểm tra và nhắc phần còn thiếu, như mô tả hay ảnh đại diện, trước khi chuyển cho quản trị viên.
+
+9
+00:01:15,570 --> 00:01:24,586
+Bước 5: theo dõi học viên. Mục Học viên cho biết ai đang học khóa nào, tiến độ đến đâu và bài nào hay bị bỏ dở.
+
+10
+00:01:24,586 --> 00:01:31,200
+Mục Hỏi đáp tập hợp câu hỏi của học viên theo từng bài học để giảng viên trả lời.
+
+11
+00:01:31,200 --> 00:01:40,208
+Bước 6: doanh thu. Sổ thu nhập ghi rõ từng khoản, phần chia sẻ và số dư; giảng viên gửi yêu cầu rút tiền ngay tại đây.
+
+12
+00:01:40,208 --> 00:01:48,014
+Hồ sơ giảng viên gồm kinh nghiệm, chuyên môn và chứng nhận, hiển thị công khai để tăng uy tín với học viên.
+
+13
+00:01:48,014 --> 00:01:59,568
+Bước 7: dạy theo lớp. Đăng xuất, rồi đăng nhập tài khoản giảng viên dạy lớp trực tuyến của Trung tâm Anh ngữ Mekong.
+
+14
+00:01:59,568 --> 00:02:09,782
+Mở khóa Luyện nói IELTS Speaking, chọn thẻ Lớp học. Mỗi lớp có ngày khai giảng, sĩ số, số học viên tối thiểu và các buổi học kèm link phòng học.
+
+15
+00:02:09,782 --> 00:02:23,298
+Bấm Tạo lớp mới, nhập tên lớp, sĩ số tối đa và số học viên tối thiểu. Đủ số tối thiểu thì lớp tự mở; đến hạn chưa đủ, lớp vẫn mở hoặc tự hủy và hoàn tiền tùy giảng viên chọn.
+
+16
+00:02:23,298 --> 00:02:30,602
+Bấm Tạo nhiều buổi để xếp lịch cả khóa một lần, dùng chung một link phòng học Zoom.
+
+17
+00:02:30,602 --> 00:02:42,914
+Bấm Học viên ở mỗi lớp để xem danh sách và điểm danh từng buổi. Học viên vào lớp bằng nút Vào lớp được điểm danh tự động; giảng viên đánh dấu tay cho người học trực tiếp.
+
+18
+00:02:42,914 --> 00:02:53,830
+Bấm Gửi thông báo cho lớp: học viên nhận ngay trên trang Lịch học và qua chuông thông báo.
+
+19
+00:02:53,830 --> 00:03:01,900
+Giảng viên. Chủ động soạn và bán khóa học, quản lý lớp và điểm danh, nắm tiến độ học viên, doanh thu minh bạch

@@ -1,0 +1,247 @@
+1
+00:00:00,000 --> 00:00:09,110
+Hướng dẫn sử dụng cho Học viên. Đăng ký tài khoản, tìm kiếm, mua khóa học, học trực tuyến, chứng chỉ, học theo lớp và điểm thưởng
+
+2
+00:00:09,110 --> 00:00:17,238
+Đây là trang chủ EduViet. Khách có thể xem các khóa học nổi bật, danh mục và giảng viên mà không cần đăng nhập.
+
+3
+00:00:17,238 --> 00:00:29,430
+Bước 1: tạo tài khoản. Bấm nút Đăng ký học ở góc trên, nhập họ tên, email và mật khẩu.
+
+4
+00:00:29,430 --> 00:00:35,758
+Bấm Đăng ký. Tài khoản được tạo và đăng nhập ngay, tên học viên hiện ở góc phải.
+
+5
+00:00:35,758 --> 00:00:45,070
+Bước 2: tìm khóa học. Mở ô tìm kiếm và gõ không dấu, ví dụ “thuyet trinh”. Hệ thống gợi ý ngay khóa học, giảng viên phù hợp.
+
+6
+00:00:45,070 --> 00:00:55,584
+Nhấn Enter để xem kết quả. Dù gõ không dấu, khóa “Kỹ năng thuyết trình chuyên nghiệp” vẫn được tìm thấy. Bên trái là bộ lọc theo lĩnh vực, trình độ, giá.
+
+7
+00:00:55,584 --> 00:01:03,736
+Bước 3: xem chi tiết khóa học: mục tiêu, nội dung từng chương, thông tin giảng viên và đánh giá của học viên trước.
+
+8
+00:01:03,736 --> 00:01:10,201
+Bấm Thêm vào giỏ hàng, sau đó mở giỏ hàng và chọn Thanh toán.
+
+9
+00:01:10,201 --> 00:01:18,326
+Ở trang thanh toán, nhập mã giảm giá CHAOBANMOI rồi bấm Áp dụng. Giá được tính lại ở máy chủ nên luôn chính xác.
+
+10
+00:01:18,326 --> 00:01:25,243
+Chọn cổng thanh toán. Bản demo dùng kênh thử nghiệm, chưa thu tiền thật. Bấm Đặt hàng và thanh toán.
+
+11
+00:01:25,243 --> 00:01:31,853
+Thanh toán thành công. Học viên được ghi danh tự động và nhận email xác nhận kèm biên nhận.
+
+12
+00:01:31,853 --> 00:01:39,965
+Bước 4: vào học. Bấm Vào học ngay để mở trang học viên, nơi tổng hợp các khóa đã mua và tiến độ học.
+
+13
+00:01:39,965 --> 00:01:49,571
+Trình học video lưu lại vị trí đang xem, hỗ trợ phụ đề, đổi tốc độ, ghi chú theo mốc thời gian và hỏi đáp ngay dưới bài học.
+
+14
+00:01:49,572 --> 00:02:09,647
+Với khóa miễn phí, bấm Đăng ký học miễn phí. Học xong mỗi bài, bấm Đánh dấu hoàn thành để cập nhật tiến độ.
+
+15
+00:02:09,647 --> 00:02:19,361
+Bước 5: làm bài kiểm tra cuối khóa. Bài làm có đồng hồ đếm giờ và được chấm điểm ở máy chủ.
+
+16
+00:02:19,361 --> 00:02:24,477
+Bấm Nộp bài. Khi đạt, hệ thống tự cấp chứng chỉ có mã riêng.
+
+17
+00:02:24,477 --> 00:02:31,082
+Trang Chứng chỉ của tôi cho phép tải chứng chỉ PDF có mã QR để gửi nhà tuyển dụng.
+
+18
+00:02:31,082 --> 00:02:38,596
+Bất kỳ ai cũng có thể quét mã QR hoặc nhập mã để xác minh chứng chỉ là thật, do EduViet cấp.
+
+19
+00:02:38,596 --> 00:02:49,716
+Bước 6: học theo lớp. Ngoài tự học qua video, EduViet có lớp trực tuyến qua Zoom, Google Meet và lớp học tại trung tâm. Lọc theo hình thức học để xem các lớp.
+
+20
+00:02:49,716 --> 00:02:58,140
+Mở khóa học theo lớp. Mục Lịch khai giảng cho biết mỗi lớp học vào buổi nào, ngày khai giảng và số chỗ còn trống.
+
+21
+00:02:58,140 --> 00:03:06,649
+Chọn lớp phù hợp với thời gian của mình, bấm Đăng ký lớp rồi thanh toán như khóa học thông thường.
+
+22
+00:03:06,649 --> 00:03:17,759
+Trang Lịch học liệt kê các buổi học, phòng học trực tuyến và đếm ngược tới buổi tiếp theo. Đến giờ, bấm Vào lớp để mở phòng học và được điểm danh tự động.
+
+23
+00:03:17,759 --> 00:03:25,561
+Học viên tải lịch học về điện thoại, xem thông báo của lớp và nhắn tin cho giảng viên ngay trên trang này.
+
+24
+00:03:25,561 --> 00:03:33,081
+Bận lịch? Trước ngày khai giảng, học viên tự chuyển sang lớp khác còn chỗ mà không cần liên hệ trung tâm.
+
+25
+00:03:33,081 --> 00:03:42,689
+Bước 7: điểm thưởng. Học viên điểm danh mỗi ngày, mua khóa học hoặc giới thiệu bạn bè để tích điểm, rồi dùng điểm trừ tiền khi thanh toán.
+
+26
+00:03:42,689 --> 00:03:52,406
+Chuông thông báo ở góc trên báo ngay các sự kiện như thanh toán, chứng chỉ, lịch học mà không cần tải lại trang.
+
+27
+00:03:52,406 --> 00:04:02,534
+Cần hỗ trợ, học viên bấm Chat với tư vấn viên ở góc phải, nhập câu hỏi và nhận trả lời trực tiếp.
+
+28
+00:04:02,534 --> 00:04:10,367
+Học viên. Tìm nhanh, học linh hoạt theo video hoặc theo lớp, có chứng chỉ xác minh và tiết kiệm nhờ điểm thưởng
+
+29
+00:04:10,367 --> 00:04:19,466
+Hướng dẫn sử dụng cho Giảng viên. Đăng nhập, soạn khóa học, gửi duyệt, theo dõi học viên, doanh thu, quản lý lớp học và điểm danh
+
+30
+00:04:19,466 --> 00:04:29,681
+Bước 1: đăng nhập. Mở trang Đăng nhập, nhập email và mật khẩu tài khoản giảng viên.
+
+31
+00:04:29,681 --> 00:04:36,885
+Trang Tổng quan giảng dạy cho biết số học viên, doanh thu, đánh giá và biểu đồ doanh thu 12 tháng.
+
+32
+00:04:36,885 --> 00:04:45,149
+Bước 2: tạo khóa học mới. Vào mục Khóa học, bấm Tạo khóa học, nhập tên và chọn danh mục.
+
+33
+00:04:45,149 --> 00:04:51,462
+Bấm Tạo và soạn nội dung. Khóa học mới ở trạng thái Nháp, chưa hiển thị công khai.
+
+34
+00:04:51,462 --> 00:05:02,921
+Bước 3: soạn nội dung. Ở thẻ Chương và bài học, thêm chương, rồi thêm bài học với video tải lên hoặc đường dẫn video.
+
+35
+00:05:02,921 --> 00:05:16,334
+Ở thẻ Bài kiểm tra, giảng viên tạo câu hỏi và đáp án. Bài kiểm tra dùng để xét cấp chứng chỉ.
+
+36
+00:05:16,334 --> 00:05:25,937
+Bước 4: bấm Gửi duyệt. Hệ thống tự kiểm tra và nhắc phần còn thiếu, như mô tả hay ảnh đại diện, trước khi chuyển cho quản trị viên.
+
+37
+00:05:25,937 --> 00:05:34,952
+Bước 5: theo dõi học viên. Mục Học viên cho biết ai đang học khóa nào, tiến độ đến đâu và bài nào hay bị bỏ dở.
+
+38
+00:05:34,952 --> 00:05:41,567
+Mục Hỏi đáp tập hợp câu hỏi của học viên theo từng bài học để giảng viên trả lời.
+
+39
+00:05:41,567 --> 00:05:50,575
+Bước 6: doanh thu. Sổ thu nhập ghi rõ từng khoản, phần chia sẻ và số dư; giảng viên gửi yêu cầu rút tiền ngay tại đây.
+
+40
+00:05:50,575 --> 00:05:58,381
+Hồ sơ giảng viên gồm kinh nghiệm, chuyên môn và chứng nhận, hiển thị công khai để tăng uy tín với học viên.
+
+41
+00:05:58,381 --> 00:06:09,935
+Bước 7: dạy theo lớp. Đăng xuất, rồi đăng nhập tài khoản giảng viên dạy lớp trực tuyến của Trung tâm Anh ngữ Mekong.
+
+42
+00:06:09,935 --> 00:06:20,149
+Mở khóa Luyện nói IELTS Speaking, chọn thẻ Lớp học. Mỗi lớp có ngày khai giảng, sĩ số, số học viên tối thiểu và các buổi học kèm link phòng học.
+
+43
+00:06:20,149 --> 00:06:33,665
+Bấm Tạo lớp mới, nhập tên lớp, sĩ số tối đa và số học viên tối thiểu. Đủ số tối thiểu thì lớp tự mở; đến hạn chưa đủ, lớp vẫn mở hoặc tự hủy và hoàn tiền tùy giảng viên chọn.
+
+44
+00:06:33,665 --> 00:06:40,969
+Bấm Tạo nhiều buổi để xếp lịch cả khóa một lần, dùng chung một link phòng học Zoom.
+
+45
+00:06:40,969 --> 00:06:53,281
+Bấm Học viên ở mỗi lớp để xem danh sách và điểm danh từng buổi. Học viên vào lớp bằng nút Vào lớp được điểm danh tự động; giảng viên đánh dấu tay cho người học trực tiếp.
+
+46
+00:06:53,281 --> 00:07:04,197
+Bấm Gửi thông báo cho lớp: học viên nhận ngay trên trang Lịch học và qua chuông thông báo.
+
+47
+00:07:04,197 --> 00:07:12,267
+Giảng viên. Chủ động soạn và bán khóa học, quản lý lớp và điểm danh, nắm tiến độ học viên, doanh thu minh bạch
+
+48
+00:07:12,267 --> 00:07:22,049
+Hướng dẫn sử dụng cho Quản trị viên. Đăng nhập, tổng quan, duyệt khóa học, lớp học, chat tư vấn, người dùng, báo cáo, nhật ký và cài đặt
+
+49
+00:07:22,049 --> 00:07:33,110
+Bước 1: đăng nhập bằng tài khoản quản trị viên. Hệ thống tự chuyển tới khu vực Quản trị.
+
+50
+00:07:33,110 --> 00:07:42,410
+Trang Tổng quan hệ thống hiển thị doanh thu, người dùng, khóa học. Huy hiệu đỏ trên menu báo số việc cần xử lý, cập nhật tức thì.
+
+51
+00:07:42,410 --> 00:07:52,298
+Bước 2: duyệt khóa học. Mục Khóa học liệt kê các khóa đang chờ duyệt; quản trị viên xem nội dung rồi bấm Duyệt hoặc Từ chối kèm lý do.
+
+52
+00:07:52,298 --> 00:07:57,405
+Bấm Duyệt: khóa học được xuất bản và hiện ngay trên trang công khai.
+
+53
+00:07:57,405 --> 00:08:07,899
+Mục Lớp học giúp theo dõi sĩ số mọi lớp, lọc theo hình thức học và hủy lớp kèm lý do khi cần; học viên được báo và hoàn tiền tự động.
+
+54
+00:08:07,899 --> 00:08:16,325
+Bước 3: chat tư vấn. Tin nhắn của khách và học viên đến ngay theo thời gian thực. Chọn cuộc trò chuyện để trả lời.
+
+55
+00:08:16,325 --> 00:08:27,246
+Nhập câu trả lời và bấm Gửi; học viên nhận được ngay trên khung chat của mình.
+
+56
+00:08:27,246 --> 00:08:35,029
+Bước 4: quản lý người dùng. Tìm theo tên hoặc email, khóa tài khoản, phân vai trò và xác minh giảng viên.
+
+57
+00:08:35,029 --> 00:08:44,391
+Mục Đơn hàng và Hoàn tiền giúp tra cứu giao dịch, xử lý yêu cầu hoàn tiền của học viên.
+
+58
+00:08:44,391 --> 00:08:52,930
+Bước 5: báo cáo thống kê. Chọn khoảng thời gian để xem doanh thu theo tháng, khóa học bán chạy và tỷ lệ hoàn thành.
+
+59
+00:08:52,930 --> 00:08:58,389
+Bấm Xuất CSV để tải số liệu về và xử lý tiếp bằng Excel.
+
+60
+00:08:58,389 --> 00:09:05,899
+Bước 6: Nhật ký ghi lại mọi thao tác của quản trị viên: ai làm gì, lúc nào, để dễ kiểm tra.
+
+61
+00:09:05,899 --> 00:09:15,192
+Trang Cài đặt cho phép đổi chính sách như số ngày hoàn tiền, điểm thưởng, chat tư vấn. Thay đổi áp dụng ngay, không cần khởi động lại.
+
+62
+00:09:15,192 --> 00:09:21,242
+Quản trị viên. Vận hành tập trung, không bỏ sót việc, quyết định dựa trên số liệu

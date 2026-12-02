@@ -1,0 +1,186 @@
+[
+ {
+  "slide": 1,
+  "tep_goc": "Slide 1 · Tiêu đề.m4a",
+  "ten_tep_khac_slide": false,
+  "giay": 33.0,
+  "cat_vap": [],
+  "bo_giay": 1.2,
+  "khop": 0.88
+ },
+ {
+  "slide": 2,
+  "tep_goc": "Slide 2 · Nội dung trình bày.m4a",
+  "ten_tep_khac_slide": false,
+  "giay": 28.2,
+  "cat_vap": [
+   "\"kết quả kiểm tra, | kiểm thử\" bỏ \"kiểm tra,\""
+  ],
+  "bo_giay": 3.6,
+  "khop": 0.99
+ },
+ {
+  "slide": 3,
+  "tep_goc": "Slide 3 · Lý do và mục tiêu.m4a",
+  "ten_tep_khac_slide": false,
+  "giay": 38.8,
+  "cat_vap": [
+   "\"trước khi sản xuất, | trước khi xuất bản\" bỏ lần đọc nhầm"
+  ],
+  "bo_giay": 3.0,
+  "khop": 0.91
+ },
+ {
+  "slide": 4,
+  "tep_goc": "Slide 4 · Công nghệ và kiến trúc tổng thể.m4a",
+  "ten_tep_khac_slide": false,
+  "giay": 53.4,
+  "cat_vap": [],
+  "bo_giay": 2.0,
+  "khop": 0.79
+ },
+ {
+  "slide": 5,
+  "tep_goc": "Slide 6 · Chức năng theo 4 vai trò.m4a",
+  "ten_tep_khac_slide": true,
+  "giay": 50.2,
+  "cat_vap": [],
+  "bo_giay": 1.5,
+  "khop": 0.86
+ },
+ {
+  "slide": 6,
+  "tep_goc": "Slide 5 · Clean Architecture.m4a",
+  "ten_tep_khac_slide": true,
+  "giay": 46.8,
+  "cat_vap": [],
+  "bo_giay": 1.2,
+  "khop": 0.94
+ },
+ {
+  "slide": 7,
+  "tep_goc": "Slide 8 · Soạn và chia sẻ khóa học.m4a",
+  "ten_tep_khac_slide": true,
+  "giay": 50.9,
+  "cat_vap": [],
+  "bo_giay": 2.2,
+  "khop": 0.9
+ },
+ {
+  "slide": 8,
+  "tep_goc": "Slide 7 · Cơ sở dữ liệu.m4a",
+  "ten_tep_khac_slide": true,
+  "giay": 34.3,
+  "cat_vap": [],
+  "bo_giay": 0.8,
+  "khop": 0.95
+ },
+ {
+  "slide": 9,
+  "tep_goc": "Slide 9 · Mua khóa học và thanh toán.m4a",
+  "ten_tep_khac_slide": false,
+  "giay": 43.9,
+  "cat_vap": [
+   "\"giá luôn được tính tại máy chủ, tính ở lại, | lại ở máy chủ\" bỏ đoạn vấp"
+  ],
+  "bo_giay": 2.7,
+  "khop": 0.9
+ },
+ {
+  "slide": 10,
+  "tep_goc": "Slide 10 · Học trực tuyến và chứng chỉ.m4a",
+  "ten_tep_khac_slide": false,
+  "giay": 33.6,
+  "cat_vap": [],
+  "bo_giay": 0.9,
+  "khop": 0.95
+ },
+ {
+  "slide": 11,
+  "tep_goc": "Slide 12 · Khóa học theo lớp và đơn vị liên kết.m4a",
+  "ten_tep_khac_slide": true,
+  "giay": 26.5,
+  "cat_vap": [
+   "\"Để có thể đổi thành mã giảm giá hoặc trừ, | Điểm có thể đổi...\" bỏ lần đọc đầu",
+   "\"nếu đơn bị đơn hủy\" bỏ chữ \"đơn\" thứ hai"
+  ],
+  "bo_giay": 4.8,
+  "khop": 0.75
+ },
+ {
+  "slide": 12,
+  "tep_goc": "Slide 11 · Điểm thưởng.m4a",
+  "ten_tep_khac_slide": true,
+  "giay": 41.9,
+  "cat_vap": [],
+  "bo_giay": 2.3,
+  "khop": 0.94
+ },
+ {
+  "slide": 13,
+  "tep_goc": "Slide 13 · Tương tác thời gian thực và hồ sơ năng lực.m4a",
+  "ten_tep_khac_slide": false,
+  "giay": 39.5,
+  "cat_vap": [],
+  "bo_giay": 2.4,
+  "khop": 0.95
+ },
+ {
+  "slide": 14,
+  "tep_goc": "Slide 14 · Tìm kiếm thông minh và báo cáo thống kê.m4a",
+  "ten_tep_khac_slide": false,
+  "giay": 42.9,
+  "cat_vap": [
+   "\"thuyết trình hoặc dịch thống, học, | hệ thống vẫn\" bỏ đoạn vấp"
+  ],
+  "bo_giay": 4.1,
+  "khop": 0.88
+ },
+ {
+  "slide": 15,
+  "tep_goc": "Slide 15 · Tính năng nổi bật theo từng vai trò.m4a",
+  "ten_tep_khac_slide": false,
+  "giay": 64.7,
+  "cat_vap": [
+   "\"và có số, | có sổ thu nhập\" bỏ lần đọc nhầm"
+  ],
+  "bo_giay": 2.8,
+  "khop": 0.84
+ },
+ {
+  "slide": 16,
+  "tep_goc": "Slide 16 · Bảo mật.m4a",
+  "ten_tep_khac_slide": false,
+  "giay": 41.0,
+  "cat_vap": [],
+  "bo_giay": 1.7,
+  "khop": 0.89
+ },
+ {
+  "slide": 17,
+  "tep_goc": "Slide 17 · Kiểm thử và số liệu.m4a",
+  "ten_tep_khac_slide": false,
+  "giay": 33.4,
+  "cat_vap": [],
+  "bo_giay": 1.4,
+  "khop": 0.94
+ },
+ {
+  "slide": 18,
+  "tep_goc": "Slide 18 · Đa thiết bị, triển khai, GitHub.m4a",
+  "ten_tep_khac_slide": false,
+  "giay": 28.3,
+  "cat_vap": [],
+  "bo_giay": 1.0,
+  "khop": 0.91
+ },
+ {
+  "slide": 19,
+  "tep_goc": "Slide 19 · Kết luận.m4a",
+  "ten_tep_khac_slide": false,
+  "giay": 48.4,
+  "cat_vap": [],
+  "bo_giay": 1.3,
+  "khop": 0.94
+ }
+]

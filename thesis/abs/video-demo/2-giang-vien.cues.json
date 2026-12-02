@@ -1,0 +1,97 @@
+[
+ {
+  "start": 3551,
+  "end": 12656,
+  "text": "Hướng dẫn sử dụng cho Giảng viên. Đăng nhập, soạn khóa học, gửi duyệt, theo dõi học viên, doanh thu, quản lý lớp học và điểm danh"
+ },
+ {
+  "start": 12656,
+  "end": 22876,
+  "text": "Bước 1: đăng nhập. Mở trang Đăng nhập, nhập email và mật khẩu tài khoản giảng viên."
+ },
+ {
+  "start": 22876,
+  "end": 30084,
+  "text": "Trang Tổng quan giảng dạy cho biết số học viên, doanh thu, đánh giá và biểu đồ doanh thu 12 tháng."
+ },
+ {
+  "start": 30084,
+  "end": 38353,
+  "text": "Bước 2: tạo khóa học mới. Vào mục Khóa học, bấm Tạo khóa học, nhập tên và chọn danh mục."
+ },
+ {
+  "start": 38353,
+  "end": 44670,
+  "text": "Bấm Tạo và soạn nội dung. Khóa học mới ở trạng thái Nháp, chưa hiển thị công khai."
+ },
+ {
+  "start": 44670,
+  "end": 56135,
+  "text": "Bước 3: soạn nội dung. Ở thẻ Chương và bài học, thêm chương, rồi thêm bài học với video tải lên hoặc đường dẫn video."
+ },
+ {
+  "start": 56135,
+  "end": 69556,
+  "text": "Ở thẻ Bài kiểm tra, giảng viên tạo câu hỏi và đáp án. Bài kiểm tra dùng để xét cấp chứng chỉ."
+ },
+ {
+  "start": 69556,
+  "end": 79164,
+  "text": "Bước 4: bấm Gửi duyệt. Hệ thống tự kiểm tra và nhắc phần còn thiếu, như mô tả hay ảnh đại diện, trước khi chuyển cho quản trị viên."
+ },
+ {
+  "start": 79164,
+  "end": 88185,
+  "text": "Bước 5: theo dõi học viên. Mục Học viên cho biết ai đang học khóa nào, tiến độ đến đâu và bài nào hay bị bỏ dở."
+ },
+ {
+  "start": 88185,
+  "end": 94803,
+  "text": "Mục Hỏi đáp tập hợp câu hỏi của học viên theo từng bài học để giảng viên trả lời."
+ },
+ {
+  "start": 94803,
+  "end": 103816,
+  "text": "Bước 6: doanh thu. Sổ thu nhập ghi rõ từng khoản, phần chia sẻ và số dư; giảng viên gửi yêu cầu rút tiền ngay tại đây."
+ },
+ {
+  "start": 103816,
+  "end": 111627,
+  "text": "Hồ sơ giảng viên gồm kinh nghiệm, chuyên môn và chứng nhận, hiển thị công khai để tăng uy tín với học viên."
+ },
+ {
+  "start": 111627,
+  "end": 123187,
+  "text": "Bước 7: dạy theo lớp. Đăng xuất, rồi đăng nhập tài khoản giảng viên dạy lớp trực tuyến của Trung tâm Anh ngữ Mekong."
+ },
+ {
+  "start": 123187,
+  "end": 133407,
+  "text": "Mở khóa Luyện nói IELTS Speaking, chọn thẻ Lớp học. Mỗi lớp có ngày khai giảng, sĩ số, số học viên tối thiểu và các buổi học kèm link phòng học."
+ },
+ {
+  "start": 133407,
+  "end": 146931,
+  "text": "Bấm Tạo lớp mới, nhập tên lớp, sĩ số tối đa và số học viên tối thiểu. Đủ số tối thiểu thì lớp tự mở; đến hạn chưa đủ, lớp vẫn mở hoặc tự hủy và hoàn tiền tùy giảng viên chọn."
+ },
+ {
+  "start": 146931,
+  "end": 154239,
+  "text": "Bấm Tạo nhiều buổi để xếp lịch cả khóa một lần, dùng chung một link phòng học Zoom."
+ },
+ {
+  "start": 154239,
+  "end": 166558,
+  "text": "Bấm Học viên ở mỗi lớp để xem danh sách và điểm danh từng buổi. Học viên vào lớp bằng nút Vào lớp được điểm danh tự động; giảng viên đánh dấu tay cho người học trực tiếp."
+ },
+ {
+  "start": 166558,
+  "end": 177480,
+  "text": "Bấm Gửi thông báo cho lớp: học viên nhận ngay trên trang Lịch học và qua chuông thông báo."
+ },
+ {
+  "start": 177480,
+  "end": 185632,
+  "text": "Giảng viên. Chủ động soạn và bán khóa học, quản lý lớp và điểm danh, nắm tiến độ học viên, doanh thu minh bạch"
+ }
+]

@@ -5,7 +5,10 @@ Bài thuyết trình đồ án **Xây dựng website chia sẻ khóa học trự
 | Tệp | Nội dung |
 | --- | --- |
 | `ThuyetTrinh_PhamHoangDuy_170125375.pptx` | 19 slide, không âm thanh, không tự chuyển slide. Lời trình bày của từng slide nằm trong ghi chú (Notes), xem ở Presenter View |
+| `ThuyetTrinh_PhamHoangDuy_170125375_CoTieng.pptx` | Bản có lời trình bày thu âm (khoảng 13 phút): mỗi slide tự phát tiếng khi mở, ẩn biểu tượng loa, tự chuyển slide 1 giây sau khi đọc xong (bấm chuột để chuyển sớm). Âm thanh lấy từ `thuyet-minh-slide/` |
+| `thuyet-minh-slide/` | Lời trình bày từng slide (`slide-NN.m4a`) đã cắt chỗ vấp, lặp từ, khoảng lặng thừa và chuẩn hóa âm lượng; `danh-sach.json` ghi tệp gốc, thời lượng, chỗ đã cắt. Tạo lại: `python thesis/abs/ghep_tieng_slide.py` rồi `powershell -File thesis/abs/chen_tieng_slide.ps1` (ghi âm gốc ở `thesis/pdf/ghi am/`) |
 | `LoiTrinhBay_PhamHoangDuy_170125375.docx` | Lời trình bày từng slide để in ra đọc, kèm bảng thời lượng (tổng khoảng 17 phút) |
+| [`video-demo/`](video-demo/README.md) | Video demo hướng dẫn sử dụng theo 3 vai trò (học viên, giảng viên, quản trị viên), phụ đề tiếng Việt, kèm lời đọc để thu âm |
 | `ThuyetTrinh_PhamHoangDuy_170125375.mp4` | Video bản cũ ngày 18/11/2026 (15 slide, có giọng thuyết minh), chưa có các chức năng mở rộng |
 
 ## Bố cục slide

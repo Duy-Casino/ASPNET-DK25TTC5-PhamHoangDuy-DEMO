@@ -1,0 +1,59 @@
+1
+00:00:00,000 --> 00:00:09,767
+Hướng dẫn sử dụng cho Quản trị viên. Đăng nhập, tổng quan, duyệt khóa học, lớp học, chat tư vấn, người dùng, báo cáo, nhật ký và cài đặt
+
+2
+00:00:09,767 --> 00:00:20,833
+Bước 1: đăng nhập bằng tài khoản quản trị viên. Hệ thống tự chuyển tới khu vực Quản trị.
+
+3
+00:00:20,833 --> 00:00:30,133
+Trang Tổng quan hệ thống hiển thị doanh thu, người dùng, khóa học. Huy hiệu đỏ trên menu báo số việc cần xử lý, cập nhật tức thì.
+
+4
+00:00:30,133 --> 00:00:40,033
+Bước 2: duyệt khóa học. Mục Khóa học liệt kê các khóa đang chờ duyệt; quản trị viên xem nội dung rồi bấm Duyệt hoặc Từ chối kèm lý do.
+
+5
+00:00:40,033 --> 00:00:45,133
+Bấm Duyệt: khóa học được xuất bản và hiện ngay trên trang công khai.
+
+6
+00:00:45,133 --> 00:00:55,633
+Mục Lớp học giúp theo dõi sĩ số mọi lớp, lọc theo hình thức học và hủy lớp kèm lý do khi cần; học viên được báo và hoàn tiền tự động.
+
+7
+00:00:55,633 --> 00:01:04,067
+Bước 3: chat tư vấn. Tin nhắn của khách và học viên đến ngay theo thời gian thực. Chọn cuộc trò chuyện để trả lời.
+
+8
+00:01:04,067 --> 00:01:14,967
+Nhập câu trả lời và bấm Gửi; học viên nhận được ngay trên khung chat của mình.
+
+9
+00:01:14,967 --> 00:01:23,200
+Bước 4: quản lý người dùng. Tìm theo tên hoặc email, khóa tài khoản, phân vai trò và xác minh giảng viên.
+
+10
+00:01:23,200 --> 00:01:32,567
+Mục Đơn hàng và Hoàn tiền giúp tra cứu giao dịch, xử lý yêu cầu hoàn tiền của học viên.
+
+11
+00:01:32,567 --> 00:01:41,967
+Bước 5: báo cáo thống kê. Chọn khoảng thời gian để xem doanh thu theo tháng, khóa học bán chạy và tỷ lệ hoàn thành.
+
+12
+00:01:41,967 --> 00:01:47,433
+Bấm Xuất CSV để tải số liệu về và xử lý tiếp bằng Excel.
+
+13
+00:01:47,433 --> 00:01:54,933
+Bước 6: Nhật ký ghi lại mọi thao tác của quản trị viên: ai làm gì, lúc nào, để dễ kiểm tra.
+
+14
+00:01:54,933 --> 00:02:04,233
+Trang Cài đặt cho phép đổi chính sách như số ngày hoàn tiền, điểm thưởng, chat tư vấn. Thay đổi áp dụng ngay, không cần khởi động lại.
+
+15
+00:02:04,233 --> 00:02:10,300
+Quản trị viên. Vận hành tập trung, không bỏ sót việc, quyết định dựa trên số liệu

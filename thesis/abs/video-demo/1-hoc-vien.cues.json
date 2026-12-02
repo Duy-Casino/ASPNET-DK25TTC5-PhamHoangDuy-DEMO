@@ -1,0 +1,142 @@
+[
+ {
+  "start": 3246,
+  "end": 12358,
+  "text": "Hướng dẫn sử dụng cho Học viên. Đăng ký tài khoản, tìm kiếm, mua khóa học, học trực tuyến, chứng chỉ, học theo lớp và điểm thưởng"
+ },
+ {
+  "start": 12358,
+  "end": 20488,
+  "text": "Đây là trang chủ EduViet. Khách có thể xem các khóa học nổi bật, danh mục và giảng viên mà không cần đăng nhập."
+ },
+ {
+  "start": 20488,
+  "end": 32683,
+  "text": "Bước 1: tạo tài khoản. Bấm nút Đăng ký học ở góc trên, nhập họ tên, email và mật khẩu."
+ },
+ {
+  "start": 32683,
+  "end": 39012,
+  "text": "Bấm Đăng ký. Tài khoản được tạo và đăng nhập ngay, tên học viên hiện ở góc phải."
+ },
+ {
+  "start": 39012,
+  "end": 48326,
+  "text": "Bước 2: tìm khóa học. Mở ô tìm kiếm và gõ không dấu, ví dụ “thuyet trinh”. Hệ thống gợi ý ngay khóa học, giảng viên phù hợp."
+ },
+ {
+  "start": 48326,
+  "end": 58842,
+  "text": "Nhấn Enter để xem kết quả. Dù gõ không dấu, khóa “Kỹ năng thuyết trình chuyên nghiệp” vẫn được tìm thấy. Bên trái là bộ lọc theo lĩnh vực, trình độ, giá."
+ },
+ {
+  "start": 58842,
+  "end": 66996,
+  "text": "Bước 3: xem chi tiết khóa học: mục tiêu, nội dung từng chương, thông tin giảng viên và đánh giá của học viên trước."
+ },
+ {
+  "start": 66996,
+  "end": 73463,
+  "text": "Bấm Thêm vào giỏ hàng, sau đó mở giỏ hàng và chọn Thanh toán."
+ },
+ {
+  "start": 73463,
+  "end": 81589,
+  "text": "Ở trang thanh toán, nhập mã giảm giá CHAOBANMOI rồi bấm Áp dụng. Giá được tính lại ở máy chủ nên luôn chính xác."
+ },
+ {
+  "start": 81589,
+  "end": 88508,
+  "text": "Chọn cổng thanh toán. Bản demo dùng kênh thử nghiệm, chưa thu tiền thật. Bấm Đặt hàng và thanh toán."
+ },
+ {
+  "start": 88508,
+  "end": 95119,
+  "text": "Thanh toán thành công. Học viên được ghi danh tự động và nhận email xác nhận kèm biên nhận."
+ },
+ {
+  "start": 95119,
+  "end": 103233,
+  "text": "Bước 4: vào học. Bấm Vào học ngay để mở trang học viên, nơi tổng hợp các khóa đã mua và tiến độ học."
+ },
+ {
+  "start": 103233,
+  "end": 112841,
+  "text": "Trình học video lưu lại vị trí đang xem, hỗ trợ phụ đề, đổi tốc độ, ghi chú theo mốc thời gian và hỏi đáp ngay dưới bài học."
+ },
+ {
+  "start": 112842,
+  "end": 132922,
+  "text": "Với khóa miễn phí, bấm Đăng ký học miễn phí. Học xong mỗi bài, bấm Đánh dấu hoàn thành để cập nhật tiến độ."
+ },
+ {
+  "start": 132922,
+  "end": 142638,
+  "text": "Bước 5: làm bài kiểm tra cuối khóa. Bài làm có đồng hồ đếm giờ và được chấm điểm ở máy chủ."
+ },
+ {
+  "start": 142638,
+  "end": 147755,
+  "text": "Bấm Nộp bài. Khi đạt, hệ thống tự cấp chứng chỉ có mã riêng."
+ },
+ {
+  "start": 147755,
+  "end": 154362,
+  "text": "Trang Chứng chỉ của tôi cho phép tải chứng chỉ PDF có mã QR để gửi nhà tuyển dụng."
+ },
+ {
+  "start": 154362,
+  "end": 161877,
+  "text": "Bất kỳ ai cũng có thể quét mã QR hoặc nhập mã để xác minh chứng chỉ là thật, do EduViet cấp."
+ },
+ {
+  "start": 161877,
+  "end": 173000,
+  "text": "Bước 6: học theo lớp. Ngoài tự học qua video, EduViet có lớp trực tuyến qua Zoom, Google Meet và lớp học tại trung tâm. Lọc theo hình thức học để xem các lớp."
+ },
+ {
+  "start": 173000,
+  "end": 181426,
+  "text": "Mở khóa học theo lớp. Mục Lịch khai giảng cho biết mỗi lớp học vào buổi nào, ngày khai giảng và số chỗ còn trống."
+ },
+ {
+  "start": 181426,
+  "end": 189937,
+  "text": "Chọn lớp phù hợp với thời gian của mình, bấm Đăng ký lớp rồi thanh toán như khóa học thông thường."
+ },
+ {
+  "start": 189937,
+  "end": 201049,
+  "text": "Trang Lịch học liệt kê các buổi học, phòng học trực tuyến và đếm ngược tới buổi tiếp theo. Đến giờ, bấm Vào lớp để mở phòng học và được điểm danh tự động."
+ },
+ {
+  "start": 201049,
+  "end": 208853,
+  "text": "Học viên tải lịch học về điện thoại, xem thông báo của lớp và nhắn tin cho giảng viên ngay trên trang này."
+ },
+ {
+  "start": 208853,
+  "end": 216374,
+  "text": "Bận lịch? Trước ngày khai giảng, học viên tự chuyển sang lớp khác còn chỗ mà không cần liên hệ trung tâm."
+ },
+ {
+  "start": 216374,
+  "end": 225985,
+  "text": "Bước 7: điểm thưởng. Học viên điểm danh mỗi ngày, mua khóa học hoặc giới thiệu bạn bè để tích điểm, rồi dùng điểm trừ tiền khi thanh toán."
+ },
+ {
+  "start": 225985,
+  "end": 235704,
+  "text": "Chuông thông báo ở góc trên báo ngay các sự kiện như thanh toán, chứng chỉ, lịch học mà không cần tải lại trang."
+ },
+ {
+  "start": 235704,
+  "end": 245834,
+  "text": "Cần hỗ trợ, học viên bấm Chat với tư vấn viên ở góc phải, nhập câu hỏi và nhận trả lời trực tiếp."
+ },
+ {
+  "start": 245834,
+  "end": 253703,
+  "text": "Học viên. Tìm nhanh, học linh hoạt theo video hoặc theo lớp, có chứng chỉ xác minh và tiết kiệm nhờ điểm thưởng"
+ }
+]

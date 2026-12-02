@@ -1,0 +1,77 @@
+[
+ {
+  "start": 3020,
+  "end": 12821,
+  "text": "Hướng dẫn sử dụng cho Quản trị viên. Đăng nhập, tổng quan, duyệt khóa học, lớp học, chat tư vấn, người dùng, báo cáo, nhật ký và cài đặt"
+ },
+ {
+  "start": 12821,
+  "end": 23902,
+  "text": "Bước 1: đăng nhập bằng tài khoản quản trị viên. Hệ thống tự chuyển tới khu vực Quản trị."
+ },
+ {
+  "start": 23902,
+  "end": 33220,
+  "text": "Trang Tổng quan hệ thống hiển thị doanh thu, người dùng, khóa học. Huy hiệu đỏ trên menu báo số việc cần xử lý, cập nhật tức thì."
+ },
+ {
+  "start": 33220,
+  "end": 43126,
+  "text": "Bước 2: duyệt khóa học. Mục Khóa học liệt kê các khóa đang chờ duyệt; quản trị viên xem nội dung rồi bấm Duyệt hoặc Từ chối kèm lý do."
+ },
+ {
+  "start": 43126,
+  "end": 48243,
+  "text": "Bấm Duyệt: khóa học được xuất bản và hiện ngay trên trang công khai."
+ },
+ {
+  "start": 48243,
+  "end": 58756,
+  "text": "Mục Lớp học giúp theo dõi sĩ số mọi lớp, lọc theo hình thức học và hủy lớp kèm lý do khi cần; học viên được báo và hoàn tiền tự động."
+ },
+ {
+  "start": 58756,
+  "end": 67198,
+  "text": "Bước 3: chat tư vấn. Tin nhắn của khách và học viên đến ngay theo thời gian thực. Chọn cuộc trò chuyện để trả lời."
+ },
+ {
+  "start": 67198,
+  "end": 78140,
+  "text": "Nhập câu trả lời và bấm Gửi; học viên nhận được ngay trên khung chat của mình."
+ },
+ {
+  "start": 78140,
+  "end": 85937,
+  "text": "Bước 4: quản lý người dùng. Tìm theo tên hoặc email, khóa tài khoản, phân vai trò và xác minh giảng viên."
+ },
+ {
+  "start": 85937,
+  "end": 95317,
+  "text": "Mục Đơn hàng và Hoàn tiền giúp tra cứu giao dịch, xử lý yêu cầu hoàn tiền của học viên."
+ },
+ {
+  "start": 95317,
+  "end": 103872,
+  "text": "Bước 5: báo cáo thống kê. Chọn khoảng thời gian để xem doanh thu theo tháng, khóa học bán chạy và tỷ lệ hoàn thành."
+ },
+ {
+  "start": 103872,
+  "end": 109341,
+  "text": "Bấm Xuất CSV để tải số liệu về và xử lý tiếp bằng Excel."
+ },
+ {
+  "start": 109341,
+  "end": 116865,
+  "text": "Bước 6: Nhật ký ghi lại mọi thao tác của quản trị viên: ai làm gì, lúc nào, để dễ kiểm tra."
+ },
+ {
+  "start": 116865,
+  "end": 126175,
+  "text": "Trang Cài đặt cho phép đổi chính sách như số ngày hoàn tiền, điểm thưởng, chat tư vấn. Thay đổi áp dụng ngay, không cần khởi động lại."
+ },
+ {
+  "start": 126175,
+  "end": 132230,
+  "text": "Quản trị viên. Vận hành tập trung, không bỏ sót việc, quyết định dựa trên số liệu"
+ }
+]

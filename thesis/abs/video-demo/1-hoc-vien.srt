@@ -1,0 +1,111 @@
+1
+00:00:00,000 --> 00:00:09,110
+Hướng dẫn sử dụng cho Học viên. Đăng ký tài khoản, tìm kiếm, mua khóa học, học trực tuyến, chứng chỉ, học theo lớp và điểm thưởng
+
+2
+00:00:09,110 --> 00:00:17,238
+Đây là trang chủ EduViet. Khách có thể xem các khóa học nổi bật, danh mục và giảng viên mà không cần đăng nhập.
+
+3
+00:00:17,238 --> 00:00:29,430
+Bước 1: tạo tài khoản. Bấm nút Đăng ký học ở góc trên, nhập họ tên, email và mật khẩu.
+
+4
+00:00:29,430 --> 00:00:35,758
+Bấm Đăng ký. Tài khoản được tạo và đăng nhập ngay, tên học viên hiện ở góc phải.
+
+5
+00:00:35,758 --> 00:00:45,070
+Bước 2: tìm khóa học. Mở ô tìm kiếm và gõ không dấu, ví dụ “thuyet trinh”. Hệ thống gợi ý ngay khóa học, giảng viên phù hợp.
+
+6
+00:00:45,070 --> 00:00:55,584
+Nhấn Enter để xem kết quả. Dù gõ không dấu, khóa “Kỹ năng thuyết trình chuyên nghiệp” vẫn được tìm thấy. Bên trái là bộ lọc theo lĩnh vực, trình độ, giá.
+
+7
+00:00:55,584 --> 00:01:03,736
+Bước 3: xem chi tiết khóa học: mục tiêu, nội dung từng chương, thông tin giảng viên và đánh giá của học viên trước.
+
+8
+00:01:03,736 --> 00:01:10,201
+Bấm Thêm vào giỏ hàng, sau đó mở giỏ hàng và chọn Thanh toán.
+
+9
+00:01:10,201 --> 00:01:18,326
+Ở trang thanh toán, nhập mã giảm giá CHAOBANMOI rồi bấm Áp dụng. Giá được tính lại ở máy chủ nên luôn chính xác.
+
+10
+00:01:18,326 --> 00:01:25,243
+Chọn cổng thanh toán. Bản demo dùng kênh thử nghiệm, chưa thu tiền thật. Bấm Đặt hàng và thanh toán.
+
+11
+00:01:25,243 --> 00:01:31,853
+Thanh toán thành công. Học viên được ghi danh tự động và nhận email xác nhận kèm biên nhận.
+
+12
+00:01:31,853 --> 00:01:39,965
+Bước 4: vào học. Bấm Vào học ngay để mở trang học viên, nơi tổng hợp các khóa đã mua và tiến độ học.
+
+13
+00:01:39,965 --> 00:01:49,571
+Trình học video lưu lại vị trí đang xem, hỗ trợ phụ đề, đổi tốc độ, ghi chú theo mốc thời gian và hỏi đáp ngay dưới bài học.
+
+14
+00:01:49,572 --> 00:02:09,647
+Với khóa miễn phí, bấm Đăng ký học miễn phí. Học xong mỗi bài, bấm Đánh dấu hoàn thành để cập nhật tiến độ.
+
+15
+00:02:09,647 --> 00:02:19,361
+Bước 5: làm bài kiểm tra cuối khóa. Bài làm có đồng hồ đếm giờ và được chấm điểm ở máy chủ.
+
+16
+00:02:19,361 --> 00:02:24,477
+Bấm Nộp bài. Khi đạt, hệ thống tự cấp chứng chỉ có mã riêng.
+
+17
+00:02:24,477 --> 00:02:31,082
+Trang Chứng chỉ của tôi cho phép tải chứng chỉ PDF có mã QR để gửi nhà tuyển dụng.
+
+18
+00:02:31,082 --> 00:02:38,596
+Bất kỳ ai cũng có thể quét mã QR hoặc nhập mã để xác minh chứng chỉ là thật, do EduViet cấp.
+
+19
+00:02:38,596 --> 00:02:49,716
+Bước 6: học theo lớp. Ngoài tự học qua video, EduViet có lớp trực tuyến qua Zoom, Google Meet và lớp học tại trung tâm. Lọc theo hình thức học để xem các lớp.
+
+20
+00:02:49,716 --> 00:02:58,140
+Mở khóa học theo lớp. Mục Lịch khai giảng cho biết mỗi lớp học vào buổi nào, ngày khai giảng và số chỗ còn trống.
+
+21
+00:02:58,140 --> 00:03:06,649
+Chọn lớp phù hợp với thời gian của mình, bấm Đăng ký lớp rồi thanh toán như khóa học thông thường.
+
+22
+00:03:06,649 --> 00:03:17,759
+Trang Lịch học liệt kê các buổi học, phòng học trực tuyến và đếm ngược tới buổi tiếp theo. Đến giờ, bấm Vào lớp để mở phòng học và được điểm danh tự động.
+
+23
+00:03:17,759 --> 00:03:25,561
+Học viên tải lịch học về điện thoại, xem thông báo của lớp và nhắn tin cho giảng viên ngay trên trang này.
+
+24
+00:03:25,561 --> 00:03:33,081
+Bận lịch? Trước ngày khai giảng, học viên tự chuyển sang lớp khác còn chỗ mà không cần liên hệ trung tâm.
+
+25
+00:03:33,081 --> 00:03:42,689
+Bước 7: điểm thưởng. Học viên điểm danh mỗi ngày, mua khóa học hoặc giới thiệu bạn bè để tích điểm, rồi dùng điểm trừ tiền khi thanh toán.
+
+26
+00:03:42,689 --> 00:03:52,406
+Chuông thông báo ở góc trên báo ngay các sự kiện như thanh toán, chứng chỉ, lịch học mà không cần tải lại trang.
+
+27
+00:03:52,406 --> 00:04:02,534
+Cần hỗ trợ, học viên bấm Chat với tư vấn viên ở góc phải, nhập câu hỏi và nhận trả lời trực tiếp.
+
+28
+00:04:02,534 --> 00:04:10,367
+Học viên. Tìm nhanh, học linh hoạt theo video hoặc theo lớp, có chứng chỉ xác minh và tiết kiệm nhờ điểm thưởng

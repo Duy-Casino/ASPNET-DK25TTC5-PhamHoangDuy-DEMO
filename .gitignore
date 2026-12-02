@@ -44,3 +44,6 @@ blob-report/
 
 # Tệp khóa tạm của Office
 ~$*
+
+# Video demo: bản ghi thô (webm) của Playwright
+thesis/abs/video-demo/raw/
