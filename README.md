@@ -16,6 +16,7 @@
 | Video demo có tiếng | [VideoDemo_EduViet_ThuyetMinh.mp4](thesis/abs/video-demo/ban-co-tieng/VideoDemo_EduViet_ThuyetMinh.mp4) (9:29, hướng dẫn theo 3 vai trò) · [Tải về](https://github.com/Duy-Casino/ASPNET-DK25TTC5-PhamHoangDuy-DEMO/raw/main/thesis/abs/video-demo/ban-co-tieng/VideoDemo_EduViet_ThuyetMinh.mp4) |
 | Thuyết trình có tiếng | [ThuyetTrinh_PhamHoangDuy_170125375_CoTieng.pptx](thesis/abs/ThuyetTrinh_PhamHoangDuy_170125375_CoTieng.pptx) (19 slide, khoảng 13 phút) · [Tải về](https://github.com/Duy-Casino/ASPNET-DK25TTC5-PhamHoangDuy-DEMO/raw/main/thesis/abs/ThuyetTrinh_PhamHoangDuy_170125375_CoTieng.pptx) |
 | Tài liệu kỹ thuật | [PDF](thesis/pdf/tai-lieu-ky-thuat.pdf) · [HTML](thesis/html/tai-lieu-ky-thuat.html) · [Các chương (Markdown)](thesis/html/README.md) |
+| Hướng dẫn cài đặt, chạy | [setup/README.md](setup/README.md) (sơ đồ triển khai, script `run-demo.ps1`, SQL Server, Docker) · [Chạy nhanh](#3-cài-đặt-và-chạy-thử) · [Tài khoản thử](#4-tài-khoản-và-dữ-liệu-mẫu) · [Tải công cụ](soft/README.md) |
 | Repository | <https://github.com/Duy-Casino/ASPNET-DK25TTC5-PhamHoangDuy-DEMO> |
 
 Cập nhật lần cuối: **03/12/2026**. Nhật ký thay đổi xem mục [9](#9-nhật-ký-tiến-độ).
@@ -322,7 +323,7 @@ Mỗi khi hoàn thành một tính năng, thêm một dòng vào bảng này và
 | 02/12/2026 | Chấm thử báo cáo theo phiếu đánh giá và sửa: thống nhất số liệu kiểm thử (105/105 backend, 43/43 đầu cuối) ở phần Tóm tắt, số slide (19) và môi trường chạy thử (SQLite) ở Bảng 3.3; bổ sung mô tả xử lý cho Hình 2.11, 2.12 (mục 2.5.2) và lời giải thích cho 11 hình ở Chương 3. Báo cáo 91 trang, đã xuất lại `.docx`, `.doc`, PDF. |
 | 02/12/2026 | Ghép lời thuyết minh thu âm vào [video demo](thesis/abs/video-demo/README.md): script `demo-video/ghep_tieng.py` nhận dạng giọng nói, khớp 62 câu đọc với phụ đề, căn hình, tiếng, chữ theo từng câu. Đã cắt 8 chỗ vấp, lặp từ trong lời đọc. Bản có tiếng `ban-co-tieng/VideoDemo_EduViet_ThuyetMinh.mp4` dài 9 phút 29 giây. |
 | 02/12/2026 | Ghép lời trình bày thu âm vào slide: [`ThuyetTrinh_..._CoTieng.pptx`](thesis/abs/README.md) (19 slide, khoảng 13 phút, tự phát tiếng và tự chuyển slide). Ghép tệp với slide theo nội dung đọc (6 tệp bị đặt tên tráo cặp), cắt 7 chỗ vấp, lặp từ và tiếng ồn cuối tệp, chuẩn hóa âm lượng. |
-| 03/12/2026 | Bảng Thông tin sinh viên thêm liên kết truy cập nhanh: video demo có tiếng, file thuyết trình có tiếng (xem và tải về), tài liệu kỹ thuật (PDF, HTML). |
+| 03/12/2026 | Bảng Thông tin sinh viên thêm liên kết truy cập nhanh: video demo có tiếng, file thuyết trình có tiếng (xem và tải về), tài liệu kỹ thuật (PDF, HTML), hướng dẫn cài đặt và chạy. |
 
 ## 10. Hạn chế và việc còn lại
 
