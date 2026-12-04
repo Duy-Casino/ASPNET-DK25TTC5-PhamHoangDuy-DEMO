@@ -16,7 +16,7 @@ Bản PDF gộp bìa chính, bìa phụ và báo cáo: [`../pdf/BaoCao_DoAn_Pham
 | --- | --- |
 | Mở đầu | Lý do chọn đề tài, mục tiêu, đối tượng và phạm vi, phương pháp nghiên cứu |
 | Chương 1. Nghiên cứu lý thuyết | ASP.NET Core, REST, EF Core, Clean Architecture, Identity và JWT, bảo mật, cổng thanh toán, React, công cụ kiểm thử và triển khai |
-| Chương 2. Hiện thực hóa nghiên cứu | Mô tả bài toán, yêu cầu chức năng, quy tắc nghiệp vụ, mô hình CSDL (ERD, 69 bảng), use case, thiết kế xử lý, kiến trúc, cài đặt; 2.9 thiết kế các chức năng mở rộng (lớp học, đơn vị liên kết, SignalR, hồ sơ năng lực, kiểm duyệt) |
+| Chương 2. Hiện thực hóa nghiên cứu | Mô tả bài toán, yêu cầu chức năng, quy tắc nghiệp vụ, mô hình CSDL (ERD, 69 bảng), phân tích tác nhân và Use case (9 tác nhân, 27 Use case, lược đồ tổng quát, 6 đặc tả), thiết kế xử lý, kiến trúc, cài đặt; 2.9 thiết kế các chức năng mở rộng (lớp học, đơn vị liên kết, SignalR, hồ sơ năng lực, kiểm duyệt) |
 | Chương 3. Kết quả nghiên cứu | Giao diện chức năng của khách, học viên, giảng viên, quản trị viên; 3.5 các chức năng mở rộng (Hình 3.35–3.52); Swagger; điện thoại; kết quả kiểm thử (105/105 backend, 43/43 E2E) |
 | Chương 4. Kết luận và hướng phát triển | Kết quả đạt được, hạn chế, hướng phát triển |
 

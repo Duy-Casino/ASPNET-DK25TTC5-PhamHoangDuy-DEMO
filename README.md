@@ -19,7 +19,7 @@
 | Hướng dẫn cài đặt, chạy | [setup/README.md](setup/README.md) (sơ đồ triển khai, script `run-demo.ps1`, SQL Server, Docker) · [Chạy nhanh](#3-cài-đặt-và-chạy-thử) · [Tài khoản thử](#4-tài-khoản-và-dữ-liệu-mẫu) · [Tải công cụ](soft/README.md) |
 | Repository | <https://github.com/Duy-Casino/ASPNET-DK25TTC5-PhamHoangDuy-DEMO> |
 
-Cập nhật lần cuối: **03/12/2026**. Nhật ký thay đổi xem mục [9](#9-nhật-ký-tiến-độ).
+Cập nhật lần cuối: **04/12/2026**. Nhật ký thay đổi xem mục [9](#9-nhật-ký-tiến-độ).
 
 EduViet là website mua và học khóa học trực tuyến, giao diện tiếng Việt, với bốn vai trò: khách, học viên, giảng viên và quản trị viên.
 
@@ -323,6 +323,7 @@ Mỗi khi hoàn thành một tính năng, thêm một dòng vào bảng này và
 | 02/12/2026 | Chấm thử báo cáo theo phiếu đánh giá và sửa: thống nhất số liệu kiểm thử (105/105 backend, 43/43 đầu cuối) ở phần Tóm tắt, số slide (19) và môi trường chạy thử (SQLite) ở Bảng 3.3; bổ sung mô tả xử lý cho Hình 2.11, 2.12 (mục 2.5.2) và lời giải thích cho 11 hình ở Chương 3. Báo cáo 91 trang, đã xuất lại `.docx`, `.doc`, PDF. |
 | 02/12/2026 | Ghép lời thuyết minh thu âm vào [video demo](thesis/abs/video-demo/README.md): script `demo-video/ghep_tieng.py` nhận dạng giọng nói, khớp 62 câu đọc với phụ đề, căn hình, tiếng, chữ theo từng câu. Đã cắt 8 chỗ vấp, lặp từ trong lời đọc. Bản có tiếng `ban-co-tieng/VideoDemo_EduViet_ThuyetMinh.mp4` dài 9 phút 29 giây. |
 | 02/12/2026 | Ghép lời trình bày thu âm vào slide: [`ThuyetTrinh_..._CoTieng.pptx`](thesis/abs/README.md) (19 slide, khoảng 13 phút, tự phát tiếng và tự chuyển slide). Ghép tệp với slide theo nội dung đọc (6 tệp bị đặt tên tráo cặp), cắt 7 chỗ vấp, lặp từ và tiếng ồn cuối tệp, chuẩn hóa âm lượng. |
+| 04/12/2026 | Báo cáo: mục 2.4 đổi thành "Phân tích tác nhân và Use case": bảng 9 tác nhân (4 chính, 5 hệ thống ngoài) và quan hệ kế thừa, danh sách 27 Use case UC01–UC27, lược đồ Use case tổng quát (Hình 2.7, `thesis/doc/hinh/so-do-use-case-tong-quat.png`), thêm 4 đặc tả (đăng nhập, gửi duyệt, kiểm duyệt khóa học, yêu cầu hoàn tiền); đánh lại số hình, bảng Chương 2; PDF 97 trang. |
 | 03/12/2026 | Bảng Thông tin sinh viên thêm liên kết truy cập nhanh: video demo có tiếng, file thuyết trình có tiếng (xem và tải về), tài liệu kỹ thuật (PDF, HTML), hướng dẫn cài đặt và chạy. |
 
 ## 10. Hạn chế và việc còn lại
