@@ -5,8 +5,8 @@
 | Đồ án | Website bán khóa học trực tuyến (EduViet) |
 | Sinh viên | Phạm Hoàng Duy, MSSV 170125375, lớp DK25TTC5 |
 | Thời gian | **Thứ Năm 26/11/2026 – Thứ Tư 02/12/2026** |
-| Trạng thái | Đang thực hiện (cập nhật ngày 27/11/2026) |
-| Commit trong tuần | `93b7c29` Tăng doanh số, `ddf01f5` Tiện ích người học (27/11); quản lý học tập (27/11); công cụ quản trị (27/11) |
+| Trạng thái | Đã kết thúc (chốt số liệu ngày 02/12/2026) |
+| Commit trong tuần | 26 commit, từ `93b7c29` (27/11) đến `81caa9e` (02/12) |
 
 ## 1. Tóm tắt tuần
 
@@ -26,14 +26,16 @@
 - **Thông báo realtime**: mọi thông báo được đẩy ngay qua SignalR khi vừa lưu; popup nhắc kèm nút "Xem", chuông rung, số chưa đọc trên tiêu đề tab, thông báo trình duyệt khi ở tab khác; chuông có ở trang học viên và quản trị, trang Thông báo riêng; Admin có huy hiệu số việc cần xử lý trên menu (khóa chờ duyệt, hoàn tiền, rút tiền, đăng ký giảng viên, đơn vị, hỗ trợ, chat tư vấn) cập nhật tức thì.
 - **Hồ sơ cá nhân và hồ sơ năng lực**: đổi ảnh đại diện nhanh, độ hoàn thiện hồ sơ; hồ sơ năng lực tổng hợp khóa đã hoàn thành, chứng chỉ có mã xác minh, giờ học, điểm kiểm tra, 12 thành tích tự tính, kỹ năng, hành trình học tập; chia sẻ công khai qua đường dẫn riêng cho nhà tuyển dụng hoặc giữ riêng tư. Migration thứ 16 `LearnerPortfolio`.
 - **Rà soát liên kết trang và quản trị**: 237 lời gọi API của giao diện đều khớp backend; bổ sung thông tin liên hệ một nguồn từ Cài đặt, báo cáo vi phạm (hỏi đáp, tin nhắn, hồ sơ) với trang xử lý cho Admin, Admin ẩn/hiện hồ sơ năng lực, Admin sửa trang Giới thiệu và Chính sách. Migration thứ 17 `ModerationAndPages` (69 bảng).
-- Kiểm thử: **backend 96/96, E2E 38/38** đạt.
+- **Tìm kiếm tương đối** (30/11–02/12): tìm không dấu, không phân biệt hoa thường, nhiều từ, theo tên giảng viên; thêm cột `Courses.SearchText`, migration thứ 18 `CourseSearchText`.
+- **Tài liệu đồ án**: báo cáo đồ án bổ sung các chức năng mở rộng (mục 1.9, 2.9, 3.5), mục 1.10 công trình liên quan, chấm thử theo phiếu đánh giá và thống nhất số liệu (91 trang); tài liệu kỹ thuật theo phiên bản 30/11; slide bảo vệ 19 slide có lời trình bày thu âm; video demo hướng dẫn sử dụng theo 3 vai trò có thuyết minh (9 phút 29 giây).
+- Kiểm thử cuối tuần: **backend 105/105, E2E 43/43** đạt.
 
-| Chỉ số | Cuối tuần 03 | Hiện tại (29/11) |
+| Chỉ số | Cuối tuần 03 | Cuối tuần 04 (02/12) |
 | --- | --- | --- |
-| Test backend | 55 | 96 |
-| Kịch bản E2E | 27 | 38 |
-| Bảng dữ liệu | 44 | 64 |
-| Migration CSDL | 5 | 17 (thêm `SalesGrowth`, `LearnerTools`, `LearningSupport`, `AdminTools`, `LessonSubtitles`, `Organizations`, `CourseClasses`, `ClassSessionReminders`, `AdBanners`, `SupportChat`, `LearnerPortfolio`, `ModerationAndPages`) |
+| Test backend | 55 | 105 |
+| Kịch bản E2E | 27 | 43 |
+| Bảng dữ liệu | 44 | 69 |
+| Migration CSDL | 5 | 18 (thêm `SalesGrowth`, `LearnerTools`, `LearningSupport`, `AdminTools`, `LessonSubtitles`, `Organizations`, `CourseClasses`, `ClassSessionReminders`, `AdBanners`, `SupportChat`, `LearnerPortfolio`, `ModerationAndPages`, `CourseSearchText`) |
 
 ## 2. Công việc theo ngày
 
@@ -47,6 +49,10 @@
 | Chủ Nhật 29/11 | Đơn vị liên kết: đăng ký và duyệt đơn vị, mời thành viên, khóa học mang tên đơn vị, sổ thu nhập và rút tiền của đơn vị, khu vực `/quan-ly-don-vi`, trang công khai `/don-vi`, trang Admin `/quan-tri/don-vi` | 85/85 backend, 36/36 E2E |
 | Chủ Nhật 29/11 | Đồng bộ thông tin đơn vị: chi tiết và sửa hồ sơ đơn vị cho Admin, chuyển quyền Chủ đơn vị, lọc theo loại; đơn vị ở Duyệt khóa học, Người dùng, Báo cáo; tải logo, ảnh bìa; ghi chú doanh thu giảng viên; lọc khóa học theo đơn vị, gợi ý tìm kiếm, sitemap | 87/87 backend, 37/37 E2E |
 | Chủ Nhật 29/11 | Hình thức khóa học và lớp học: lớp giới hạn sĩ số, tự mở/hủy lớp, chọn lớp khi mua, lịch học và vào lớp có điểm danh, chuyển lớp, nhắc lịch; quản lý lớp cho giảng viên; trang Lớp học, xếp/chuyển lớp, cài đặt quy tắc lớp cho Admin | 96/96 backend, 38/38 E2E |
+| Chủ Nhật 29/11 | Trang Lịch học cho học viên lớp; giao diện hướng A (trang chủ, thẻ khóa học, trang chi tiết); banner quảng cáo; liên hệ và chat tư vấn SignalR; thông báo realtime; hồ sơ năng lực | 100/100 backend, 41/41 E2E |
+| Thứ Hai 30/11 | Rà soát liên kết trang ↔ Admin: liên hệ một nguồn, báo cáo vi phạm, Admin ẩn hồ sơ, sửa trang nội dung; bổ sung chức năng mở rộng vào báo cáo đồ án; tài liệu kỹ thuật phiên bản 30/11 | 105/105 backend, 43/43 E2E |
+| Thứ Ba 01/12 | Không có commit | |
+| Thứ Tư 02/12 | Rà soát theo phiếu đánh giá: tìm kiếm tương đối; sửa danh mục tài liệu tham khảo; chấm thử và sửa báo cáo đồ án; slide 19 slide; video demo có thuyết minh, slide có lời trình bày | 105/105 backend, 43/43 E2E |
 
 ## 3. Chức năng mới
 
@@ -170,12 +176,14 @@ Trước đây chỉ giảng viên cá nhân tự bán khóa học. Nay trung t�
 - **Đã xong:** nhóm 2 (tăng doanh số) gồm 6 tính năng đã đề xuất.
 - **Đã xong thêm:** sửa video bài học, nhóm tiện ích người học mức ưu tiên cao (hỏi đáp, ghi chú, nhắc học).
 - **Đã xong thêm:** tiện ích mức trung bình (phụ đề, tốc độ và phím tắt trình phát, ôn lại câu sai, tìm bài trong mục lục), gợi ý tìm kiếm, đăng nhập Google, trang hỗ trợ học viên cho giảng viên.
-- **Chưa xong:** cập nhật báo cáo đồ án và slide; chạy thử trên SQL Server thật; thử đăng nhập Google với Client ID thật.
+- **Đã xong thêm:** đơn vị liên kết, lớp học theo lịch, banner quảng cáo, chat tư vấn, thông báo realtime, hồ sơ năng lực, tìm kiếm tương đối.
+- **Đã xong (30/11–02/12):** cập nhật báo cáo đồ án, slide bảo vệ và video demo theo các chức năng mới.
+- **Chưa xong:** chạy thử trên SQL Server thật; thử đăng nhập Google với Client ID thật (cần tài khoản Google Cloud của người triển khai).
 
-## 7. Kế hoạch còn lại của tuần
+## 7. Kế hoạch tuần sau (tuần 05)
 
 | Việc | Đầu ra |
 | --- | --- |
-| Bổ sung chức năng nhóm 1 và nhóm 2 vào báo cáo đồ án (chương 2, 3) và slide | `thesis/doc`, `thesis/pdf`, `thesis/abs` |
-| Thử chạy 12 script SQL trên SQL Server thật | Ghi kết quả vào báo cáo kiểm thử |
-| Chốt báo cáo tuần 04 vào 02/12 | Cập nhật tệp này |
+| Hoàn thiện README: liên kết nhanh tới báo cáo, video, slide, hướng dẫn cài đặt | `README.md` |
+| Bổ sung phân tích tác nhân và Use case vào báo cáo đồ án | `thesis/doc`, `thesis/pdf` |
+| Soát báo cáo lần cuối trước khi nộp | `thesis/doc`, `thesis/pdf` |

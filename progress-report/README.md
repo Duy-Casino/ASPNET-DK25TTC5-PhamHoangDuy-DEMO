@@ -12,9 +12,9 @@ Ngày bắt đầu dự án là **Thứ Năm 05/11/2026**, ngày có commit đ�
 | 01 | 05/11/2026 – 11/11/2026 | [bao-cao-tuan-01.md](bao-cao-tuan-01.md) | Đã kết thúc | Chức năng lõi (giai đoạn 1–7), điều chỉnh giao diện 2 lần, chính sách và SEO, tính năng giảng viên, điểm thưởng, tổ chức repository | 43/43 backend, 25/25 E2E |
 | 02 | 12/11/2026 – 18/11/2026 | [bao-cao-tuan-02.md](bao-cao-tuan-02.md) | Đã kết thúc | Dùng điểm thưởng trừ khi thanh toán (học viên tự chọn), hoàn điểm khi hủy/hết hạn/hoàn tiền; báo cáo đồ án theo mẫu khoa | 48/48 backend, 26/26 E2E |
 | 03 | 19/11/2026 – 25/11/2026 | [bao-cao-tuan-03.md](bao-cao-tuan-03.md) | Đã kết thúc | Vận hành bán hàng: thu nhập và rút tiền của giảng viên, yêu cầu hoàn tiền, email biên nhận, biên nhận PDF, xuất CSV | 55/55 backend, 27/27 E2E |
-| 04 | 26/11/2026 – 02/12/2026 | [bao-cao-tuan-04.md](bao-cao-tuan-04.md) | Đang thực hiện | Tăng doanh số (yêu thích, gợi ý, flash sale, combo, mua tặng, nhắc giỏ hàng); tiện ích người học (sửa video, hỏi đáp theo bài, ghi chú, nhắc học); quản lý học tập và hỗ trợ cho Admin | 69/69 backend, 30/30 E2E |
-| 05 | 03/12/2026 – 09/12/2026 | `bao-cao-tuan-05.md` | Chưa đến | | |
-| 06 | 10/12/2026 – 16/12/2026 | `bao-cao-tuan-06.md` | Chưa đến | | |
+| 04 | 26/11/2026 – 02/12/2026 | [bao-cao-tuan-04.md](bao-cao-tuan-04.md) | Đã kết thúc | Tăng doanh số (yêu thích, gợi ý, flash sale, combo, mua tặng, nhắc giỏ hàng); tiện ích người học (sửa video, hỏi đáp theo bài, ghi chú, nhắc học); quản lý học tập và hỗ trợ cho Admin; đơn vị liên kết, lớp học, chat tư vấn, thông báo realtime, tìm kiếm tương đối; báo cáo, slide, video demo | 105/105 backend, 43/43 E2E |
+| 05 | 03/12/2026 – 09/12/2026 | [bao-cao-tuan-05.md](bao-cao-tuan-05.md) | Đã kết thúc | Hoàn thiện tài liệu nộp bài: liên kết nhanh trong README, phân tích tác nhân và Use case trong báo cáo | 105/105 backend, 43/43 E2E |
+| 06 | 10/12/2026 – 16/12/2026 | [bao-cao-tuan-06.md](bao-cao-tuan-06.md) | Đang thực hiện | Soát báo cáo lần cuối, chốt ngày nộp, đối chiếu quy định chung | 105/105 backend, 43/43 E2E |
 
 Các tuần sau tiếp tục theo chu kỳ 7 ngày cho đến ngày báo cáo trước Hội đồng.
 
